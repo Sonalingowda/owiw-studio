@@ -2,7 +2,7 @@
 
 Progress = ✅ tasks / every listed status task. Only verified tasks are completed. This is engineering progress, not a monetization or cinematic-quality score.
 
-**Overall: 17/34 completed (50.0%).**
+**Overall: 18/34 completed (52.9%).**
 
 ## Phase 1 — baseline and reproducibility
 - ✅ [01] Inspect prior GitHub and all four supplied ZIPs; compare revisions. Source baseline main 7059f7c, latest sets from task 3; retain approved Niko geometry.
@@ -36,18 +36,20 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 - ✅ [25] Burn readable phrase captions and preserve narration track. Smoke MP4: 540×960, H.264/AAC, 70 exported frames, full decode passed.
 - ✅ [26] Exact caption cue ingestion and licensed local SFX mix implemented; 35-frame preview encoded with two timed cues and a silent test fixture, full decode passed.
 - ⚠️ [27] Generate/record new approved-voice narration for both parts; approved new WAVs unavailable and no verified offline voice model installed.
-- ⬜ [28] Emotion/pace/emphasis performance audit and precise word alignment for full episode.
+- 🔄 [28] Approved-take assembly supports pauses and bounded pitch-preserving tempo adjustment; silent fixture and refusal tests pass. New speech performance and precise alignment remain pending.
 ## Phase 6 — local product and delivery
-- ⬜ [29] Connect local web UI to real validated render queue, progress/logs and MP4.
-- ⬜ [30] Connect a free local story model to structured prompt-to-story validation without hallucinated capabilities.
-- ⬜ [31] Verify failure states, resume, cancellation and rendering on M1 Air 8GB.
+- ✅ [29] Local browser studio connected to validated real render queue, progress/logs and MP4. HTTP integration: actual 35-frame render, completed status, byte-range HTTP 206, MP4 download and decode pass.
+- 🔄 [30] Optional local Ollama prompt-to-JSON endpoint implemented and structure validator tested; live Ollama model unavailable, end-to-end story generation unverified.
+- 🔄 [31] Invalid input and narration mismatch unit tests pass; resume manifest, cancellation route and one-job queue implemented. M1, actual cancellation and interrupted resume QA pending.
 - ✅ [32] Lightweight confirmed-story test: six previsualization stills and one-second silent clock-square MP4 (24 native frames, 540×960), decoded successfully.
 - ⬜ [33] Render both full episodes with approved narration, captions and editing.
 - ⬜ [34] Final human playback approval, quality review and monetization-safe originality audit.
 
 ## Verification log
 - Linux Blender 4.3.2 / FFmpeg: original-story six draft stills, and 35 native frames at 12fps exported to 70 frames at 24fps. Duration 2.9167s; H.264 540×960 and AAC. Full decode succeeded.
-- Ten Python tests pass. Audio SHA-256 and timing SHA-256 verified against the uploaded approved asset.
+- Twelve Python tests pass. Audio SHA-256 and timing SHA-256 verified against the uploaded approved asset.
 - No M1 test, full episode or confirmed new narration claimed.
 
 - Confirmed story: two 60s timelines, 143 and 178 words. Final beats require over 240 WPM at target durations; flag for voice timing review without rewriting approved lines. Six draft scene stills and 24-frame silent hook; not a finished film. Exact caption and SFX fixture encode passed.
+
+- Local HTTP integration: real Blender render from uploaded original audio excerpt, 35 source frames, completed state, HTTP 206 partial content, downloaded MP4 decoded. Approved take assembly unit tests pass; optional local Ollama untested.

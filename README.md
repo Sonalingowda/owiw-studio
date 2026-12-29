@@ -2,7 +2,7 @@
 
 A local-first prototype for original, vertically framed animated stories. Niko is the sole narrator. The character designs are locked to [the approved reference sheet](dist/reference/locked-cast.png).
 
-**Status: prototype. Not a working prompt-to-video generator.** The minimal interface saves production requests and previews imported native portrait videos. No compatible native rendering backend or approved Niko narration voice is currently connected. The prior low-poly renderer is a blocking prototype; reference images and GIF-based auditions were generated externally and are not native renderer output.
+**Status: tested local scene-to-video pipeline; full cinematic episode still in progress.** The new `owiw-free/` Blender pipeline renders structured scenes with approved supplied audio, captions, and actual animated frames. The local render queue has passed an end-to-end smoke test. The hosted studio remains a preview interface; it does not run Blender remotely. See [CHECKLIST.md](CHECKLIST.md) for verified progress.
 
 ## Run locally
 
@@ -13,6 +13,10 @@ python3 server.py
 ```
 
 Open http://127.0.0.1:8765. The interface allows a story prompt, a saved production request, and preview/download of a local portrait video. It does not claim to render one without a connected engine.
+
+## New local rendering workflow
+
+See [owiw-free/README.md](owiw-free/README.md). Install Blender/FFmpeg, import the approved narration asset locally, then run `python3 owiw-free/local_studio.py` and open http://127.0.0.1:8766. The confirmed two-part scripts are in [owiw-free/stories/town_erases_past](owiw-free/stories/town_erases_past). New episode audio is not yet available.
 
 ## Production target
 

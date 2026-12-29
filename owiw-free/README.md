@@ -34,3 +34,12 @@ The exact confirmed script lives in `stories/town_erases_past/part1.json` and `p
 python3 visual_preview.py stories/town_erases_past/part1.json --shot 1 --seconds 1 --fps 24 --output work/clock-preview.mp4
 ```
 The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The split-screen, detailed water simulation, readable wish text, and full motion choreography remain unfinished. The silent preview is not the published episode.
+
+## Local browser studio
+After importing the approved sample and installing Blender/FFmpeg, launch:
+```sh
+python3 local_studio.py
+```
+Open http://127.0.0.1:8766. Choose the confirmed Part 1/2, or the approved voice test, provide the measured shot timings and approved narrator WAV, then render. Real background jobs stream progress and serve the finished MP4 (localhost only). The optional story-idea button requires a locally running Ollama model and validates returned shot structure. It does not create narration automatically. No hosting credentials, paid APIs or social publishing are involved. To stop a job, use Cancel; the queue accepts one render at a time. Job records are held in memory, outputs remain in work/jobs.
+
+For approved per-shot spoken takes: `python3 assemble_narration.py story.json timing.json take1.wav take2.wav --output voice.wav` inserts the scripted pauses and gently fits tempo without changing pitch. It refuses a take needing over 12% speed-up by default. This is audio assembly, not acted emotion or a replacement voice.

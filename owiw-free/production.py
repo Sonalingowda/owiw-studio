@@ -6,17 +6,15 @@ CAST={'niko','ziggy','dex','mimi','grandpa','null'}
 EXP={'neutral','happy','worried','angry','surprised','scared','smirk'}
 ACT={'stand','walk','run','trade','hold','show','drop','countdown','wish_demo','bell_mishap','preview_disaster','cancel_wish','cliffhanger','recap_wave','dam_repair','alternate_flood','counter_wish','restore_reveal','hero_payoff'}
 CAM={'wide','medium','close','establish','low','tracking','over_shoulder','detail'}
-def validate(s,d,wav,fps):
-    if not isinstance(s.get('title'),str) or not s['title'].strip(): raise ValueError('title required')
+def validate_structure(s):
+    if not isinstance(s,dict) or not isinstance(s.get('title'),str) or not s['title'].strip(): raise ValueError('title required')
     shots=s.get('shots')
-    if not isinstance(shots,list) or not 1<=len(shots)<=80 or len(shots)!=len(d): raise ValueError('invalid shots/timing count')
-    if not all(isinstance(t,(int,float)) and math.isfinite(t) and .25<=t<=20 and abs(t*fps-round(t*fps))<.001 for t in d): raise ValueError('durations must be .25–20 seconds and frame-aligned')
-    if sum(d)>150: raise ValueError('split episode into parts')
+    if not isinstance(shots,list) or not 1<=len(shots)<=80: raise ValueError('invalid shots count')
     for i,x in enumerate(shots):
-        if x.get('set') not in SETS or x.get('action','stand') not in ACT or x.get('camera','medium') not in CAM: raise ValueError(f'Unsupported set/action/camera in shot {i+1}')
+        if not isinstance(x,dict) or x.get('set') not in SETS or x.get('action','stand') not in ACT or x.get('camera','medium') not in CAM: raise ValueError(f'Unsupported set/action/camera in shot {i+1}')
         if not isinstance(x.get('say'),str) or not x['say'].strip(): raise ValueError('Missing narration')
         c=x.get('cast',{})
-        if not c or not set(c)<=CAST or not set(c.values())<=EXP: raise ValueError('Invalid cast/expression')
+        if not isinstance(c,dict) or not c or not set(c)<=CAST or not set(c.values())<=EXP: raise ValueError('Invalid cast/expression')
         if x.get('action') in ('trade','show') and len(c)<2: raise ValueError('Interaction needs two characters')
         if x.get('action')=='drop' and x.get('prop')!='phone': raise ValueError('Drop needs phone')
         for r in x.get('reactions',[]):
@@ -24,9 +22,19 @@ def validate(s,d,wav,fps):
         for n,b in x.get('blocking',{}).items():
             if n not in c or len(b)!=4 or not all(isinstance(v,(int,float)) and math.isfinite(v) for v in b): raise ValueError('Invalid blocking')
         m=x.get('narration',{})
+        for k in ('pause_before','pause_after'):
+            v=m.get(k,.15 if k=='pause_before' else .35)
+            if not isinstance(v,(int,float)) or not math.isfinite(v) or v<0: raise ValueError('Invalid narration pause')
+    return shots
+def validate(s,d,wav,fps):
+    shots=validate_structure(s)
+    if len(shots)!=len(d): raise ValueError('invalid shots/timing count')
+    if not all(isinstance(t,(int,float)) and math.isfinite(t) and .25<=t<=20 and abs(t*fps-round(t*fps))<.001 for t in d): raise ValueError('durations must be .25–20 seconds and frame-aligned')
+    if sum(d)>150: raise ValueError('split episode into parts')
+    for i,x in enumerate(shots):
+        m=x.get('narration',{})
         if m.get('pause_before',.15)+m.get('pause_after',.35)>=d[i]: raise ValueError('Pauses exceed shot duration')
-    with wave.open(str(wav),'rb') as w:
-        dur=w.getnframes()/w.getframerate()
+    with wave.open(str(wav),'rb') as w: dur=w.getnframes()/w.getframerate()
     if abs(dur-sum(d))>1/fps: raise ValueError(f'WAV duration {dur:.3f} != timeline {sum(d):.3f}')
     return {'shots':len(shots),'seconds':sum(d),'native_frames':round(sum(d)*fps)}
 def main():
