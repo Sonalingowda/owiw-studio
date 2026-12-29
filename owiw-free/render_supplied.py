@@ -67,7 +67,7 @@ Style: Default,DejaVu Sans,34,&H00FFFFFF,&H0000FFFF,&H00000000,&H70000000,-1,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """+'\n'.join(events)+'\n',encoding='utf8')
-        subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i','%05d.png','-i',str(args.audio.resolve()),'-vf','hqdn3d=1.8:1.8:3:3,scale=540:960:flags=lanczos,subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())],cwd=temp,check=True)
+        subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i','%05d.png','-i',str(args.audio.resolve()),'-vf','nlmeans=s=6:p=5:r=9,hqdn3d=1.8:1.8:3:3,scale=540:960:flags=lanczos,subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())],cwd=temp,check=True)
     print(f'Rendered {idx} native frames, {sum(durations):.3f} s: {args.output}')
 
 if __name__=='__main__': main()
