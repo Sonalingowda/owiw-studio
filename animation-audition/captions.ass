@@ -1,0 +1,21 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 720
+PlayResY: 1280
+ScaledBorderAndShadow: yes
+WrapStyle: 2
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,DejaVu Sans,43,&H00FFFFFF,&H0000D5FF,&H00141216,&H96000000,-1,0,0,0,100,100,0,0,1,4,2,2,44,44,176,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.10,Caption,,0,0,0,,Our world is {\c&H005DE5FF&}weird.
+Dialogue: 0,0:00:02.10,0:00:06.00,Caption,,0,0,0,,Every New Year's Eve, a shop\Nbuys the time we wasted.
+Dialogue: 0,0:00:06.00,0:00:09.50,Caption,,0,0,0,,I sold {\c&H005DE5FF&}186 hours{\c&H00FFFFFF&}\Nof my life...
+Dialogue: 0,0:00:09.50,0:00:12.00,Caption,,0,0,0,,for my {\c&H005DE5FF&}dream phone.
+Dialogue: 0,0:00:12.00,0:00:14.70,Caption,,0,0,0,,Most were afternoons\Nat the bus stop...
+Dialogue: 0,0:00:14.70,0:00:18.00,Caption,,0,0,0,,with {\c&H005DE5FF&}Grandpa.
+Dialogue: 0,0:00:18.00,0:00:21.30,Caption,,0,0,0,,At home, I held out my fist\Nfor our secret handshake.
+Dialogue: 0,0:00:21.30,0:00:24.00,Caption,,0,0,0,,Grandpa just {\c&H005DE5FF&}stared.
+Dialogue: 0,0:00:24.00,0:00:26.30,Caption,,0,0,0,,Then I opened our photos.
+Dialogue: 0,0:00:26.30,0:00:30.00,Caption,,0,0,0,,Every picture showed\Nan {\c&H005DE5FF&}empty bench.

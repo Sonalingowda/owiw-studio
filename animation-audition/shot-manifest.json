@@ -1,0 +1,35 @@
+{
+  "title": "The Year-End Refund",
+  "narrator": "Niko",
+  "duration": 30,
+  "voice": "Not recorded; custom voice creation unavailable",
+  "native_animation": "16 generated frames per shot, 312 x 312",
+  "export": "720 x 1280, 24 fps, interpolated motion with soft portrait extension",
+  "shots": [
+    {
+      "start": 0,
+      "duration": 6,
+      "asset": "town.gif"
+    },
+    {
+      "start": 6,
+      "duration": 6,
+      "asset": "purchase.gif"
+    },
+    {
+      "start": 12,
+      "duration": 6,
+      "asset": "memory.gif"
+    },
+    {
+      "start": 18,
+      "duration": 6,
+      "asset": "handshake.gif"
+    },
+    {
+      "start": 24,
+      "duration": 6,
+      "asset": "photo.gif"
+    }
+  ]
+}
