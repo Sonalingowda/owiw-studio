@@ -1,0 +1,6 @@
+# OWIW Memory Shop — six-second motion test
+A genuine Blender scene with editable geometry, materials, lighting, camera and keyframed shoulder/elbow/head/eye/eyebrow animation. The two character models are manual approximations of the supplied locked references, not approved final 3D assets. No AI-video frames, GIFs or static stills are used in the animation. This is a visual motion test, not a 25–30-second finished episode.
+
+**On M1 MacBook Air:** Install Blender 4.3+ for Apple Silicon if needed. Extract the ZIP. Open the .blend directly in Blender to scrub the animation, or run the included .command through Terminal (type bash, a space, then drag the command file into Terminal and press Return). The script uses the existing Blender installation, checks for Metal acceleration, and otherwise uses CPU. It renders the 144-frame, 24 fps 9:16 animation and saves an MP4 in Documents/OWIW. Close other memory-intensive apps and keep the laptop plugged in. It may take substantial time. The script has not been tested on an actual M1 Mac.
+
+The approved character sheet is supplied unchanged as a reference; the generated 3D geometry still needs review and refinement. The generated movie is a motion test with no approved narration. The audio clips the user supplied are separate tone auditions, not a verified script-aligned narration for this scene.
