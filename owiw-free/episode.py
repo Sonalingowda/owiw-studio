@@ -1,5 +1,5 @@
 """Scene-based Blender director. Usage: blender -b --python episode.py -- story.json timing.json frames [--stills] [--resume]."""
-import bpy, sys, os, json, math
+import bpy, sys, os, json, math, subprocess, tempfile, pathlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cast, stage, sets, acting, newyear
 from cast import box, mat, empty
@@ -75,7 +75,7 @@ def build(shot,frames,offset=0):
             # Fixed path per street shot. Walk towards camera without repeating identical poses.
             if spec['end_y']<spec['start_y']:
                 acting.gait(c,t,duration,spec['start_y'],spec['end_y'])
-                acting.key(c.root,f,'location'); acting.key(c.body,f,'location')
+                acting.key(c.root,f,'location','rotation_euler'); acting.key(c.body,f,'location')
                 for j in c.hips+c.knees+c.ankles+c.shoulders+c.elbows: acting.key(j,f,'rotation_euler')
         if jar:
             wisp.rotation_euler.z=(offset+t)*2.2; acting.key(wisp,f,'rotation_euler')
@@ -98,7 +98,7 @@ def build(shot,frames,offset=0):
             acting.key(c.head,f,'rotation_euler')
         if action in ('walk','run'):
             acting.gait(lead,t,duration,shot.get('path',[1.8,-1.2])[0],shot.get('path',[1.8,-1.2])[1],action=='run')
-            acting.key(lead.root,f,'location'); acting.key(lead.body,f,'location')
+            acting.key(lead.root,f,'location','rotation_euler'); acting.key(lead.body,f,'location')
             for joint in lead.hips+lead.knees+lead.ankles+lead.shoulders+lead.elbows: acting.key(joint,f,'rotation_euler')
         elif action in ('trade','hold','show') and other is not None:
             # Stage a visible, timed handover. Merchant presents, Niko receives.
@@ -150,21 +150,45 @@ def build(shot,frames,offset=0):
                     if fc.data_path!='hide_render': pt.interpolation='LINEAR'
     return sc
 
+def render_one(shot,frames,offset,path,stills,resume):
+    sc=build(shot,frames,offset)
+    stage.render_settings(int(os.environ.get('OWIW_W',540)),int(os.environ.get('OWIW_H',960)),int(os.environ.get('OWIW_SAMPLES',16)))
+    sc.render.use_overwrite=not resume
+    if stills:
+        sc.frame_set(max(1,int(frames*.65)));sc.render.filepath=path;bpy.ops.render.render(write_still=True)
+    else:
+        sc.render.filepath=path;bpy.ops.render.render(animation=True)
+
+def render_comparison(shot,frames,offset,out,i,stills,resume):
+    """Actual split screen: render an identical camera in normal and flooded timelines."""
+    final=pathlib.Path(out)
+    if resume and not stills and all((final/f's{i:02d}_{k:04d}.png').exists() for k in range(1,frames+1)):return
+    with tempfile.TemporaryDirectory(prefix='owiw-alternate-') as td:
+        p=pathlib.Path(td)
+        a=dict(shot,action='alternate_safe')
+        for label,story in (('safe',a),('flood',shot)):
+            render_one(story,frames,offset,str(p/(label+'.png' if stills else label+'_')),stills,False)
+        overlay='[0:v]crop=iw/2:ih:iw/4:0[l];[1:v]crop=iw/2:ih:iw/4:0[r];[l][r]hstack=inputs=2'
+        cmd=['ffmpeg','-v','error','-y']
+        if stills:
+            cmd+=['-i',str(p/'safe.png'),'-i',str(p/'flood.png'),'-filter_complex',overlay,'-frames:v','1',str(final/f'still{i:02d}.png')]
+        else:
+            for label in ('safe','flood'):cmd+=['-framerate',str(FPS),'-start_number','1','-i',str(p/(label+'_%04d.png'))]
+            cmd+=['-filter_complex',overlay,'-frames:v',str(frames),'-start_number','1',str(final/f's{i:02d}_%04d.png')]
+        subprocess.run(cmd,check=True)
+
 def main():
     args=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:]
-    story=json.load(open(args[0])); timing=json.load(open(args[1])); out=os.path.abspath(args[2]); os.makedirs(out,exist_ok=True)
-    if len(story['shots'])!=len(timing): raise ValueError('shot count differs from timing')
+    story=json.load(open(args[0]));timing=json.load(open(args[1]));out=os.path.abspath(args[2]);os.makedirs(out,exist_ok=True)
+    if len(story['shots'])!=len(timing):raise ValueError('shot count differs from timing')
     offset=0.
     for i,(shot,secs) in enumerate(zip(story['shots'],timing)):
-        frames=round(secs*FPS)
-        sc=build(shot,frames,offset)
-        stage.render_settings(int(os.environ.get('OWIW_W',540)),int(os.environ.get('OWIW_H',960)),int(os.environ.get('OWIW_SAMPLES',16)))
-        sc.render.use_overwrite='--resume' not in args
-        if '--stills' in args:
-            sc.frame_set(max(1,int(frames*.65))); sc.render.filepath=f'{out}/still{i:02d}.png'; bpy.ops.render.render(write_still=True)
+        frames=round(secs*FPS);stills='--stills' in args;resume='--resume' in args
+        if shot.get('action')=='alternate_flood':
+            render_comparison(shot,frames,offset,out,i,stills,resume)
         else:
-            sc.render.filepath=f'{out}/s{i:02d}_'; bpy.ops.render.render(animation=True)
+            render_one(shot,frames,offset,f'{out}/still{i:02d}.png' if stills else f'{out}/s{i:02d}_',stills,resume)
         offset+=secs
         print('SHOT DONE',i,flush=True)
 
-if __name__=='__main__': main()
+if __name__=='__main__':main()

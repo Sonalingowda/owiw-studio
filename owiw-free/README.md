@@ -33,7 +33,7 @@ The exact confirmed script lives in `stories/town_erases_past/part1.json` and `p
 ```sh
 python3 visual_preview.py stories/town_erases_past/part1.json --shot 1 --seconds 1 --fps 24 --output work/clock-preview.mp4
 ```
-The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The split-screen, detailed water simulation, readable wish text, and full motion choreography remain unfinished. The silent preview is not the published episode.
+The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The comparison split-screen now composites matched safe/flood camera renders. Detailed water simulation, readable wish text, wave/statue framing and full motion choreography remain unfinished. The silent preview is not the published episode.
 
 ## Local browser studio
 After importing the approved sample and installing Blender/FFmpeg, launch:

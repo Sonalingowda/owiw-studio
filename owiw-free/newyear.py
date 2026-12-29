@@ -6,7 +6,7 @@ from mathutils import Vector
 import cast, sets, stage, acting
 from cast import box, mat, empty, strand
 
-ACTIONS={'countdown','wish_demo','bell_mishap','preview_disaster','cancel_wish','cliffhanger','recap_wave','dam_repair','alternate_flood','counter_wish','restore_reveal','hero_payoff'}
+ACTIONS={'countdown','wish_demo','bell_mishap','preview_disaster','cancel_wish','cliffhanger','recap_wave','dam_repair','alternate_flood','alternate_safe','counter_wish','restore_reveal','hero_payoff'}
 WAVE={'preview_disaster','cancel_wish','cliffhanger','recap_wave','alternate_flood','counter_wish','restore_reveal'}
 def text3(value,loc,size,material,parent=None):
     cu=bpy.data.curves.new('sign','FONT'); cu.body=value; cu.align_x='CENTER'; cu.align_y='CENTER'; cu.size=size; cu.extrude=.008; cu.materials.append(material)
@@ -228,16 +228,16 @@ def build(shot,frames,fps,offset=0):
                 c.expression('happy',f)
         if act in ('cancel_wish','counter_wish'):
             if act=='cancel_wish':
-                # World-space sprint to the clock. Character faces north.
+                # Use the shared world-space gait while travelling; settle feet at glass.
                 lead.root.rotation_euler.z=math.pi
-                lead.root.location.y=-1.5+(3.75*acting.ramp(u,0,.47));acting.key(lead.root,f,'location')
-                if u<.47:
-                    for i in range(2):
-                        lead.hips[i].rotation_euler.x=.5*math.sin(t*10+i*math.pi)
-                        lead.knees[i].rotation_euler.x=.30*max(0,math.sin(t*10+i*math.pi))
-                        acting.key(lead.hips[i],f,'rotation_euler');acting.key(lead.knees[i],f,'rotation_euler')
+                run_end=max(.35,duration*.47)
+                if t<run_end:
+                    acting.gait(lead,t,run_end,-1.5,2.25,True)
                 else:
-                    for i in range(2):lead.hips[i].rotation_euler.x=0;lead.knees[i].rotation_euler.x=0;acting.key(lead.hips[i],f,'rotation_euler');acting.key(lead.knees[i],f,'rotation_euler')
+                    lead.root.location.y=2.25;lead.body.location.z=0
+                    for joint in lead.hips+lead.knees+lead.ankles:joint.rotation_euler.x=0
+                acting.key(lead.root,f,'location','rotation_euler');acting.key(lead.body,f,'location')
+                for joint in lead.hips+lead.knees+lead.ankles:acting.key(joint,f,'rotation_euler')
             reach=Vector((0,3.28,1.48+.07*math.sin(t*8)))
             acting.arm(lead,1,reach);acting.key(lead.shoulders[1],f,'rotation_quaternion');acting.key(lead.elbows[1],f,'rotation_quaternion')
             if act=='counter_wish' and 'mimi' in people:

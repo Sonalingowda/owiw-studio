@@ -47,6 +47,8 @@ def gait(c,t,duration,start,end,run=False):
     """World-space stance targets; swing foot arcs between fixed contact points."""
     speed=(end-start)/max(duration,.001)
     c.root.location.y=start+speed*t
+    if speed>0: c.root.rotation_euler.z=math.pi
+    else: c.root.rotation_euler.z=0
     stride=.48 if run else .37
     cycle=max(.45,2*stride/max(.1,abs(speed)))
     L=.52; c.body.location.z=-.075
@@ -55,11 +57,12 @@ def gait(c,t,duration,start,end,run=False):
         ix=math.floor(phase); q=phase-ix
         # Each foot is fixed in the world for its stance phase.
         contact=start+speed*((ix-i*.5)*cycle+.25*cycle)
-        if q<.55: fy=contact; lift=0
+        stance=.45 if run else .55
+        if q<stance: fy=contact; lift=0
         else:
-            w=(q-.55)/.45; fy=contact+speed*cycle*ease(w); lift=(.19 if run else .11)*math.sin(math.pi*w)
-        dy=(fy-c.root.location.y)/c.root.scale.x
-        dz=-(1.12-.075-.08-lift)
+            w=(q-stance)/(1-stance); fy=contact+speed*cycle*ease(w); lift=(.19 if run else .11)*math.sin(math.pi*w)
+        dy=(fy-c.root.location.y)/c.root.scale.x * (-1 if speed>0 else 1)
+        dz=-(1.12-.075-.14-lift)
         d=min(2*L-.002,max(.04,math.hypot(dy,dz)))
         angle=math.atan2(dy,-dz); bend=2*math.acos(d/(2*L))
         a=angle-bend/2; b=bend
