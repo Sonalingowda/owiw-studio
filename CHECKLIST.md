@@ -2,7 +2,7 @@
 
 Progress = ✅ tasks / every listed status task. Only verified tasks are completed. This is engineering progress, not a monetization or cinematic-quality score.
 
-**Overall: 19/34 completed (55.9%).**
+**Overall: 21/34 completed (61.8%).**
 
 ## Phase 1 — baseline and reproducibility
 - ✅ [01] Inspect prior GitHub and all four supplied ZIPs; compare revisions. Source baseline main 7059f7c, latest sets from task 3; retain approved Niko geometry.
@@ -17,19 +17,19 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 - 🔄 [09] Two-character reach and phone handoff: world-space arm IK implemented; phone prop changes world position at three measured frames. Continuous contact and visual handover QA remain.
 - ✅ [10] Make shopkeeper silhouette readable with brighter charcoal and separate lights, preserve hood identity. Revised shop still visually inspected: hood, coat and arms now readable.
 - ⬜ [11] Add full-body rig constraints, foot contact correction and more natural hand articulation.
-- ⬜ [12] Validate consistent characters across all new episode camera angles.
+- ✅ [12] Validate consistent characters across all new episode camera angles: 15 principal-character instances across 12 shots match base local mesh/curve geometry and material base-color digests; all 12 revised draft shots inspected.
 ## Phase 3 — town and sets
 - ✅ [13] Integrate supplied deterministic street, shop and home sets. Six initial stills rendered without Blender errors.
 - ✅ [14] Animated snowfall and moving street vehicle/residents: actual 35-frame street rendered with added vehicle and two distinct residents.
 - ✅ [15] Transparent jars, moving wisps and brighter shop lighting: integrated; revised stills inspected and wisp rotation numerically verified.
 - 🔄 [16] Extend world to consistent square, bell tower, mountain dam and pedestrian routes. Square/dam reused geometry implemented; all twelve visual beats previewed; full layout/lighting polish pending.
-- 🔄 [17] Original stylized wave wall, cracks, hand transparency and restoration blocking rendered as draft stills; realistic fluid/erosion and complete effects QA pending.
-- ⬜ [18] Build reusable crowd blocking, landmark map, and full weather/time-of-day presets.
+- 🔄 [17] Original stylized wave wall, cracks, hand transparency and restoration blocking rendered as draft stills; curled 12.5-unit wave mesh with animated foam/spray, material-based crowd disappearance, alarm and restoration tested; realistic fluid/erosion, building destruction and complete effects QA pending.
+- ✅ [18] Build reusable square crowd blocking, landmark map, and weather/time-of-day presets: deterministic slots, clock/bell/statue coordinates, day/night/snow/storm presets, schema guard and measured snow/rain motion. Other sets retain their existing environment setup.
 ## Phase 4 — cinematic direction and story
 - ✅ [19] Structured camera position/movement options, shot-specific blocking, depth-of-field option. Original story stills and tracking-shot MP4 generated.
 - ✅ [20] Import confirmed two-part script word-for-word with shot durations, visual beats and emotional metadata. Both 60s target arrays and part boundaries verified by unit tests.
-- 🔄 [21] Direct and verify action/camera alignment across every shot of Parts 1 and 2. All 12 draft stills rendered and inspected; wave, crowd and reveal compositions need refinement; full-time motion QA pending.
-- 🔄 [22] Beat-specific cameras, clock, bell, dam repair and cloth reveal blocking implemented; end text/black cut support added, true split-screen draft still rendered, end-card export decoded; full continuity review pending.
+- 🔄 [21] Direct and verify action/camera alignment across every shot of Parts 1 and 2. All 12 draft stills rendered and inspected; revised 12-beat montage, wave and statue framing, bell fall and repair travel checked; close-up timing, expressive poses and full-time motion QA pending.
+- 🔄 [22] Beat-specific cameras, clock, bell, dam repair and cloth reveal blocking implemented; end text/black cut support added, true split-screen draft still rendered, end-card export decoded; cloth reveal and reported statue projection tested; full continuity review pending.
 - ✅ [23] Preserve surprise: part 1 has no dam repair or statue-reveal action; unit test passes. Causality: bell → dam inspection → repair → town survives; counter-wish erases Niko’s wish.
 ## Phase 5 — narration and audio
 - ✅ [24] No voice fallback; approved WAV required and validated against duration. Original preview audio import and smoke output verified.
@@ -57,3 +57,5 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 - Motion QA: Blender evaluated 71 walking and 44 running planted stance pairs with zero measured ankle displacement; animated snowfall, wisp rotation and three phone positions passed. All 12 draft scene stills rendered with split-screen composition; end-card MP4 decoded. Draft montage review found wave and statue framing need further work. Twelve Python tests pass.
 
 Split-screen motion smoke: six composited PNG frames (180×320, 24 fps) verified, with distinct consecutive frames.
+
+- Milestone 5: 16 Python tests pass; Blender motion checks passed for wave growth, spray, clock alarm, bell traversal, rope movement, dam workers, statue cover/visibility, and precipitation motion. 15 principal-cast geometry/color signatures match original base across all 12 beats. All 12 updated draft stills rendered and inspected, with separate bell framing correction. Silent 1-second wave/reveal animation smoke has 24 native frames, decoded H.264 540×960 at 24fps. Draft rendering only; not final footage.

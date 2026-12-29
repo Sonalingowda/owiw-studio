@@ -49,14 +49,14 @@ def pine(loc, s):
         box((0, 0, z), (w * s, w * s, .5 * s), cloth('1f4436'), g, .03, taper=.18)
         box((0, 0, z + .17 * s), (w * .34 * s, w * .34 * s, .14 * s), mat('e6ecf5', .6), g, .05, taper=.3)
 
-def house(x, y, side, rng):
+def house(x, y, side, rng, snow=True):
     w, d, h = 2.3, 2.8, rng.uniform(2.5, 3.5)
     wall = rng.choice(['8d5560', '4d6b86', 'a07a52', '5d7a62', '75618c'])
     box((x, y, h / 2), (w, d, h), mat(wall, .85, .3, 14), bevel=.05)
     # gable roof with snow
     for sx in (-1, 1):
         box((x + sx * .60, y, h + .52), (1.55, d + .35, .16), mat('39313f', .8), bevel=.04, rot=(0, sx * .70, 0))
-        box((x + sx * .62, y, h + .64), (1.50, d + .42, .13), mat('e9eef7', .55, .5, 9), bevel=.06, rot=(0, sx * .70, 0))
+        if snow:box((x + sx * .62, y, h + .64), (1.50, d + .42, .13), mat('e9eef7', .55, .5, 9), bevel=.06, rot=(0, sx * .70, 0))
     box((x, y, h + .35), (1.2, d - .1, .75), mat(wall, .85), bevel=.02, taper=.1)
     box((x + .5, y + .7, h + 1.0), (.34, .34, .8), mat('6e4038', .9, .5, 20), bevel=.03)
     face = x - side * (w / 2)

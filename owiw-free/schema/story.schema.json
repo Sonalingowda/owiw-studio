@@ -165,6 +165,15 @@
           },
           "visual_direction": {
             "type": "string"
+          },
+          "environment": {
+            "enum": [
+              "night",
+              "day",
+              "snow",
+              "storm"
+            ],
+            "description": "Optional square environment override; default day for bell flashback, night otherwise."
           }
         }
       }

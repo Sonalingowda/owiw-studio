@@ -26,14 +26,23 @@ Optional exact captions JSON has absolute start/end seconds and text; otherwise 
 - Town, shop and home are deterministic. Snow, wisps, fire, dust and a vehicle move on the scene timeline. In-town geography is the same procedural street, not yet a full navigable city.
 - Pose-driven actions, gait, gaze, blinks, camera cuts and timed phone handover. The planar gait/IK are approximations, not a motion-capture or biomechanical solver.
 - 24fps native renderer, optional 12fps draft. 540x960 export by default. No artificial blurred background.
-- See root CHECKLIST.md for verification and remaining work. No prompt-to-video web backend or publishing automation yet.
+- See root CHECKLIST.md for verification and remaining work. Local browser render backend is implemented; no public deployment or publishing automation.
 
 ## Confirmed first story
 The exact confirmed script lives in `stories/town_erases_past/part1.json` and `part2.json`, with 60s target timing arrays. New square/dam/clock/bell/cloth/wave staging is added as original procedural geometry. Test individual beats without inventing a new voice:
 ```sh
 python3 visual_preview.py stories/town_erases_past/part1.json --shot 1 --seconds 1 --fps 24 --output work/clock-preview.mp4
 ```
-The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The comparison split-screen now composites matched safe/flood camera renders. Detailed water simulation, readable wish text, wave/statue framing and full motion choreography remain unfinished. The silent preview is not the published episode.
+The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The comparison split-screen now composites matched safe/flood camera renders. The wave now uses a curled mesh with moving spray/foam; the statue is a folded-cover reveal with two pullers. The wish notes include readable text geometry, but captions/close-up legibility and full motion choreography require review. Detailed water simulation and building destruction remain unfinished. The silent preview is not the published episode.
+
+Optional square shot environment override: `"environment": "night"` (default), `"day"`, `"snow"`, or `"storm"`. The bell flashback defaults to daylight. `world_layout.py` fixes shared landmarks and crowd slots. These presets are for square shots; existing street/shop/home and dam keep their own set lighting. Other sets are deliberately unchanged.
+
+Headless verification:
+```sh
+python3 -m unittest discover -s tests
+blender -b --python-exit-code 1 --python tests/blender_story_motion.py
+blender -b --python-exit-code 1 --python tests/blender_identity.py
+```
 
 ## Local browser studio
 After importing the approved sample and installing Blender/FFmpeg, launch:

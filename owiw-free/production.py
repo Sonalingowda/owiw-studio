@@ -1,10 +1,12 @@
 """Single offline CLI. Never substitutes a narrator; use approved WAV + timing."""
 import argparse, json, pathlib, math, wave, os, sys, subprocess, hashlib
+from world_layout import ENVIRONMENTS
 ROOT=pathlib.Path(__file__).resolve().parent
 SETS={'street','shop','home','square','dam'}
 CAST={'niko','ziggy','dex','mimi','grandpa','null'}
 EXP={'neutral','happy','worried','angry','surprised','scared','smirk'}
 ACT={'stand','walk','run','trade','hold','show','drop','countdown','wish_demo','bell_mishap','preview_disaster','cancel_wish','cliffhanger','recap_wave','dam_repair','alternate_flood','counter_wish','restore_reveal','hero_payoff'}
+YEAR_ACTIONS={'countdown','wish_demo','bell_mishap','preview_disaster','cancel_wish','cliffhanger','recap_wave','dam_repair','alternate_flood','counter_wish','restore_reveal','hero_payoff'}
 CAM={'wide','medium','close','establish','low','tracking','over_shoulder','detail'}
 def validate_structure(s):
     if not isinstance(s,dict) or not isinstance(s.get('title'),str) or not s['title'].strip(): raise ValueError('title required')
@@ -12,6 +14,9 @@ def validate_structure(s):
     if not isinstance(shots,list) or not 1<=len(shots)<=80: raise ValueError('invalid shots count')
     for i,x in enumerate(shots):
         if not isinstance(x,dict) or x.get('set') not in SETS or x.get('action','stand') not in ACT or x.get('camera','medium') not in CAM: raise ValueError(f'Unsupported set/action/camera in shot {i+1}')
+        action=x.get('action','stand')
+        if (x['set'] in ('square','dam')) != (action in YEAR_ACTIONS) or (action in YEAR_ACTIONS and (x['set']=='dam')!=(action=='dam_repair')):raise ValueError('Action does not belong to selected set')
+        if 'environment' in x and (x['set']!='square' or not isinstance(x['environment'],str) or x['environment'] not in ENVIRONMENTS):raise ValueError('Environment preset applies to square shots only')
         if not isinstance(x.get('say'),str) or not x['say'].strip(): raise ValueError('Missing narration')
         c=x.get('cast',{})
         if not isinstance(c,dict) or not c or not set(c)<=CAST or not set(c.values())<=EXP: raise ValueError('Invalid cast/expression')
