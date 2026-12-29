@@ -1,2 +1,5 @@
-# No PyPI packages needed for the new CLI. Install Blender and FFmpeg separately.
-# Blender provides bpy internally. Python 3.10+ standard library only.
+bpy==5.1.0
+kokoro-onnx==0.7.0
+numpy
+soundfile
+pillow

@@ -1,10 +1,10 @@
 """Single offline CLI. Never substitutes a narrator; use approved WAV + timing."""
 import argparse, json, pathlib, math, wave, os, sys, subprocess, hashlib
 ROOT=pathlib.Path(__file__).resolve().parent
-SETS={'street','shop','home'}
+SETS={'street','shop','home','square','dam'}
 CAST={'niko','ziggy','dex','mimi','grandpa','null'}
 EXP={'neutral','happy','worried','angry','surprised','scared','smirk'}
-ACT={'stand','walk','run','trade','hold','show','drop'}
+ACT={'stand','walk','run','trade','hold','show','drop','countdown','wish_demo','bell_mishap','preview_disaster','cancel_wish','cliffhanger','recap_wave','dam_repair','alternate_flood','counter_wish','restore_reveal','hero_payoff'}
 CAM={'wide','medium','close','establish','low','tracking','over_shoulder','detail'}
 def validate(s,d,wav,fps):
     if not isinstance(s.get('title'),str) or not s['title'].strip(): raise ValueError('title required')
@@ -54,7 +54,7 @@ def main():
     w,h,samples={'draft':(180,320,3),'preview':(324,576,8),'final':(540,960,24)}[a.quality]
     env=os.environ.copy(); env.update(OWIW_FPS=str(a.fps),OWIW_W=str(w),OWIW_H=str(h),OWIW_SAMPLES=str(samples),OWIW_FAST_CPU='1')
     # Refuse stale frames when resuming a changed timeline, rig, set or render config.
-    sig=hashlib.sha256(a.story.read_bytes()+a.timing.read_bytes()+str((w,h,samples,a.fps)).encode()+b''.join((ROOT/n).read_bytes() for n in ('cast.py','sets.py','stage.py','acting.py','episode.py'))).hexdigest()
+    sig=hashlib.sha256(a.story.read_bytes()+a.timing.read_bytes()+str((w,h,samples,a.fps)).encode()+b''.join((ROOT/n).read_bytes() for n in ('cast.py','sets.py','stage.py','acting.py','episode.py','newyear.py'))).hexdigest()
     a.frames.mkdir(parents=True,exist_ok=True); marker=a.frames/'.render-id'
     if a.resume and (not marker.exists() or marker.read_text()!=sig): raise ValueError('Resume mismatch; use fresh frame folder')
     if not a.resume:

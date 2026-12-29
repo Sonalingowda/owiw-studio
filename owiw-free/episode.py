@@ -1,7 +1,7 @@
 """Scene-based Blender director. Usage: blender -b --python episode.py -- story.json timing.json frames [--stills] [--resume]."""
 import bpy, sys, os, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import cast, stage, sets, acting
+import cast, stage, sets, acting, newyear
 from cast import box, mat, empty
 from mathutils import Vector
 
@@ -30,6 +30,7 @@ def block(shot,name,i):
     return p[:3],p[3]
 
 def build(shot,frames,offset=0):
+    if shot.get('action') in newyear.ACTIONS: return newyear.build(shot,frames,FPS,offset)
     stage.reset(); update=sets.SETS[shot['set']]()
     names=list(shot['cast']); people={}
     for i,n in enumerate(names):

@@ -27,3 +27,10 @@ Optional exact captions JSON has absolute start/end seconds and text; otherwise 
 - Pose-driven actions, gait, gaze, blinks, camera cuts and timed phone handover. The planar gait/IK are approximations, not a motion-capture or biomechanical solver.
 - 24fps native renderer, optional 12fps draft. 540x960 export by default. No artificial blurred background.
 - See root CHECKLIST.md for verification and remaining work. No prompt-to-video web backend or publishing automation yet.
+
+## Confirmed first story
+The exact confirmed script lives in `stories/town_erases_past/part1.json` and `part2.json`, with 60s target timing arrays. New square/dam/clock/bell/cloth/wave staging is added as original procedural geometry. Test individual beats without inventing a new voice:
+```sh
+python3 visual_preview.py stories/town_erases_past/part1.json --shot 1 --seconds 1 --fps 24 --output work/clock-preview.mp4
+```
+The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The split-screen, detailed water simulation, readable wish text, and full motion choreography remain unfinished. The silent preview is not the published episode.

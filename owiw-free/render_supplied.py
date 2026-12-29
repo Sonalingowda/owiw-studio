@@ -70,6 +70,10 @@ def main():
                 safe=cue['text'].replace(chr(92),'').replace('{','').replace('}','').replace(chr(10),' ')
                 events.append(f'Dialogue: 0,{stamp(a)},{stamp(b)},Default,,0,0,0,,{safe}')
                 prev=b
+        hold=min(3,max(.2,float(story.get('end_hold',.6))))
+        if story.get('end_text'):
+            end=sum(durations); safe=str(story['end_text']).replace(chr(92),'').replace('{','').replace('}','')
+            events.append(f'Dialogue: 1,{stamp(end-hold)},{stamp(end)},End,,0,0,0,,{safe}')
         (temp/'captions.ass').write_text("""[Script Info]
 ScriptType: v4.00+
 PlayResX: 540
@@ -78,6 +82,7 @@ WrapStyle: 0
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Default,DejaVu Sans,34,&H00FFFFFF,&H0000FFFF,&H00000000,&H70000000,-1,0,0,0,100,100,0,0,1,3,1,2,36,36,225,1
+Style: End,DejaVu Sans,36,&H00FFDD99,&H0000FFFF,&H00000000,&H70000000,-1,0,0,0,100,100,0,0,1,3,1,5,44,44,70,1
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """+'\n'.join(events)+'\n',encoding='utf8')
@@ -95,7 +100,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 mix='[1:a]'+''.join(f'[s{i}]' for i in range(2,len(cues)+2))
                 filters.append(mix+f'amix=inputs={len(cues)+1}:duration=first:normalize=0,alimiter=limit=0.95[a]')
                 cmd.extend(['-filter_complex',';'.join(filters),'-map','0:v','-map','[a]'])
-        cmd.extend(['-vf',f'hqdn3d=1.8:1.8:3:3,scale={args.output_size}:flags=lanczos,subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
+        black=f",drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='gte(t,{sum(durations)-hold:.4f})'" if story.get('black_cut') else ''
+        cmd.extend(['-vf',f'hqdn3d=1.8:1.8:3:3,scale={args.output_size}:flags=lanczos{black},subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
         subprocess.run(cmd,cwd=temp,check=True)
     print(f'Rendered {idx} native frames, {sum(durations):.3f} s: {args.output}')
 
