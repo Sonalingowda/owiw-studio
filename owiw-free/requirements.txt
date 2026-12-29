@@ -1,0 +1,5 @@
+bpy==5.1.0
+kokoro-onnx==0.7.0
+numpy
+soundfile
+pillow
