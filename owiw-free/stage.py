@@ -28,6 +28,7 @@ def camera(loc, target, lens=55):
 def render_settings(w, h, samples):
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = w, h
+    sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = 'PNG'
     sc.render.use_persistent_data = True
     engine = os.environ.get('OWIW_ENGINE', 'CYCLES')   # BLENDER_EEVEE is much faster on a Mac
@@ -42,7 +43,8 @@ def render_settings(w, h, samples):
             sc.cycles.device = 'GPU'
     if engine == 'CYCLES' and os.environ.get('OWIW_FAST_CPU'):
         sc.cycles.use_denoising = False
-        sc.cycles.max_bounces = 1
+        sc.cycles.max_bounces = 2
+        sc.cycles.transparent_max_bounces = 8
         sc.cycles.diffuse_bounces = 0
         sc.cycles.glossy_bounces = 0
         sc.cycles.transmission_bounces = 0
@@ -52,9 +54,9 @@ def render_settings(w, h, samples):
         sc.render.threads = int(os.environ.get('OWIW_THREADS', '8'))
         for ob in bpy.data.objects:
             if ob.type == 'LIGHT':
-                if ob.name == 'a':
+                if ob.name == 'a' or ob.name.startswith('rim_shop'):
                     ob.data.type = 'POINT'
-                    ob.data.energy *= 1.8
+                    ob.data.energy *= 1.8 if ob.name == 'a' else 1.2
                     ob.data.shadow_soft_size = 0
                 else:
                     ob.hide_render = True

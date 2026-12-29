@@ -5,7 +5,7 @@ Use --resume only with the same story, durations, and render settings.
 import argparse, json, math, os, pathlib, subprocess, tempfile, wave
 
 ROOT = pathlib.Path(__file__).resolve().parent
-FPS = 12
+FPS = int(os.environ.get('OWIW_FPS', '24'))
 
 def stamp(s):
     centis = round(s * 100)
@@ -24,11 +24,15 @@ def main():
     p.add_argument('output', type=pathlib.Path)
     p.add_argument('--resume', action='store_true')
     p.add_argument('--encode-only', action='store_true')
+    p.add_argument('--captions', type=pathlib.Path, help='Optional exact phrase timing JSON')
+    p.add_argument('--output-size', default='540:960')
+    p.add_argument('--audio-cues', type=pathlib.Path, help='Optional JSON list of local licensed SFX files')
+    p.add_argument('--stills', action='store_true')
     args = p.parse_args()
     story = json.loads(args.story.read_text()); shots = story['shots']
     durations = json.loads(args.timing.read_text())
     if not durations or len(shots) != len(durations) or not all(math.isfinite(d) and d > 0 and abs(round(d*FPS)-d*FPS)<.001 for d in durations):
-        raise ValueError('Timing must contain one positive duration per shot, aligned to 12 fps')
+        raise ValueError('Timing must contain one positive duration per shot, aligned to target frame rate')
     with wave.open(str(args.audio), 'rb') as w:
         audio_duration=w.getnframes()/w.getframerate()
     if abs(audio_duration-sum(durations)) > 1/FPS: raise ValueError('Audio and shot durations disagree')
@@ -36,7 +40,9 @@ def main():
     if not args.encode_only:
         cmd=['blender','-b','--python-exit-code','1','--python',str(ROOT/'episode.py'),'--',str(args.story.resolve()),str(args.timing.resolve()),str(args.frames.resolve())]
         if args.resume: cmd.append('--resume')
+        if args.stills: cmd.append('--stills')
         subprocess.run(cmd, check=True)
+        if args.stills: return
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='owiw-encode-') as td:
         temp=pathlib.Path(td)
@@ -48,7 +54,7 @@ def main():
                 if not frame.is_file() or frame.stat().st_size == 0: raise FileNotFoundError(frame)
                 (temp/f'{idx:05d}.png').symlink_to(frame.resolve()); idx+=1
             parts=groups(shot['say']); total=sum(map(len,parts))
-            lead=.15; tail=.9 if i==len(shots)-1 else .35
+            lead=float(shot.get('narration',{}).get('pause_before',.15)); tail=float(shot.get('narration',{}).get('pause_after',.9 if i==len(shots)-1 else .35))
             length=max(.1,duration-lead-tail); at=start+lead
             for part in parts:
                 end=min(start+duration,at+length*len(part)/total)
@@ -56,6 +62,14 @@ def main():
                 events.append(f'Dialogue: 0,{stamp(at)},{stamp(end)},Default,,0,0,0,,{safe}')
                 at=end
             start+=duration
+        if args.captions:
+            events=[]; prev=0
+            for cue in json.loads(args.captions.read_text()):
+                a,b=float(cue['start']),float(cue['end'])
+                if not prev<=a<b<=sum(durations)+.001: raise ValueError('Invalid caption timing')
+                safe=cue['text'].replace(chr(92),'').replace('{','').replace('}','').replace(chr(10),' ')
+                events.append(f'Dialogue: 0,{stamp(a)},{stamp(b)},Default,,0,0,0,,{safe}')
+                prev=b
         (temp/'captions.ass').write_text("""[Script Info]
 ScriptType: v4.00+
 PlayResX: 540
@@ -67,7 +81,22 @@ Style: Default,DejaVu Sans,34,&H00FFFFFF,&H0000FFFF,&H00000000,&H70000000,-1,0,0
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """+'\n'.join(events)+'\n',encoding='utf8')
-        subprocess.run(['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i','%05d.png','-i',str(args.audio.resolve()),'-vf','nlmeans=s=6:p=5:r=9,hqdn3d=1.8:1.8:3:3,scale=540:960:flags=lanczos,subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())],cwd=temp,check=True)
+        cmd=['ffmpeg','-v','error','-y','-framerate',str(FPS),'-i','%05d.png','-i',str(args.audio.resolve())]
+        if args.audio_cues:
+            cues=json.loads(args.audio_cues.read_text())
+            filters=[]
+            for i,cue in enumerate(cues,2):
+                path=(args.audio_cues.parent/cue['file']).resolve()
+                at=float(cue['at']); gain=float(cue.get('gain_db',-20))
+                if not path.is_file() or not 0<=at<sum(durations) or not -60<=gain<=0 or not cue.get('license'): raise ValueError('Invalid local sound cue')
+                cmd.extend(['-i',str(path)])
+                filters.append(f'[{i}:a]aresample=24000,adelay={round(at*1000)}:all=1,volume={gain}dB[s{i}]')
+            if cues:
+                mix='[1:a]'+''.join(f'[s{i}]' for i in range(2,len(cues)+2))
+                filters.append(mix+f'amix=inputs={len(cues)+1}:duration=first:normalize=0,alimiter=limit=0.95[a]')
+                cmd.extend(['-filter_complex',';'.join(filters),'-map','0:v','-map','[a]'])
+        cmd.extend(['-vf',f'hqdn3d=1.8:1.8:3:3,scale={args.output_size}:flags=lanczos,subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
+        subprocess.run(cmd,cwd=temp,check=True)
     print(f'Rendered {idx} native frames, {sum(durations):.3f} s: {args.output}')
 
 if __name__=='__main__': main()

@@ -1,11 +1,156 @@
 {
   "title": "The Year-End Refund",
   "shots": [
-    {"set": "street", "say": "Our world is weird. Imagine living here.", "cast": {"niko": "neutral"}, "action": "walk"},
-    {"set": "shop",   "say": "Every New Year's Eve, you can trade your wasted time for anything you want.", "cast": {"niko": "surprised", "null": "neutral"}, "action": "stand", "prop": "clock", "camera": "wide"},
-    {"set": "shop",   "say": "I had three hundred wasted hours. So I bought a new phone.", "cast": {"niko": "happy", "null": "neutral"}, "action": "hold", "prop": "phone", "camera": "medium"},
-    {"set": "home",   "say": "Then I got home, and showed it to Grandpa.", "cast": {"niko": "happy", "grandpa": "neutral"}, "action": "hold", "prop": "phone", "camera": "wide"},
-    {"set": "home",   "say": "He smiled politely, and asked me, what is your name, young man?", "cast": {"grandpa": "happy"}, "action": "stand", "camera": "close"},
-    {"set": "home",   "say": "Those hours were never wasted. They were our afternoons.", "cast": {"niko": "scared"}, "action": "drop", "prop": "phone", "camera": "close"}
-  ]
+    {
+      "set": "street",
+      "say": "Our world is weird. Imagine living here.",
+      "cast": {
+        "niko": "neutral"
+      },
+      "action": "walk",
+      "narration": {
+        "emotion": "curious",
+        "emphasis": [
+          "weird"
+        ],
+        "pause_before": 0.15,
+        "pause_after": 0.35,
+        "pace": 1.0
+      },
+      "camera": "tracking",
+      "camera_move": "track",
+      "residents": [
+        {
+          "character": "ziggy",
+          "x": -1.9,
+          "start_y": 6.8,
+          "end_y": 5.3
+        },
+        {
+          "character": "dex",
+          "x": 2.05,
+          "start_y": 9.4,
+          "end_y": 7.6
+        }
+      ]
+    },
+    {
+      "set": "shop",
+      "say": "Every New Year's Eve, you can trade your wasted time for anything you want.",
+      "cast": {
+        "niko": "surprised",
+        "null": "neutral"
+      },
+      "action": "trade",
+      "prop": "clock",
+      "camera": "medium",
+      "narration": {
+        "emotion": "suspicious",
+        "emphasis": [
+          "wasted time"
+        ],
+        "pause_before": 0.15,
+        "pause_after": 0.35,
+        "pace": 1.0
+      },
+      "camera_move": "slide",
+      "reactions": [
+        {
+          "at": 0.65,
+          "character": "niko",
+          "expression": "worried"
+        }
+      ]
+    },
+    {
+      "set": "shop",
+      "say": "I had three hundred wasted hours. So I bought a new phone.",
+      "cast": {
+        "niko": "happy",
+        "null": "neutral"
+      },
+      "action": "trade",
+      "prop": "phone",
+      "camera": "medium",
+      "narration": {
+        "emotion": "excited",
+        "emphasis": [
+          "three hundred"
+        ],
+        "pause_before": 0.15,
+        "pause_after": 0.35,
+        "pace": 1.0
+      },
+      "camera_move": "dolly",
+      "reactions": [
+        {
+          "at": 0.55,
+          "character": "niko",
+          "expression": "happy"
+        }
+      ]
+    },
+    {
+      "set": "home",
+      "say": "Then I got home, and showed it to Grandpa.",
+      "cast": {
+        "niko": "happy",
+        "grandpa": "neutral"
+      },
+      "action": "show",
+      "prop": "phone",
+      "camera": "medium",
+      "narration": {
+        "emotion": "warm",
+        "emphasis": [
+          "Grandpa"
+        ],
+        "pause_before": 0.15,
+        "pause_after": 0.35,
+        "pace": 1.0
+      },
+      "camera_move": "locked"
+    },
+    {
+      "set": "home",
+      "say": "He smiled politely, and asked me, what is your name, young man?",
+      "cast": {
+        "grandpa": "happy"
+      },
+      "action": "stand",
+      "camera": "close",
+      "narration": {
+        "emotion": "quiet",
+        "emphasis": [
+          "your name"
+        ],
+        "pause_before": 0.15,
+        "pause_after": 0.35,
+        "pace": 1.0
+      },
+      "camera_move": "dolly"
+    },
+    {
+      "set": "home",
+      "say": "Those hours were never wasted. They were our afternoons.",
+      "cast": {
+        "niko": "scared"
+      },
+      "action": "drop",
+      "prop": "phone",
+      "camera": "close",
+      "narration": {
+        "emotion": "reveal",
+        "emphasis": [
+          "our afternoons"
+        ],
+        "pause_before": 0.15,
+        "pause_after": 0.9,
+        "pace": 1.0
+      },
+      "camera_move": "dolly"
+    }
+  ],
+  "schema_version": 1,
+  "part": 1
 }

@@ -61,7 +61,7 @@ SPECS = {
  'mimi':    dict(h=.91, hair='844449', style='pony',  top='e9e1cd', sleeve='e9e1cd', legs='c79328', shoes='6b4a36', short_sleeve=True),
  'niko':    dict(h=1.0, hair='5a3b28', style='curly', top='a84a22', sleeve='a84a22', legs='bba787', shoes='c9bba3'),
  'grandpa': dict(h=.95, hair='b8b6b4', style='swept', top='5a4232', sleeve='5a4232', legs='3b302a', shoes='4a3124'),
- 'null':    dict(h=1.08, hair=None, style='hood', top='1c1b1f', sleeve='1c1b1f', legs='18171b', shoes='111013'),
+ 'null':    dict(h=1.08, hair=None, style='hood', top='343943', sleeve='343943', legs='242831', shoes='111013'),
 }
 SKIN = 'dfae82'
 
@@ -75,15 +75,17 @@ class Character:
         top, sleeve, legs, shoes = cloth(s['top']), cloth(s['sleeve']), cloth(s['legs']), mat(s['shoes'], .55, .2)
         B = self.body
         # legs
-        self.hips, self.knees = [], []
+        self.hips, self.knees, self.ankles = [], [], []
         for side in (-1, 1):
             hip = empty('hip', (side * .17, 0, 1.12), B); knee = empty('knee', (0, 0, -.52), hip)
             bare = s.get('shorts')
             box((0, 0, -.25), (.30, .30, .55), legs, hip, .06)
             box((0, 0, -.25), (.22, .22, .54) if bare else (.29, .29, .56), skin if bare else legs, knee, .05)
             if not bare: box((0, 0, -.47), (.32, .32, .11), legs, knee, .04)
-            box((0, -.06, -.55), (.31, .46, .17), shoes, knee, .07)
-            box((0, -.06, -.63), (.33, .48, .05), mat('e8e0d0' if name in ('niko', 'ziggy', 'mimi') else '17130f', .6), knee, .015)
+            ankle = empty('ankle', (0, 0, -.52), knee)
+            box((0, -.06, -.03), (.31, .46, .17), shoes, ankle, .07)
+            box((0, -.06, -.11), (.33, .48, .05), mat('e8e0d0' if name in ('niko', 'ziggy', 'mimi') else '17130f', .6), ankle, .015)
+            self.ankles.append(ankle)
             if bare or name in ('niko', 'mimi'):
                 box((side * .15, -.01, -.3), (.07, .2, .2), legs, hip, .02)
             self.hips.append(hip); self.knees.append(knee)
@@ -138,16 +140,16 @@ class Character:
             fore = skin if s.get('short_sleeve') else sleeve
             box((0, 0, -.16), (.19, .22, .36), fore, el, .06)
             if not s.get('short_sleeve'):
-                cuff = {'niko': '8f3d1c', 'ziggy': '43243d', 'dex': 'e6dcc4', 'grandpa': '4a3527', 'null': '121116'}[name]
+                cuff = {'niko': '8f3d1c', 'ziggy': '43243d', 'dex': 'e6dcc4', 'grandpa': '4a3527', 'null': '262a31'}[name]
                 box((0, 0, -.32), (.23, .26, .10), cloth(cuff), el, .03)
-            box((0, -.01, -.46), (.19, .21, .20), mat('141317') if name == 'null' else skin, el, .06)
+            box((0, -.01, -.46), (.19, .21, .20), mat('30333a') if name == 'null' else skin, el, .06)
             sh.rotation_euler.y = -side * .07
             self.shoulders.append(sh); self.elbows.append(el)
         # head
         self.head = H = empty('head', (0, 0, 1.88), B)
         self.brows, self.eyes, self.mouth, self.corners = [], [], None, []
         if name == 'null':
-            hood = cloth('1c1b1f')
+            hood = cloth('343943')
             box((0, .06, .36), (.70, .58, .72), hood, H, .08, taper=.72)
             box((0, -.225, .31), (.46, .03, .50), mat('020203', 1), H, .02, taper=.7)
             for x, r in ((-.29, -.14), (.29, .14)): box((x, -.22, .33), (.13, .16, .66), hood, H, .03, (0, -r, 0))
@@ -209,7 +211,7 @@ class Character:
                     x = j(.14)
                     strand([(x * .3, .30, .66), (x - .12, .45, .80 + j()), (x - .26, .47, .50), (x - .30 + j(.06), .40, .12 + j(.1))], .055, m, H)
 
-    def expression(self, e):
+    def expression(self, e, frame=None):
         tilt = dict(neutral=0, happy=-.06, worried=.30, angry=-.34, surprised=.08, scared=.34, smirk=-.10)[e]
         up = dict(surprised=.06, scared=.05, happy=.015).get(e, 0)
         for br in self.brows:
@@ -223,6 +225,14 @@ class Character:
         k = 1.35 if e in ('surprised', 'scared') else 1.0
         if self.name != 'null':
             for eye in self.eyes: eye.scale = (1, 1, k)
+        if frame is not None:
+            for br in self.brows:
+                br.keyframe_insert('rotation_euler', frame=frame)
+                br.keyframe_insert('location', frame=frame)
+            if self.mouth: self.mouth.keyframe_insert('scale', frame=frame)
+            for c in self.corners:
+                c.keyframe_insert('location', frame=frame); c.keyframe_insert('hide_render', frame=frame)
+            for eye in self.eyes: eye.keyframe_insert('scale', frame=frame)
 
 def cat(loc=(0, 0, 0)):
     root = empty('morph', loc); m = mat('a89f91', .9, .2); d = mat('17130f')

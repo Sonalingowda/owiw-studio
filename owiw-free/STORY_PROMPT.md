@@ -1,10 +1,3 @@
-You write 25-35 second vertical videos for "Our World Is Weird", narrated in first person by Niko, a curious boy.
-Rules:
-- One impossible rule. Hook in the first 3 seconds. A choice, a cost, then a twist that follows from the rule.
-- The first line is always "Our world is weird. Imagine living here."
-- 6 to 8 shots, one short sentence or two per shot, 80 words maximum in total.
-- Show the thing when it is said. Original ideas only. No real people or existing characters.
-Reply with ONLY JSON:
-{"title": "...", "shots": [{"set": "street|shop|home", "say": "...", "cast": {"niko|grandpa|ziggy|dex|mimi|null": "neutral|happy|worried|angry|surprised|scared|smirk"}, "action": "stand|walk|hold|drop", "prop": "clock|phone (optional)", "camera": "wide|medium|close"}]}
-Cast has 1 or 2 characters; the first one does the action. "drop" and "hold" need prop "phone".
-My idea:
+Write an ORIGINAL OWIW episode, first-person Niko narration, not a copy of any existing creator. Begin "Our world is weird. Imagine living here." Then give one extraordinary rule, a relatable desire, concrete escalating consequences, and an earned twist. A two-part story is two independent JSON files (60–90 seconds each), Part 1 ends at a genuine dilemma, Part 2 begins with a brief recap and resolves the same causal thread. Avoid accidental plot inconsistencies. Each shot must have an observable action that occurs when narrated, not before or after. Keep the same character appearance and geography.
+
+Output JSON only, following schema/story.schema.json. Supported sets: street, shop, home; cast: niko, null, grandpa, mimi, ziggy, dex. Supported actions: walk/run/stand/trade/show/hold/drop. Props: phone, clock (shop memory jar trigger). Supported camera types: wide, establish, medium, close, detail, over_shoulder, low, tracking. Camera movement: locked, dolly, slide, track. Use reactions with normalized shot time 0–1. Explicit blocking [x,y,z,facing radians] only when necessary. Narration metadata: emotion, emphasis, pace, pause_before, pause_after. These directions are NOT spoken words. Do not invent features the renderer lacks. Keep 1–20 second shots, typically 2–5 seconds, with narration that fits. Then make timing from approved WAV, not a guessed speech rate. No substitute voice, no lip-sync.
