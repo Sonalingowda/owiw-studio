@@ -2,7 +2,7 @@
 
 A local-first creative workflow for original cinematic vertical animated stories. Niko (orange hoodie), our fictional lead, narrates each episode. No lip sync or payment integration.
 
-**Current status:** The storyboard editor, local automation and native-video handoff are implemented. Native Wan generation needs an external compatible GPU; no native clip has been successfully generated here. Niko's final voice is not yet available. Previous procedural/GIF experiments are archived, not production quality.
+**Current status: Prototype, not a production video generator.** The storyboard editor, local automation and native-video handoff are implemented. The procedural renderer is low-poly blocking only; the image-model-generated audition and reference stills are not output from the native runner. Native Wan generation needs an external compatible GPU; no native clip has been successfully generated here. Niko's final voice is not yet available. Previous procedural/GIF experiments are archived, not production quality.
 
 ## Start locally
 
@@ -45,7 +45,7 @@ No API keys, passwords, Google login data, private hosting metadata, user sessio
 
 ## Package downloads
 
-Run `python3 scripts/package.py` to regenerate the two downloadable ZIP files in dist. Package files are ignored by Git because they duplicate source and assets. The web UI links to them after generation.
+Run `python3 scripts/package.py` to regenerate the two downloadable ZIP files in dist. Package files are ignored by Git because they duplicate source and assets. The local package script generates the ZIP files; cloning from GitHub alone does not include them. Run the command before using any archived Setup-tab download links. The new hosted interface deliberately does not expose those links.
 
 ## Tests
 
@@ -56,3 +56,11 @@ node --check dist/native-video.js
 ```
 
 No automatic publishing to YouTube/Instagram is enabled.
+
+## Next milestone
+
+Build and validate an original rigged cast matching the locked reference, focused cinematic Blender shots, native 9:16 animation, one approved Niko narration track, and audio-aligned captions. Evaluate `got-intro-for-your-city`, Blosm, ComfyUI, and mlx-video as candidates; none is integrated as a finished renderer yet. The NVIDIA Wan runner is not the Apple Silicon path.
+
+## License status
+
+No explicit license is granted for this project's original code or assets yet. Third-party repositories and models retain their respective license terms. A public repository is not automatically open-source.
