@@ -49,3 +49,7 @@ None of these research candidates is a working cinematic engine in the current a
 ## Source and license
 
 No explicit license has been granted for the project's original code or assets yet. Third-party components and models retain their own terms. No keys, credentials, downloaded weights or private hosting metadata are included.
+
+## Blender motion test
+
+`blender-cinematic-test/` contains the six-second native 24 fps memory-shop scene builder, CPU preview renderer and Mac-compatible render script. The models are manual approximations and not approved character rigs. The test is not a complete prompt-to-video backend. Narration audition audio remains separate from this visual motion test.
