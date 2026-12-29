@@ -1,0 +1,7 @@
+1
+00:00:00,350 --> 00:00:03,050
+I found our memory.
+
+2
+00:00:03,100 --> 00:00:05,850
+But someone reached for it first.
