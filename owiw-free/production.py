@@ -67,7 +67,7 @@ def main():
     w,h,samples={'draft':(180,320,3),'preview':(324,576,8),'final':(540,960,24)}[a.quality]
     env=os.environ.copy(); env.update(OWIW_FPS=str(a.fps),OWIW_W=str(w),OWIW_H=str(h),OWIW_SAMPLES=str(samples),OWIW_FAST_CPU='1')
     # Refuse stale frames when resuming a changed timeline, rig, set or render config.
-    sig=hashlib.sha256(a.story.read_bytes()+a.timing.read_bytes()+str((w,h,samples,a.fps)).encode()+b''.join((ROOT/n).read_bytes() for n in ('cast.py','sets.py','stage.py','acting.py','episode.py','newyear.py'))).hexdigest()
+    sig=hashlib.sha256(a.story.read_bytes()+a.timing.read_bytes()+str((w,h,samples,a.fps)).encode()+b''.join((ROOT/n).read_bytes() for n in ('cast.py','sets.py','stage.py','acting.py','episode.py','newyear.py','world_layout.py'))).hexdigest()
     a.frames.mkdir(parents=True,exist_ok=True); marker=a.frames/'.render-id'
     if a.resume and (not marker.exists() or marker.read_text()!=sig): raise ValueError('Resume mismatch; use fresh frame folder')
     if not a.resume:

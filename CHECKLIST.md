@@ -2,7 +2,7 @@
 
 Progress = ✅ tasks / every listed status task. Only verified tasks are completed. This is engineering progress, not a monetization or cinematic-quality score.
 
-**Overall: 21/34 completed (61.8%).**
+**Overall: 22/34 completed (64.7%).**
 
 ## Phase 1 — baseline and reproducibility
 - ✅ [01] Inspect prior GitHub and all four supplied ZIPs; compare revisions. Source baseline main 7059f7c, latest sets from task 3; retain approved Niko geometry.
@@ -23,7 +23,7 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 - ✅ [14] Animated snowfall and moving street vehicle/residents: actual 35-frame street rendered with added vehicle and two distinct residents.
 - ✅ [15] Transparent jars, moving wisps and brighter shop lighting: integrated; revised stills inspected and wisp rotation numerically verified.
 - 🔄 [16] Extend world to consistent square, bell tower, mountain dam and pedestrian routes. Square/dam reused geometry implemented; all twelve visual beats previewed; full layout/lighting polish pending.
-- 🔄 [17] Original stylized wave wall, cracks, hand transparency and restoration blocking rendered as draft stills; curled 12.5-unit wave mesh with animated foam/spray, material-based crowd disappearance, alarm and restoration tested; realistic fluid/erosion, building destruction and complete effects QA pending.
+- 🔄 [17] Original stylized wave wall, cracks, hand transparency and restoration blocking rendered as draft stills; curled 12.5-unit wave mesh with animated foam/spray, material-based crowd disappearance, alarm and restoration tested; eight houses grouped and keyframed to sink/disappear and restore at identical coordinates; stylized debris and separate counter-wish papers tested. Physical fluid simulation and polished cinematic effects remain pending.
 - ✅ [18] Build reusable square crowd blocking, landmark map, and weather/time-of-day presets: deterministic slots, clock/bell/statue coordinates, day/night/snow/storm presets, schema guard and measured snow/rain motion. Other sets retain their existing environment setup.
 ## Phase 4 — cinematic direction and story
 - ✅ [19] Structured camera position/movement options, shot-specific blocking, depth-of-field option. Original story stills and tracking-shot MP4 generated.
@@ -35,14 +35,14 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 - ✅ [24] No voice fallback; approved WAV required and validated against duration. Original preview audio import and smoke output verified.
 - ✅ [25] Burn readable phrase captions and preserve narration track. Smoke MP4: 540×960, H.264/AAC, 70 exported frames, full decode passed.
 - ✅ [26] Exact caption cue ingestion and licensed local SFX mix implemented; 35-frame preview encoded with two timed cues and a silent test fixture, full decode passed.
-- ⚠️ [27] Generate/record new approved-voice narration for both parts; approved new WAVs unavailable and no verified offline voice model installed.
-- 🔄 [28] Approved-take assembly supports pauses and bounded pitch-preserving tempo adjustment; silent fixture and refusal tests pass. New speech performance and precise alignment remain pending.
+- ✅ [27] Generate narration for both parts with recovered approved local recipe: official int8 Kokoro model and voice-pack digests pinned; am_puck, speed .92, pitch 1.10. The reproduced prior line matches approved WAV at 0.999958 high-pass waveform correlation and original .15s lead. All 12 exact-script takes generated and assembled without cutting spoken audio.
+- 🔄 [28] Approved-take assembly supports pauses and bounded pitch-preserving tempo adjustment; silent fixture and refusal tests pass. 12 actual verified-voice takes assembled with measured timings, bounded pitch-preserving speedup and phrase cues. Part 1 60s, Part 2 62.1667s; precise word alignment and expressive performance review remain pending.
 ## Phase 6 — local product and delivery
 - ✅ [29] Local browser studio connected to validated real render queue, progress/logs and MP4. HTTP integration: actual 35-frame render, completed status, byte-range HTTP 206, MP4 download and decode pass.
 - 🔄 [30] Optional local Ollama prompt-to-JSON endpoint implemented and structure validator tested; live Ollama model unavailable, end-to-end story generation unverified.
 - 🔄 [31] Invalid input and narration mismatch unit tests pass; resume manifest, cancellation route and one-job queue implemented. M1, actual cancellation and interrupted resume QA pending.
 - ✅ [32] Lightweight confirmed-story test: six previsualization stills and one-second silent clock-square MP4 (24 native frames, 540×960), decoded successfully.
-- ⬜ [33] Render both full episodes with approved narration, captions and editing.
+- 🔄 [33] Render both full episodes with approved narration, captions and editing. Full 12fps draft render jobs started; final encode and decode pending.
 - ⬜ [34] Final human playback approval, quality review and monetization-safe originality audit.
 
 ## Verification log
@@ -59,3 +59,5 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 Split-screen motion smoke: six composited PNG frames (180×320, 24 fps) verified, with distinct consecutive frames.
 
 - Milestone 5: 16 Python tests pass; Blender motion checks passed for wave growth, spray, clock alarm, bell traversal, rope movement, dam workers, statue cover/visibility, and precipitation motion. 15 principal-cast geometry/color signatures match original base across all 12 beats. All 12 updated draft stills rendered and inspected, with separate bell framing correction. Silent 1-second wave/reveal animation smoke has 24 native frames, decoded H.264 540×960 at 24fps. Draft rendering only; not final footage.
+
+- Milestone 6: recovered exact local Niko voice (approved reference correlation 0.999958), 12 new takes measured and fitted (no new voice), 20 Python tests, Blender destruction/restoration and two-paper movement tests passed. Full draft render in progress, no finished episode claimed here. Original procedural Foley (no music) and measured-shot phrase estimates added.

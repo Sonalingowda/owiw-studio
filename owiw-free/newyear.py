@@ -60,12 +60,16 @@ def mountain(x,y,h):
     v=[(x-5,y-2,0),(x+6,y-2,0),(x+4,y+5,0),(x-4,y+5,0),(x+.6,y+1,h)]
     return mesh_obj('mountain',v,[(0,1,4),(1,2,4),(2,3,4),(3,0,4)],mat('586b7c',.95))
 def square(environment="night"):
-    rng=random.Random(2026)
+    rng=random.Random(2026);houses=[]
     box((0,3,-.1),(32,30,.2),mat('515c6a',.65),bevel=0)
     for x in range(-6,7):
         for y in range(-4,10): box((x*.84,y*.84,.012),(.82,.82,.024),mat(['68717a','737982','606b76'][(x+y)%3]),bevel=.004)
     for side in (-1,1):
-        for y in (-3,1,5,9): sets.house(side*7,y,side,rng,snow=environment=="snow")
+        for y in (-3,1,5,9):
+            before=set(bpy.context.scene.objects);sets.house(side*7,y,side,rng,snow=environment=="snow")
+            root=empty('town_house',(side*7,y,0));houses.append(root)
+            for ob in set(bpy.context.scene.objects)-before-{root}:
+                local=ob.location.copy();ob.parent=root;ob.location=local-root.location
         for y in (-1,4,9):
             sets.pine((side*(6.8 if side==1 else 4.8),y,0),1.5)
             lamp_x=side*(6.0 if side==1 else 3.7)
@@ -108,7 +112,7 @@ def square(environment="night"):
     box((4,5,.30),(1.7,1.7,.60),mat('555d65'),bevel=.06)
     cover=make_cover()
     clock,hand,digits=build_clock()
-    return bell,rope,cover,clock,hand,digits
+    return bell,rope,cover,clock,hand,digits,houses
 def make_cover():
     """A folded, opaque velvet drape with lip at the plinth, animated as one piece."""
     verts=[];faces=[];n=48;rows=18
@@ -216,7 +220,7 @@ def build(shot,frames,fps,offset=0):
     stage.reset();act=shot['action'];part=shot.get('part',1);environment=world_layout.environment_for(shot)
     dam=shot['set']=='dam'
     if dam: crack,repair=dam_set()
-    else:bell,rope,cover,clock,h,digits=square(environment)
+    else:bell,rope,cover,clock,h,digits,houses=square(environment)
     names=list(shot['cast']);people={}
     for i,name in enumerate(names):
         loc=((-0.66+i*1.35),0,0); facing=.25 if i==0 else -.4
@@ -254,8 +258,18 @@ def build(shot,frames,fps,offset=0):
             crowd_fades.append(sockets)
     
     wish=paper((0,3.32,1.5),{'preview_disaster':'The day\nI fell','cancel_wish':'The day\nI fell','counter_wish':"Niko's\nlast wish",'wish_demo':'The broken\numbrella'}.get(act,'')) if not dam and act not in ('bell_mishap','hero_payoff') else None
+    original_wish=paper((0,3.27,1.40),'The day\nI fell') if act=='counter_wish' else None
+    if original_wish:original_wish.name='locked_original_wish'
+    if wish and act=='counter_wish':wish.name='counter_wish_paper'
     pen=pencil() if act in ('wish_demo','preview_disaster','counter_wish') else None
     umb=[umbrella((-1.6,.4,.14),True),umbrella((-.25,.45,.14),False,'548a9c')] if act=='wish_demo' else []
+    debris=[]
+    if act in WAVE and not dam:
+        for i,house in enumerate(houses):
+            for j in range(3):
+                rng=random.Random(400+i*7+j)
+                ob=box((house.location.x+rng.uniform(-.8,.8),house.location.y+rng.uniform(-.5,.5),rng.uniform(.35,1.9)),(.22,.25,.18),mat('68717a'),bevel=.025)
+                ob.name='town_debris';debris.append((ob,ob.location.copy(),i,j))
     cracks=[]
     if act in WAVE and not dam:
         for i in range(3): cracks.append(strand([(i-1,-2,.03),(i-.8,-.75,.035),(i-1.35,.4,.032),(i-.6,1.5,.03)],.045,mat('232b35'),None))
@@ -331,6 +345,22 @@ def build(shot,frames,fps,offset=0):
             bpy.context.view_layer.update()
             for c,note in crowd_papers:
                 note.location=acting.hand(c,0)+Vector((0,-.025,.09));acting.key(note,f,'location')
+        if debris:
+            for i,house in enumerate(houses):
+                begin=.21+.07*(i%4)
+                amount=acting.ramp(u,begin,begin+.48)
+                if act=='restore_reveal':amount=1-acting.ramp(u,.02,.40)
+                elif act in ('cliffhanger','recap_wave','alternate_flood','counter_wish'):amount=max(.65,amount)
+                house.location.z=-2.6*amount;house.rotation_euler.y=(-1 if i<4 else 1)*.20*amount
+                house.hide_render=amount>.97
+                acting.key(house,f,'location','rotation_euler','hide_render')
+                for ob in house.children:ob.hide_render=amount>.97;acting.key(ob,f,'hide_render')
+            for ob,base,i,j in debris:
+                q=acting.ramp(u,.24+.05*(i%4),.86)
+                if act=='restore_reveal':q=1-acting.ramp(u,.01,.40)
+                ob.location=base+Vector(((-1 if i<4 else 1)*(.3+j*.35)*q,-.7*q,-min(base.z-.10,base.z*q)))
+                ob.rotation_euler=(q*(j+1),q*.7,q*2)
+                ob.hide_render=q<.04;acting.key(ob,f,'location','rotation_euler','hide_render')
         if wave:
             wave.location.y=20-9*acting.ease(u)
             if act=='preview_disaster':wave.location.y=23-7*acting.ramp(u,.28,.95);wave.scale.z=.08+.85*acting.ramp(u,.3,.95)
@@ -385,9 +415,30 @@ def build(shot,frames,fps,offset=0):
             reach=Vector((0,3.28,1.48+.07*math.sin(t*8)))
             acting.arm(lead,1,reach);acting.key(lead.shoulders[1],f,'rotation_quaternion');acting.key(lead.elbows[1],f,'rotation_quaternion')
             if act=='counter_wish' and 'mimi' in people:
-                girl=people['mimi']; acting.arm(girl,0,(.15,3.28,1.48));acting.key(girl.shoulders[0],f,'rotation_quaternion');acting.key(girl.elbows[0],f,'rotation_quaternion')
+                girl=people['mimi'];exchange=Vector((.08,2.75,1.43));slot=Vector((0,3.28,1.75))
+                # Shared reachable target for the hand-to-hand exchange, then slot entry.
+                acting.arm(lead,1,exchange+Vector((0,0,.045)))
+                acting.arm(lead,0,exchange+Vector((-.07,-.04,.12)))
+                acting.arm(girl,0,exchange.lerp(slot,acting.ramp(u,.55,.82)))
+                for c,i in ((lead,1),(lead,0),(girl,0)):
+                    acting.key(c.shoulders[i],f,'rotation_quaternion');acting.key(c.elbows[i],f,'rotation_quaternion')
                 bpy.context.view_layer.update()
-                if wish:wish.location=acting.hand(lead,1).lerp(acting.hand(girl,0),acting.ramp(u,.25,.62));wish.location.y+=.12*acting.ramp(u,.75,.98);acting.key(wish,f,'location')
+                l=acting.hand(lead,1);r=acting.hand(girl,0)
+                if wish:
+                    wish.location=l.lerp(r,acting.ramp(u,.40,.55)).lerp(slot+Vector((0,0,-.14)),acting.ramp(u,.82,.93))
+                    wish.hide_render=u>.95
+                    for ob in wish.children:ob.hide_render=u>.95;acting.key(ob,f,'hide_render')
+                    acting.key(wish,f,'location','hide_render')
+                if pen:
+                    pen.location=acting.hand(lead,0)+Vector((.015,-.04,.02*math.sin(t*13)))
+                    pen.rotation_euler.x=.7
+                    pen.hide_render=u>.43
+                    for ob in pen.children:ob.hide_render=u>.43;acting.key(ob,f,'hide_render')
+                    acting.key(pen,f,'location','rotation_euler','hide_render')
+                if original_wish:
+                    original_wish.hide_render=u>.95
+                    for ob in original_wish.children:ob.hide_render=u>.95;acting.key(ob,f,'hide_render')
+                    acting.key(original_wish,f,'hide_render')
         elif act in ('wish_demo','preview_disaster'):
             acting.arm(lead,1,lead.root.location+Vector((.25,-.55,1.44)));acting.key(lead.shoulders[1],f,'rotation_quaternion');acting.key(lead.elbows[1],f,'rotation_quaternion')
             bpy.context.view_layer.update()
@@ -424,5 +475,18 @@ def build(shot,frames,fps,offset=0):
         if act=='hero_payoff':
             # The statue is already revealed; fireworks are still a separate VFX task.
             lead.head.rotation_euler.z=.22*acting.ease(u);acting.key(lead.head,f,'rotation_euler')
-        cp=Vector(pos).lerp(Vector(tgt),.08*acting.ease(u));cam.location=cp;cam.rotation_euler=(Vector(tgt)-cp).to_track_quat('-Z','Y').to_euler();acting.key(cam,f,'location','rotation_euler')
+        if act in ('cliffhanger','recap_wave','preview_disaster'):
+            acting.gaze(lead,Vector((0,8,8)),.65*acting.ramp(u,.30,.75))
+            acting.key(lead.head,f,'rotation_euler')
+        elif act in ('counter_wish','wish_demo'):
+            if wish:acting.gaze(lead,wish.location,.8);acting.key(lead.head,f,'rotation_euler')
+        cp=Vector(pos).lerp(Vector(tgt),.08*acting.ease(u));focus=Vector(tgt);fl=lens
+        if act in ('wish_demo','counter_wish','preview_disaster') and wish:
+            # A motivated insert for the note; then pull back toward the consequence.
+            q=acting.pulse(u,.11,.27,.44,.59)
+            cp=cp.lerp(Vector((.45,-2.6,2.5) if act!='counter_wish' else (1.1,.6,2.3)),q*.75)
+            focus=focus.lerp(wish.location,q*.88)
+            fl=lens+15*q
+        cam.location=cp;cam.rotation_euler=(focus-cp).to_track_quat('-Z','Y').to_euler();cam.data.lens=fl
+        acting.key(cam,f,'location','rotation_euler');cam.data.keyframe_insert('lens',frame=f)
     return sc

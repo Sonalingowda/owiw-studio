@@ -33,7 +33,7 @@ The exact confirmed script lives in `stories/town_erases_past/part1.json` and `p
 ```sh
 python3 visual_preview.py stories/town_erases_past/part1.json --shot 1 --seconds 1 --fps 24 --output work/clock-preview.mp4
 ```
-The official cut must use a new approved narrator WAV. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The comparison split-screen now composites matched safe/flood camera renders. The wave now uses a curled mesh with moving spray/foam; the statue is a folded-cover reveal with two pullers. The wish notes include readable text geometry, but captions/close-up legibility and full motion choreography require review. Detailed water simulation and building destruction remain unfinished. The silent preview is not the published episode.
+The official cut uses newly synthesized takes from the exact recovered local voice recipe; verify against the imported approved WAV first. The last beats have a tight word budget (over 240 words/minute at the specified durations), so measure performance and adjust beat allocation with the exact words preserved. The comparison split-screen now composites matched safe/flood camera renders. The wave now uses a curled mesh with moving spray/foam; the statue is a folded-cover reveal with two pullers. The wish notes include readable text geometry, but captions/close-up legibility and full motion choreography require review. Detailed water simulation and building destruction remain unfinished. The silent preview is not the published episode.
 
 Optional square shot environment override: `"environment": "night"` (default), `"day"`, `"snow"`, or `"storm"`. The bell flashback defaults to daylight. `world_layout.py` fixes shared landmarks and crowd slots. These presets are for square shots; existing street/shop/home and dam keep their own set lighting. Other sets are deliberately unchanged.
 
@@ -52,3 +52,15 @@ python3 local_studio.py
 Open http://127.0.0.1:8766. Choose the confirmed Part 1/2, or the approved voice test, provide the measured shot timings and approved narrator WAV, then render. Real background jobs stream progress and serve the finished MP4 (localhost only). The optional story-idea button requires a locally running Ollama model and validates returned shot structure. It does not create narration automatically. No hosting credentials, paid APIs or social publishing are involved. To stop a job, use Cancel; the queue accepts one render at a time. Job records are held in memory, outputs remain in work/jobs.
 
 For approved per-shot spoken takes: `python3 assemble_narration.py story.json timing.json take1.wav take2.wav --output voice.wav` inserts the scripted pauses and gently fits tempo without changing pitch. It refuses a take needing over 12% speed-up by default. This is audio assembly, not acted emotion or a replacement voice.
+
+
+## Verified local Niko narration and final assembly
+
+The original approved preview used Kokoro **am_puck** at speed 0.92, the int8 model and a 1.10 pitch/formant ratio followed by tempo restoration. This recipe reproduced the original first spoken line in this Linux workspace with high-pass waveform correlation 0.999958 at the original 0.15-second offset. Model files and user audio are not checked into Git.
+
+Install the optional dependencies with `python3 -m pip install -r requirements-voice.txt`. Obtain the two official model files from the original kokoro-onnx model-files-v1.0 release (`kokoro-v1.0.int8.onnx`, `voices-v1.0.bin`); `voice_recipe.py` validates the SHA-256 digests. Then:
+```sh
+python3 voice_recipe.py stories/town_erases_past/part1.json --models /path/to/models --output work/takes1
+python3 finish_part.py stories/town_erases_past/part1.json stories/town_erases_past/part1.timing.json work/takes1 work/part1-frames work/part1-final --fps 12
+```
+The second command requires all original shot frames from Blender. It preserves every spoken word, fits natural take durations into the target where feasible, and extends the target when necessary (rather than cutting speech or exceeding 12% tempo increase). Captions are phrase-level estimates anchored to measured waveform duration; not forced word alignment. Original Foley is locally generated, not music. A 12fps source is exported at 24fps with repeated/retimed frames; true final cinematic rendering needs higher native resolution, samples, and frame rate. No M1 benchmark yet.

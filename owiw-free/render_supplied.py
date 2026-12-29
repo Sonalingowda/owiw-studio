@@ -2,7 +2,7 @@
 No model download or speech synthesis. Requires Blender and FFmpeg on PATH.
 Use --resume only with the same story, durations, and render settings.
 """
-import argparse, json, math, os, pathlib, subprocess, tempfile, wave
+import argparse, json, math, os, pathlib, subprocess, tempfile, wave, re
 
 ROOT = pathlib.Path(__file__).resolve().parent
 FPS = int(os.environ.get('OWIW_FPS', '24'))
@@ -15,6 +15,10 @@ def groups(text):
     words = text.split()
     return [' '.join(words[i:i+3]) for i in range(0, len(words), 3)]
 
+def highlight(text):
+    # Select one key term per phrase; other words retain the readable white style.
+    pattern=r"\b(weird|forever|midnight|clock|wish|disappearing|wave|dam|crack|flood|hero|2026|2027|mistake)\b"
+    return re.sub(pattern,lambda m:r'{\c&H0000FFFF&}'+m.group()+r'{\c}',text,count=1,flags=re.I)
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('story', type=pathlib.Path)
@@ -59,7 +63,7 @@ def main():
             for part in parts:
                 end=min(start+duration,at+length*len(part)/total)
                 safe=part.replace('\\','').replace('{','').replace('}','')
-                events.append(f'Dialogue: 0,{stamp(at)},{stamp(end)},Default,,0,0,0,,{safe}')
+                events.append(f'Dialogue: 0,{stamp(at)},{stamp(end)},Default,,0,0,0,,{highlight(safe)}')
                 at=end
             start+=duration
         if args.captions:
@@ -68,7 +72,7 @@ def main():
                 a,b=float(cue['start']),float(cue['end'])
                 if not prev<=a<b<=sum(durations)+.001: raise ValueError('Invalid caption timing')
                 safe=cue['text'].replace(chr(92),'').replace('{','').replace('}','').replace(chr(10),' ')
-                events.append(f'Dialogue: 0,{stamp(a)},{stamp(b)},Default,,0,0,0,,{safe}')
+                events.append(f'Dialogue: 0,{stamp(a)},{stamp(b)},Default,,0,0,0,,{highlight(safe)}')
                 prev=b
         hold=min(3,max(.2,float(story.get('end_hold',.6))))
         if story.get('end_text'):
@@ -101,7 +105,8 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 filters.append(mix+f'amix=inputs={len(cues)+1}:duration=first:normalize=0,alimiter=limit=0.95[a]')
                 cmd.extend(['-filter_complex',';'.join(filters),'-map','0:v','-map','[a]'])
         black=f",drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='gte(t,{sum(durations)-hold:.4f})'" if story.get('black_cut') else ''
-        cmd.extend(['-vf',f'hqdn3d=1.8:1.8:3:3,scale={args.output_size}:flags=lanczos{black},subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
+        denoise=os.environ.get('OWIW_DENOISE','1.8:1.8:3:3')
+        cmd.extend(['-vf',f'hqdn3d={denoise},scale={args.output_size}:flags=lanczos{black},subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
         subprocess.run(cmd,cwd=temp,check=True)
     print(f'Rendered {idx} native frames, {sum(durations):.3f} s: {args.output}')
 
