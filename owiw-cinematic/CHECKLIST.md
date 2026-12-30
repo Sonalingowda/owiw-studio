@@ -20,6 +20,18 @@ Completion: 9 of 14 done (64%).
 
 Historical Claude push: ⚠️ Blocked (403). ChatGPT continuation is on cinematic-engine.
 
+## Script-in/video-out compiler (2026-12-30)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Plain-text script parser | ✅ | `script/parser.py`; blank lines split shots, `NIKO:` and untagged lines are narration, bracketed directions compile to scene JSON. |
+| Validation | ✅ | `python3 script/check.py file.txt`; unknown actions/characters/locations, missing or overlong narration, Niko age references and Niko romance fail non-zero. |
+| Common action library | ✅ | `show.py:pose`; 23 public actions have keyed pose branches and `tests/test_action_library.py`. |
+| Per-shot cache | ✅ | `script/cache.py`; checkpoints live under `work/<slug>/shots/<shot_id>/` and retain prior frames. |
+| One-command entry point | 🔄 | `python3 make.py script.txt --preview` / `--final`; Blender and Kokoro export integration remains environment-dependent. |
+
+This checkout currently lacks Blender and the Python `soundfile` dependency, so no CPU timing or narrated MP4 claim is made from this environment.
+
 ## ChatGPT continuation audit (separate from Claude's inherited 9/14)
 Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - ✅ Recover and inspect original ZIP, preserve character sources and locked story.

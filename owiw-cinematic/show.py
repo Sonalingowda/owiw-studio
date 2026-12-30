@@ -9,6 +9,15 @@ from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
 FPS = int(os.environ.get("OWIW_FPS", "30"))
 
+# Public action allowlist shared with the text compiler.  The extra legacy
+# actions remain valid for the two approved New Year episodes.
+ACTIONS = frozenset((
+    'walk', 'run', 'talk', 'sit', 'stand', 'hug', 'laugh', 'cry', 'point',
+    'wave', 'look', 'hold', 'write', 'cheer', 'fall', 'shrug', 'nod', 'lean',
+    'kneel', 'read', 'eat', 'drink', 'phone', 'idle', 'hold_up', 'write_to_slot',
+    'look_hands', 'reach', 'whisper', 'look_up', 'pound',
+))
+
 def ease(u): u = max(0, min(1, u)); return u * u * (3 - 2 * u)
 def lerp(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b))
 def kf(o, f, *paths):
@@ -41,6 +50,8 @@ def paper(c):
 def pose(c, a, f, t, u, i):
     """Keyframe one actor at time t (seconds), u = 0..1 through the shot."""
     start = a.get('at', (0, 0, 0)); end = a.get('to', start); act = a.get('act', 'idle')
+    if act not in ACTIONS:
+        raise ValueError(f"unknown action '{act}'. Valid actions: {', '.join(sorted(ACTIONS))}")
     move = ease(u) if act in ('walk', 'run') else 0
     p = lerp(start, end, move); face = a.get('face', 0.0)
     for j in c.hips + c.knees + c.shoulders + c.elbows: j.rotation_euler = (0, j.rotation_euler.y, 0)
@@ -65,10 +76,14 @@ def pose(c, a, f, t, u, i):
             kf(c.ankles[k],f,'rotation_euler')
             c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
             c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
-    elif act in ('hold', 'write', 'write_to_slot'):
+    elif act in ('talk', 'stand', 'look', 'hold', 'write', 'write_to_slot', 'read', 'phone'):
         c.shoulders[1].rotation_euler.x = -.5; c.elbows[1].rotation_euler.x = -1.2; head[0] = .18
         if act in ('write', 'write_to_slot'):
             c.shoulders[0].rotation_euler.x = -.55; c.elbows[0].rotation_euler.x = -1.15 + .12 * math.sin(t * 13)
+        elif act == 'read':
+            c.shoulders[0].rotation_euler.x = -.72; c.elbows[0].rotation_euler.x = -1.05; head[0] = .28
+        elif act == 'phone':
+            c.shoulders[1].rotation_euler.x = -1.0; c.elbows[1].rotation_euler.x = -1.15; head[0] = .24
         if act == 'write_to_slot':
             q = ease((u - .45) / .25)
             c.shoulders[1].rotation_euler.x = -.5 - 1.4*q; c.elbows[1].rotation_euler.x = -1.2 + .95*q
@@ -76,12 +91,33 @@ def pose(c, a, f, t, u, i):
     elif act == 'hold_up':
         for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.75; c.elbows[k].rotation_euler.x = -.55
         head[0] = -.12
-    elif act in ('cheer', 'laugh'):
+    elif act in ('cheer', 'laugh', 'wave'):
         b = abs(math.sin(t * 5 + i))
-        if act == 'cheer':
+        if act in ('cheer', 'wave'):
             for k in (0, 1): c.shoulders[k].rotation_euler.x = -2.6 + .25 * math.sin(t * 7 + i + k)
+            if act == 'wave': c.elbows[1].rotation_euler.z = .35 * math.sin(t * 10)
         else:
             lean = -.08 + .16 * b; head[0] = -.18 * b; c.shoulders[1].rotation_euler.x = -1.35; c.elbows[1].rotation_euler.x = -.2   # pointing
+    elif act == 'cry':
+        head[0] = .24; lean = .08
+        for k in (0, 1): c.shoulders[k].rotation_euler.x = -.8; c.elbows[k].rotation_euler.x = -1.0
+    elif act == 'point':
+        c.shoulders[1].rotation_euler.x = -1.35; c.elbows[1].rotation_euler.x = -.15; head[2] = -.12
+    elif act == 'hug':
+        for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.0; c.elbows[k].rotation_euler.x = -1.4
+    elif act == 'sit':
+        c.body.location.z = -.18; c.hips[0].rotation_euler.x = -.95; c.hips[1].rotation_euler.x = -.95
+        c.knees[0].rotation_euler.x = 1.35; c.knees[1].rotation_euler.x = 1.35; lean = -.08
+    elif act == 'kneel':
+        c.body.location.z = -.16; c.knees[0].rotation_euler.x = 1.45; c.knees[1].rotation_euler.x = 1.45; lean = .10
+    elif act in ('shrug', 'nod'):
+        if act == 'shrug':
+            c.shoulders[0].rotation_euler.x = -.35; c.shoulders[1].rotation_euler.x = -.35
+        else: head[0] = .12 * math.sin(t * 4.5)
+    elif act == 'lean':
+        lean = -.22
+    elif act in ('eat', 'drink'):
+        c.shoulders[1].rotation_euler.x = -.9; c.elbows[1].rotation_euler.x = -1.1; head[0] = .20 + .06 * math.sin(t * 3)
     elif act == 'fall':      # trips forward, then grabs for the rope
         k = ease((u - .15) / .35); lean = 1.05 * k - .55 * ease((u - .55) / .35)
         p = (p[0] + .25 * math.sin(face) * k, p[1] - .25 * math.cos(face) * k, p[2])

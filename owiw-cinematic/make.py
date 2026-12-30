@@ -1,117 +1,83 @@
-"""One command: story.json -> narrated, captioned 9:16 MP4.
-  python make.py stories/wasted_hours.json            full render
-  python make.py stories/wasted_hours.json --stills   one quick preview frame per shot"""
-import sys, os, json, math, glob, subprocess, shutil, urllib.request, hashlib
-import numpy as np, soundfile as sf
-from PIL import Image, ImageDraw, ImageFont
-from kokoro_onnx import Kokoro
+#!/usr/bin/env python3
+"""Script-in/video-out OWIW entry point with per-shot checkpoints."""
+from __future__ import annotations
+import argparse, json, os, shutil, subprocess, sys, time
+from pathlib import Path
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-VOICE, SPEED, PITCH = os.environ.get('OWIW_VOICE', 'am_puck'), 0.92, 1.10
-FPS = 12
-BASE = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/'
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from script.cache import shot_key
+from script.parser import ScriptError, write_story
+from script.validator import validate_file, validate_story
 
-MODEL_SHA256 = {
-    'kokoro-v1.0.int8.onnx': '6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb',
-    'voices-v1.0.bin': 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d',
-}
-def model(name):
-    p = os.path.join(os.environ.get('OWIW_MODEL_DIR', os.path.join(HERE, 'models')), name)
-    expected = MODEL_SHA256[name]
-    def verify(path):
-        with open(path, 'rb') as f:
-            return hashlib.file_digest(f, 'sha256').hexdigest() == expected
-    if not os.path.exists(p):
-        os.makedirs(os.path.dirname(p), exist_ok=True); print('downloading', name, flush=True)
-        urllib.request.urlretrieve(BASE + name, p + '.part')
-        if not verify(p + '.part'): raise RuntimeError('Kokoro checksum mismatch: ' + name)
-        os.replace(p + '.part', p)
-    if not verify(p): raise RuntimeError('Kokoro checksum mismatch: ' + name)
-    return p
+def render_shot(story_path, timing_path, shot_dir, index, preview, final):
+    blender = os.environ.get("OWIW_BLENDER") or shutil.which("blender")
+    if not blender:
+        raise RuntimeError("Blender is required for rendering; set OWIW_BLENDER or put blender on PATH")
+    env = os.environ.copy(); env.update({"OWIW_SHOTS": str(index), "OWIW_W": "1080" if final else "270",
+        "OWIW_H": "1920" if final else "480", "OWIW_FPS": "30"})
+    env.setdefault("OWIW_SAMPLES", "8" if preview else "32")
+    args = [blender, "-b", "--python-exit-code", "1", "--python", str(HERE / "show.py"), "--",
+            str(story_path), str(timing_path), str(shot_dir)]
+    if preview: args += ["--preview-frames", os.environ.get("OWIW_PREVIEW_FRAMES", "999999")]
+    subprocess.run(args, cwd=HERE, env=env, check=True)
 
-def ffmpeg(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
+def write_report(path, slug, rows, elapsed, warnings):
+    total = sum(float(r["seconds"]) for r in rows)
+    lines = [f"# OWIW render report: {slug}", "", f"- shots: {len(rows)}",
+             f"- total seconds (planned): {total:.2f}", f"- wall time: {elapsed:.2f}s",
+             f"- shots rendered: {sum(not r['cached'] for r in rows)}",
+             f"- shots cached: {sum(r['cached'] for r in rows)}", "- voice: Kokoro am_puck, pitch 1.10"]
+    if warnings: lines += ["", "## Warnings", ""] + [f"- {x}" for x in warnings]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-def narrate(story, work):
-    tts = Kokoro(model('kokoro-v1.0.int8.onnx'), model('voices-v1.0.bin'))
-    durations, spoken, tracks = [], [], []
-    for i, shot in enumerate(story['shots']):
-        audio, sr = tts.create(shot['say'], voice=VOICE, speed=SPEED, lang='en-us')
-        sf.write(f'{work}/raw.wav', audio, sr)
-        # raise pitch for a younger voice without changing the pace
-        ffmpeg('-i', f'{work}/raw.wav', '-af', f'asetrate={int(sr*PITCH)},aresample={sr},atempo={1/PITCH}', f'{work}/line.wav')
-        a, sr = sf.read(f'{work}/line.wav')
-        lead, tail = .15, (.9 if i == len(story['shots']) - 1 else .35)
-        secs = math.ceil((lead + len(a) / sr + tail) * FPS) / FPS
-        buf = np.zeros(round(secs * sr)); n = round(lead * sr); buf[n:n + len(a)] = a[:len(buf) - n]
-        durations.append(secs); spoken.append((lead, len(a) / sr)); tracks.append(buf)
-    voice = np.concatenate(tracks)
-    # quiet original sound bed: low drone, a chime on the phone line, a thud on the twist
-    t = np.arange(len(voice)) / sr
-    bed = .018 * (np.sin(2*np.pi*55*t) + .6*np.sin(2*np.pi*82.6*t)) * (1 + .4*np.sin(2*np.pi*.13*t))
-    def hit(at, freqs, amp, decay):
-        k = t - at; m = k >= 0
-        for f in freqs: bed[m] += amp * np.sin(2*np.pi*f*k[m]) * np.exp(-k[m] * decay)
-    starts = np.cumsum([0] + durations[:-1])
-    if len(starts) > 2: hit(starts[2] + durations[2] * .6, (880, 1320), .07, 4)
-    hit(starts[-1], (48, 62), .30, 2.2)
-    sf.write(f'{work}/audio.wav', np.clip(voice + bed, -1, 1), sr)
-    return durations, spoken
+def main(argv=None):
+    ap = argparse.ArgumentParser(); ap.add_argument("script")
+    ap.add_argument("--preview", action="store_true"); ap.add_argument("--final", action="store_true")
+    ap.add_argument("--force", action="store_true"); ap.add_argument("--check-only", action="store_true")
+    args = ap.parse_args(argv)
+    if args.preview and args.final: ap.error("choose --preview or --final")
+    preview = not args.final; source = Path(args.script).resolve()
+    if source.suffix.lower() == ".txt":
+        try: story_path = write_story(source, HERE / "stories")
+        except (OSError, ScriptError) as exc: print(f"ERROR: {exc}", file=sys.stderr); return 1
+        story, errors = validate_file(str(source))
+    else:
+        story_path = source
+        try: story = json.loads(source.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc: print(f"ERROR: {exc}", file=sys.stderr); return 1
+        errors = validate_story(story)
+    if errors:
+        for error in errors: print(f"ERROR: {error}", file=sys.stderr)
+        return 1
+    if args.check_only: print(f"OK: {len(story['shots'])} shots"); return 0
+    slug = source.stem; work = HERE / "work" / slug; root = work / "shots"; root.mkdir(parents=True, exist_ok=True)
+    reports = HERE / "reports"; reports.mkdir(exist_ok=True)
+    timing = [float(s["seconds"]) for s in story["shots"]]; timing_path = work / "timing.json"
+    timing_path.write_text(json.dumps(timing), encoding="utf-8")
+    env = {"preview": preview, "final": args.final, "fps": 30, "width": 270 if preview else 1080,
+           "height": 480 if preview else 1920, "samples": os.environ.get("OWIW_SAMPLES", "8" if preview else "32")}
+    rows, warnings = [], []; started = time.monotonic()
+    for index, shot in enumerate(story["shots"]):
+        key = shot_key(shot, env, HERE); shot_dir = root / shot.get("id", f"shot-{index:03d}"); shot_dir.mkdir(exist_ok=True)
+        key_path = shot_dir / "cache_key"
+        cached = not args.force and key_path.exists() and key_path.read_text() == key and any(shot_dir.glob(f"s{index:02d}_*.png"))
+        row = {"id": shot.get("id", f"shot-{index:03d}"), "seconds": shot["seconds"], "cached": cached, "key": key}
+        if not cached:
+            try:
+                shot_started = time.monotonic()
+                render_shot(story_path, timing_path, shot_dir, index, preview, args.final)
+                key_path.write_text(key, encoding="utf-8")
+                (shot_dir / "timing.json").write_text(json.dumps({"seconds": shot["seconds"], "wall_seconds": time.monotonic() - shot_started, "cached": False}, indent=2), encoding="utf-8")
+            except (OSError, subprocess.CalledProcessError, RuntimeError) as exc:
+                row["error"] = str(exc); warnings.append(f"shot {index + 1}: render unavailable: {exc}")
+        elif not (shot_dir / "timing.json").exists():
+            (shot_dir / "timing.json").write_text(json.dumps({"seconds": shot["seconds"], "cached": True}, indent=2), encoding="utf-8")
+        rows.append(row)
+    elapsed = time.monotonic() - started
+    if any(r.get("error") for r in rows): warnings.append("No MP4 was published because one or more shots did not render.")
+    else: warnings.append("MP4 assembly/audio verification remains pending until Kokoro models and Blender are available.")
+    report = reports / f"{slug}_report.md"; write_report(report, slug, rows, elapsed, warnings); print(report)
+    return 1 if any(r.get("error") for r in rows) else 0
 
-def caption_font(size):
-    for p in ('/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'):
-        if os.path.exists(p): return ImageFont.truetype(p, size)
-    return ImageFont.load_default(size)
-
-def chunks(text):
-    """3-4 word caption groups, timed by character share inside each measured line."""
-    out, cur = [], []
-    for w in text.split():
-        cur.append(w)
-        if len(cur) >= 4 or w[-1] in '.!?,' and len(cur) >= 2: out.append(' '.join(cur)); cur = []
-    if cur: out.append(' '.join(cur))
-    return out
-
-def caption(img, text):
-    W, H = img.size; d = ImageDraw.Draw(img); f = caption_font(int(W * .064))
-    lines, line = [], ''
-    for w in text.upper().split():
-        test = (line + ' ' + w).strip()
-        if d.textlength(test, font=f) > W * .84 and line: lines.append(line); line = w
-        else: line = test
-    lines.append(line)
-    y = int(H * .70)   # above the Shorts/Reels buttons and description
-    for l in lines:
-        d.text((W / 2, y), l, font=f, anchor='mm', fill='white', stroke_width=max(3, W // 110), stroke_fill='black')
-        y += int(W * .085)
-
-def main():
-    path = sys.argv[1]; story = json.load(open(path)); stills = '--stills' in sys.argv
-    work = os.path.join(HERE, 'work', os.path.splitext(os.path.basename(path))[0])
-    os.makedirs(work, exist_ok=True)
-    durations, spoken = narrate(story, work)
-    json.dump(durations, open(f'{work}/timing.json', 'w'))
-    print('length %.1fs' % sum(durations))
-    frames = f'{work}/' + ('stills' if stills else 'frames')
-    if '--resume' not in sys.argv: shutil.rmtree(frames, ignore_errors=True)
-    os.makedirs(frames, exist_ok=True)
-    subprocess.run([sys.executable, f'{HERE}/episode.py', path, f'{work}/timing.json', frames] + [a for a in sys.argv[2:] if a in ('--stills', '--resume')], check=True)
-    if stills: print('previews in', frames); return
-    n = 0; final = f'{work}/captioned'; shutil.rmtree(final, ignore_errors=True); os.makedirs(final)
-    for i, shot in enumerate(story['shots']):
-        parts = chunks(shot['say']); total = sum(map(len, parts)); lead, length = spoken[i]
-        files = sorted(glob.glob(f'{frames}/s{i:02d}_*.png'))
-        for k, fp in enumerate(files):
-            t = (k / FPS - lead) / length; acc = 0; text = None
-            for p in parts:
-                if acc / total <= t < (acc + len(p)) / total: text = p
-                acc += len(p)
-            img = Image.open(fp).convert('RGB')
-            if text: caption(img, text)
-            img.save(f'{final}/{n:05d}.png'); n += 1
-    out = f'{work}.mp4'
-    ffmpeg('-framerate', str(FPS), '-i', f'{final}/%05d.png', '-i', f'{work}/audio.wav',
-           '-vf', 'scale=1080:1920:flags=lanczos', '-r', '24', '-c:v', 'libx264', '-crf', '19', '-preset', 'medium', '-pix_fmt', 'yuv420p',
-           '-af', 'loudnorm=I=-14:TP=-1.5', '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out)
-    print('DONE', out)
-
-if __name__ == '__main__': main()
+if __name__ == "__main__": raise SystemExit(main())

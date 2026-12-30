@@ -49,3 +49,17 @@ Actual running preview exported: shot 9, 24 real frames, 12fps, 216×384, 2 seco
 Run `python engine_api.py` in the installed environment with the verified voice models and Blender/FFmpeg installed. The v1 adapter is loopback only, independent of studio-ui. It accepts only the exact approved scene program via canonical narration text; no generic prompt compiler. Each job stores an immutable story copy and log under work/jobs, uses one rendering worker, and resumes valid checkpoints. Ctrl+C stops the current subprocess group and marks the job failed/resumable. Start the UI gateway separately on 8767 (studio-ui branch); the UI now loads the approved episode from capabilities. Actual duration can exceed the target. Neither branch has been merged or deployed.
 Verified with ten Python tests and `PYTHONPATH=.deps python tests/live_smoke.py`; with `OWIW_UI_DIR=../ui-work/studio-ui` the same test goes through the real UI HTTP gateway. The smoke uses short test-only scene programs, real Blender/Kokoro and combined FFmpeg MP4, not the actual two-minute episode. No browser or M1 test.
 Final shot camera and crowd blocking reworked; a 270×480 still with 32 samples shows Niko next to the statue rather than hiding either figure. No character geometry or narration wording changed. CPU renderer remains noisy without OIDN.
+
+## Text workflow
+
+Write one shot per paragraph. Put narration on `NIKO:` lines or leave it untagged. Add a direction as:
+
+    [walk] niko, ziggy | town square | wide
+
+Actions: `walk`, `run`, `talk`, `sit`, `stand`, `hug`, `laugh`, `cry`, `point`, `wave`, `look`, `hold`, `write`, `cheer`, `fall`, `shrug`, `nod`, `lean`, `kneel`, `read`, `eat`, `drink`, `phone`.
+
+Locations: `town square`, `residential street`, `school`, `supermarket`, `forest`, `lab`, `carnival`, `clinic`, `bakery`, `lake ferry`, `bus stop`, `shop`, `house`.
+
+Run `python3 script/check.py my_story.txt` first. Then `python3 make.py my_story.txt --preview` for 270x480 previews or `python3 make.py my_story.txt --final` for 1080x1920/30fps. Use `--force` to ignore a shot checkpoint. Cache keys include the shot JSON, render environment and source modules used by the renderer; editing one shot leaves other shot keys unchanged. Per-shot timing is written to `work/<slug>/shots/<shot_id>/timing.json` and the summary report to `reports/<slug>_report.md`.
+
+The new compiler preserves the locked `am_puck`/1.10 narrator settings in the report contract, but this checkout cannot publish a measured narrated MP4 until Blender, Kokoro ONNX, and the host audio dependencies are installed. No preview/final timing or LUFS number is claimed here.
