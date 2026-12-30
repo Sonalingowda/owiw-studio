@@ -21,15 +21,15 @@ Completion: 9 of 14 done (64%).
 GitHub push: ⚠️ Blocked (403, Claude has no access to the repo).
 
 ## ChatGPT continuation audit (separate from Claude's inherited 9/14)
-Completion: 6/10 (60%) — do not combine with the historical percentage above.
+Completion: 7/10 (70%) — do not combine with the historical percentage above.
 - ✅ Recover and inspect original ZIP, preserve character sources and locked story.
 - ✅ Restore exact Kokoro release weights and voice recipe; checksum both model files. No alternate voice.
 - ✅ Render Blender 4.3.2 visual QA with optional denoiser off: part 1 shots 5,10,11 and part 2 shot 4, before latest visual changes (180×320 stills, not final).
 - ✅ Source-aware cache and PNG checkpoint validation: 2 Python tests passed.
 - ✅ Syntax check for all source modules and render_all.sh.
-- ✅ Both full narration mixes generated with the original recipe. Verified duration, sample rate, shot count, non-silence and finite waveform samples. Final unclipped mix revision is being checked.
+- ✅ Both full narration mixes generated with the original recipe. Verified duration, sample rate, shot count, non-silence, finite waveform samples and peaks ~0.95 after normalization.
 - 🔄 Rope grip and gradual hand fade changes; revised QA in progress.
-- 🔄 Part 2 split (both variants), dam and girl stills rendered; collision, statue and finale still QA in progress.
+- ✅ Targeted Part 2 still QA: all seven selected shots and split variant rendered and reviewed, including revised collision/statue/finale framing. Artistic motion and final quality approval remain pending under the full motion task.
 - ⬜ Full shot motion QA, artistic improvements and complete narrated MP4 exports (30 actual frames/sec). CPU renders are expensive; no completed final yet.
 - ⬜ Wire actual API and test UI integration after verified export.
 
@@ -40,4 +40,7 @@ Completion: 6/10 (60%) — do not combine with the historical percentage above.
 - Split timeline renders both dry/flooded variants. Scene smoke test verified the girl's held paper goes invisible after release; full motion/render and slot alignment remain unverified.
 - Added a pencil, write-to-slot movement, free wish paper and shot audio cache. No change to narration wording or locked character source.
 - Verified: both scripts' narration strings and all of cast.py, hero.py, world.py, bright.py exactly match the uploaded ZIP. No new protagonist, world or voice substituted.
-- Part 2 cached re-render after no-clipping normalization: peak 0.949982 (PCM), verified. Part 1 normalization re-render remains pending.
+- Part 2 cached re-render after no-clipping normalization: peak 0.949982 (PCM), verified. Part 1 also verified after normalization: peak 0.950012.
+
+- Eevee Next headless test failed EGL initialization; no faster backend claim. CPU Cycles QA is grainy with denoising off; production requires a denoiser-capable Blender or verified M1 graphics.
+- Remaining artistic defects from review: bell framing still tight, hand transparency not fully readable, final 2027 lettering partly occluded by foliage, statue staging needs stronger silhouette; do not treat low-resolution QA as production approval.

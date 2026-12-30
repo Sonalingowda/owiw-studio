@@ -59,13 +59,13 @@ p2 = [
  S(4, "She dropped it into the clock with one second remaining.", 'danger', C((2.4, 7.6, 1.7), (0, 10.2, 1.4), to=(1.7, 8.3, 1.65), lens=48, fstop=2.0),
    fx=['disaster', 'digits'], digits=(1, 3), digits_at=(0, 10.1, 2.55), digits_size=.36, actors=[A('girl', (.1, 9.65, 0), 3.0, act='reach', paper=True, drop_paper=True, expr='worried')]),
  S(4, "Her wish erased his wish. The wave vanished. The town returned.", 'reveal', C((0, 7.3, 1.5), (0, 10.2, 1.3), to=(0, 6.6, 1.55), lens=45),
-   fx=['wishes', 'digits'], digits=(0, 0), digits_at=(0, 10.1, 2.55), digits_size=.36),
+   fx=['wishes', 'digits'], still=.48, digits=(0, 0), digits_at=(0, 10.1, 2.55), digits_size=.36),
  S(5, "And when Niko opened his eyes, he saw what the town had been hiding beneath a giant cloth all evening.", 'reveal',
-   C((-1.0, -5.0, 2.6), (3.6, 5.0, 1.9), to=(.6, -2.6, 2.4), look_to=(4.5, 5.0, 2.0), lens=38), fx=['unveil'], revealed=False, crowd=12, crowd_act='cheer'),
+   C((1.7, -1.0, 3.1), (4.6, 5.0, 2.05), to=(2.6, .8, 2.9), look_to=(4.6, 5.0, 2.2), lens=42), fx=['unveil'], revealed=False, crowd=12, crowd_act='cheer'),
  S(3, "They weren't laughing at him anymore.", 'soft', C((-2.6, -1.6, 2.4), (.6, 3.0, 1.6), to=(-2.0, -1.0, 2.3), lens=45, fstop=2.4), revealed=True,
    crowd=14, crowd_act='cheer', actors=[N(at=(.3, 2.2, 0), face=-.25, expr=[(0, 'surprised'), (.5, 'happy')])]),
- S(2, "They'd named him their hero of 2026. His worst memory had become their greatest one.", 'soft', C((-.6, -9, 2.0), (2.6, 5.0, 3.0), to=(-.3, -10, 2.4), look_to=(1.5, 7, 4.4), lens=32),
-   revealed=True, fx=['gold'], crowd=14, crowd_act='cheer', actors=[N(at=(1.2, 2.4, 0), face=-.2, expr='happy')], card='Not every mistake belongs in the past.'),
+ S(2, "They'd named him their hero of 2026. His worst memory had become their greatest one.", 'soft', C((3.0, -4.5, 2.1), (4.2, 5.0, 3.15), to=(3.0, -5.2, 2.4), look_to=(4.2, 5.6, 3.4), lens=32),
+   revealed=True, fx=['gold'], crowd=14, crowd_act='cheer', actors=[N(at=(3.5, 3.4, 0), face=-.2, expr='happy')], card='Not every mistake belongs in the past.'),
 ]
 DAY = {1: (5, 6), 2: (3, 4)}   # memories and explanations play in daylight
 for n, shots in ((1, p1), (2, p2)):

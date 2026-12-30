@@ -103,7 +103,7 @@ def build(shot, frames, variant=None):
     if 'wave' in fx:
         y0, y1, z0, z1 = shot.get('wave', (34, 16, 7, 12)); T.water(y0, y1, z0, z1, curl=True, dur=secs)
     if 'gold' in fx:
-        T.fireworks(gold=True); world.text('2027', (-.3, 8.5, 6.0), 2.6, mat('ffd25a', .25, emit=3))
+        T.fireworks(gold=True); world.text('2027', (3.55, 2.75, 5.25), 1.35, mat('ffd25a', .25, emit=3))
     if 'digits' in fx: counter_digits(shot['digits'], tuple(shot.get('digits_at', (0, 10.1, 8.75))), shot.get('digits_size', .62), frames)
     actors = list(shot.get('actors', []))
     r = random.Random(shot.get('crowd_seed', 8))
@@ -206,7 +206,7 @@ def build(shot, frames, variant=None):
     if 'wishes' in fx:      # two glowing wishes collide inside the clock
         for n, col in enumerate(('ff5a3a', '7fe8ff')):
             g = empty('wish', (0, 9.9, 1.3)); box((0, 0, 0), (.22, .02, .3), mat(col, emit=8), g); props.append(('collide', g, n))
-        props.append(('flash', ball((0, 9.85, 1.3), .001, mat('ffffff', emit=14)), 0))
+        props.append(('flash', ball((0, 9.85, 1.3), .001, mat('fff4d0', emit=5)), 0))
     if 'workers' in fx:     # crack in the dam, then planks bolted across it
         pts = [(-.6, 11.0), (.1, 9.6), (-.4, 8.4), (.55, 7.1), (.1, 5.9), (.7, 4.4), (.35, 3.0), (.8, 1.6)]
         for j, m in enumerate((strand([(x, 39.92, z) for x, z in pts], .11, mat('100c10', 1), None),
@@ -273,7 +273,7 @@ def build(shot, frames, variant=None):
                 o.hide_render = u > .62; kf(o, f, 'location', 'rotation_euler'); 
                 for ch in o.children: ch.hide_render = u > .62; kf(ch, f, 'hide_render')
             elif kind == 'flash':
-                s = .001 if u < .55 else max(.001, math.sin(min(1, (u - .55) / .4) * math.pi) * 1.1); o.scale = (s, s, s); kf(o, f, 'scale')
+                s = .001 if u < .55 else max(.001, math.sin(min(1, (u - .55) / .4) * math.pi) * .23); o.scale = (s, s, s); kf(o, f, 'scale')
             elif kind == 'patch':
                 o.hide_render = u > .9; kf(o, f, 'hide_render')
             elif kind == 'plank':
