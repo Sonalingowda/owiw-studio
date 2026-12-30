@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 PYTHON="${OWIW_PYTHON:-python3}"
 export OWIW_FPS="${OWIW_FPS:-30}"
-export OWIW_W="${OWIW_W:-540}" OWIW_H="${OWIW_H:-960}" OWIW_SAMPLES="${OWIW_SAMPLES:-32}"
+export OWIW_W="${OWIW_W:-1080}" OWIW_H="${OWIW_H:-1920}" OWIW_SAMPLES="${OWIW_SAMPLES:-32}"
 command -v ffmpeg >/dev/null
 "$PYTHON" -c 'import numpy, soundfile, PIL, kokoro_onnx'
 for part in 1 2; do
