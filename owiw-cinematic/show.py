@@ -181,7 +181,7 @@ def counter_digits(spec, loc, size, frames):
 
 def build(shot, frames, variant=None):
     stage.reset()
-    T = world.Town(flooded=variant == 'flood', fireworks='fireworks' in shot.get('fx', []), statue_revealed=shot.get('revealed', False), night=shot.get('night', True))
+    T = world.Town(flooded=variant == 'flood', fireworks='wide' if 'wide_fireworks' in shot.get('fx', []) else 'fireworks' in shot.get('fx', []), statue_revealed=shot.get('revealed', False), night=shot.get('night', True))
     fx = shot.get('fx', []); secs = frames / FPS
     if 'disaster' in fx: T.disaster()
     if 'wave' in fx:

@@ -88,3 +88,9 @@ Review milestone: 6/11 tasks (55%); the total expanded to cover the remaining pr
 2026-12-30: Requested full visual fixes. Rendering workspace failed to connect after waiting; GitHub confirmed the last tested revision is intact. No untested engine or asset changes made. Resume the blocked tasks when Blender execution is available.
 
 2026-12-31: Native establishing still verified as a valid 1080×1920 PNG, directly output by show.py (frame 27 of a two-second test). No upscaling or image synthesis. SHA-256 5df23b7080bb740c09b0bae3f0c191f0f65c67f47f37e6c4b34a9dbaba85a293. Actual 10m16.62s render time is a cloud CPU result, not an M1 estimate. Still-only verification; complete episode not rendered.
+
+
+## 2026-12-31 — New Year town aerial review
+- Verified 140 existing house positions are identical between day and night; 1,064 instanced street bulbs, connected streets and seven animated firework groups; festival scene integration and Python syntax checks passed.
+- Rendered an actual native 1440×900 Cycles still at frame 46, 48 samples, no denoiser, with the isolated block-v2 Niko avatar unchanged. Wide framing is for town inspection, not episode export.
+- Remaining: detailed outskirts, interiors, street-level visual reviews and full motion/episode validation. Town milestone is not marked complete; overall checklist remains 6/11.

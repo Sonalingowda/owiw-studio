@@ -68,3 +68,9 @@ The new compiler preserves the locked `am_puck`/1.10 narrator settings in the re
 The isolated review branch has knee-free supporting cast and persistent square material/lighting upgrades. Niko's approved avatar source and narrator are unmodified. See NIKO_AVATAR_REVIEW.md for actual renderer commands and CHECKLIST.md for completed tests. Do not treat the still-only review or incomplete MP4 assembly as an integrated production-ready video generator. Next: assess high-resolution frames, refine interior art, verify moving shots, production denoising and M1, restore full assembly on the chosen engine branch and verify UI integration.
 
 Native review still: 1080×1920, 128 Cycles samples, 10m16.62s cloud CPU; native PNG verified, not an episode. Remaining issues: OIDN unavailable here, residual grain, simplistic mountains, shop-facing angle crops shoes, no final motion or M1 validation. Keep final sample override explicit until production configuration and performance are validated.
+
+
+## 2026-12-31 — New Year town aerial review
+- Verified 140 existing house positions are identical between day and night; 1,064 instanced street bulbs, connected streets and seven animated firework groups; festival scene integration and Python syntax checks passed.
+- Rendered an actual native 1440×900 Cycles still at frame 46, 48 samples, no denoiser, with the isolated block-v2 Niko avatar unchanged. Wide framing is for town inspection, not episode export.
+- Remaining: detailed outskirts, interiors, street-level visual reviews and full motion/episode validation. Town milestone is not marked complete; overall checklist remains 6/11.

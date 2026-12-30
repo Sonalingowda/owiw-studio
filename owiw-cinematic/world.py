@@ -30,7 +30,7 @@ class Town:
         if night:
             stage.area((4,-7,5),360,5.5,(.72,.84,1.0),(0,1,1.4))
             stage.area((-4,-4,4.5),300,4.5,(1.0,.79,.57),(0,1,1.4))
-        if fireworks: self.fireworks()
+        if fireworks: self.fireworks(wide=fireworks == "wide")
         if flooded: self.water(0, 0, 1.6, 1.6)
 
     def point(self, loc, e, col):
@@ -103,14 +103,21 @@ class Town:
                 box((x, y, h / 2), (r.uniform(2, 4), r.uniform(2, 4), h), mat(r.choice(['6f7266', '7d7a70', '5f6a58']), .95, 1.0, 1.5), bevel=.8, taper=.6)
                 for _ in range(3): ball((x + r.uniform(-1, 1), y - 1, h * r.uniform(.8, 1.0)), r.uniform(.5, 1.0), mat('3f6a34', .9, 1.0, 3))
 
-    def fireworks(self, gold=False):
+    def fireworks(self, gold=False, wide=False):
         r = random.Random(11); cols = ['ffd25a', 'ffb02e'] if gold else ['ff5d7a', '6fd0ff', 'ffd25a', 'a97bff']
+        spread=((-31,-16,14),(31,-14,16),(-24,12,17),(24,14,18),(-16,30,15),(18,30,15),(0,23,20)) if wide else None
         for i in range(7):
-            c = (r.uniform(-9, 9), r.uniform(16, 24), r.uniform(8, 17)); m = mat(cols[i % len(cols)], emit=9)
-            g = empty('fw', c); t0 = r.uniform(0, 2.2)
-            for k in range(46):
-                z = 1 - 2 * (k + .5) / 46; a = k * 2.4; q = math.sqrt(1 - z * z)
-                d = (q * math.cos(a), q * math.sin(a), z); ball(tuple(v * 2.3 for v in d), .07, m, g); ball(tuple(v * 1.6 for v in d), .04, m, g)
+            c = spread[i] if wide else (r.uniform(-9, 9), r.uniform(16, 24), r.uniform(8, 17)); m = mat(cols[i % len(cols)], emit=9)
+            g = empty('fw', c); t0 = (.55+i*.105) if wide else r.uniform(0, 2.2)
+            count=58 if wide else 46
+            for k in range(count):
+                z = 1 - 2 * (k + .5) / count; a = k * 2.4; q = math.sqrt(1 - z * z)
+                d = (q * math.cos(a), q * math.sin(a), z)
+                outer = 4.0 if wide else 2.3
+                ball(tuple(v * outer for v in d), .095 if wide else .07, m, g)
+                ball(tuple(v * outer*.70 for v in d), .055 if wide else .04, m, g)
+                if wide and k%2==0:
+                    strand([tuple(v * outer*factor for v in d) for factor in (.52,.75,1.0)],.025,m,g)
             def up(f, t, g=g, t0=t0, z0=c[2]):
                 k = ((t - t0) % 2.4) / 1.4
                 s = max(.001, math.sin(min(1, k) * math.pi / 2)) if k < 1 else .001

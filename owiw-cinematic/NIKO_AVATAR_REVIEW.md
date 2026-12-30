@@ -41,3 +41,9 @@ Next: owner reviews revised motion, then design supporting cast and town. Do not
 OWIW_NIKO_AVATAR=block-v2 OWIW_FPS=30 OWIW_W=1080 OWIW_H=1920 OWIW_SAMPLES=128 "$OWIW_BLENDER" -b -t 4 --python-exit-code 1 -P show.py -- stories/town_texture_review.json timing.json /tmp/owiw-town-review --stills
 ```
 Set `OWIW_DENOISE=0` only if the Blender build lacks OpenImageDenoise. The preview settings use an explicit 128-sample override; no change to production export defaults or claimed performance. Actual 360×640 establishing and shop-facing stills rendered. Native 1080×1920 establishing still rendered at 128 samples in 10m16.62s, frame 27. No upscaling, image synthesis or post-editing. Denoising off on this build; some grain remains, with geometric mountain silhouettes. Shop angle crops shoes and proposed correction did not pass framing check; further art/framing revisions pending. This branch is not merged.
+
+
+## 2026-12-31 — New Year town aerial review
+- Verified 140 existing house positions are identical between day and night; 1,064 instanced street bulbs, connected streets and seven animated firework groups; festival scene integration and Python syntax checks passed.
+- Rendered an actual native 1440×900 Cycles still at frame 46, 48 samples, no denoiser, with the isolated block-v2 Niko avatar unchanged. Wide framing is for town inspection, not episode export.
+- Remaining: detailed outskirts, interiors, street-level visual reviews and full motion/episode validation. Town milestone is not marked complete; overall checklist remains 6/11.
