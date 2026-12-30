@@ -70,3 +70,15 @@ def render_settings(w, h, samples):
                         m.node_tree.links.remove(link)
             if hasattr(m.cycles, 'emission_sampling'): m.cycles.emission_sampling = 'NONE'
     if sc.view_settings.view_transform == 'AgX': sc.view_settings.look = 'AgX - Medium High Contrast'
+
+    # Physically rendered lights feed a restrained highlight bloom. Opt-in
+    # for review; avoid changing existing cached exports without an explicit flag.
+    if os.environ.get('OWIW_CINEMATIC_GLOW') == '1':
+        sc.use_nodes=True
+        nt=sc.node_tree; nt.nodes.clear()
+        source=nt.nodes.new('CompositorNodeRLayers')
+        glare=nt.nodes.new('CompositorNodeGlare')
+        glare.glare_type='FOG_GLOW'; glare.quality='HIGH'; glare.threshold=2.5; glare.size=7
+        output=nt.nodes.new('CompositorNodeComposite')
+        nt.links.new(source.outputs['Image'],glare.inputs['Image'])
+        nt.links.new(glare.outputs['Image'],output.inputs['Image'])

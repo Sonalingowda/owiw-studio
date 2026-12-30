@@ -122,6 +122,47 @@ def festival_streets():
     for x,y in ((-27,-9),(-9,-9),(9,-9),(27,-9),(-27,24),(-9,24),(9,24),(27,24),(0,-37),(0,-21)):
         hero.point((x,y,4.0),115,(1,.65,.28),1.0)
 
+# Fixed, irregular ridge meshes. Geometry and material zones are deterministic
+# across day/night; snow follows the actual surface instead of floating cones.
+def mountain_ridge(x, y, h, color, night, seed):
+    from mathutils import noise, Vector
+    r=random.Random(seed); rings=18; sectors=52
+    radius=h*.72; phase=r.uniform(0,math.tau)
+    verts=[]; faces=[]; face_z=[]
+    for j in range(rings+1):
+        t=j/rings
+        for k in range(sectors):
+            a=k*math.tau/sectors
+            irregular=1+.16*math.sin(3*a+phase)+.09*math.sin(7*a+phase*1.3)
+            radial=radius*t*irregular
+            xx=radial*math.cos(a)+h*.10*(1-t)*math.sin(phase)
+            yy=radial*math.sin(a)*.78+h*.06*(1-t)*math.cos(phase)
+            # Crag ridges converge at the crest; different angles produce
+            # separate steep gullies instead of a repeating pyramid.
+            ridge=.15*math.sin(a*5+phase+2*t)+.10*math.cos(a*9-phase)
+            n=noise.noise_vector(Vector((xx*.11,yy*.11,seed*.013)))[0]
+            z=h*max(0,(1-t)**1.18+(ridge+n*.11)*math.sin(math.pi*t))
+            if j==0: xx+=.035*math.cos(a); yy+=.035*math.sin(a)
+            verts.append((xx,yy,z))
+    for j in range(rings):
+        for k in range(sectors):
+            a=j*sectors+k;b=j*sectors+(k+1)%sectors;c=b+sectors;d=a+sectors
+            faces.extend(((a,d,b),(b,d,c)))
+    faces.append(tuple(range(sectors)))
+    mesh=bpy.data.meshes.new('Mountain ridge mesh');mesh.from_pydata(verts,[],faces);mesh.update()
+    import hero
+    rock=hero.surface('ridge rock',color if not night else '39475f',.87,4,.09)
+    rock_dark=hero.surface('ridge slate','465367' if night else '63766a',.84,5,.07)
+    snow=hero.surface('ridge snow','c2d0de' if night else 'edf2f4',.78,7,.06)
+    for m in (rock,rock_dark,snow):mesh.materials.append(m)
+    for poly in mesh.polygons:
+        cx,cy,cz=poly.center
+        snowline=h*(.68+.075*math.sin(cx*.3+seed)+.045*math.cos(cy*.5))
+        poly.material_index=2 if cz>snowline else (1 if noise.noise_vector(Vector((cx*.18,cy*.18,cz*.09)))[1]>.16 else 0)
+        poly.use_smooth=True
+    obj=cast.link(bpy.data.objects.new('Mountain ridge %02d'%seed,mesh));obj.location=(x,y,0)
+    return obj
+
 def build(T, night=False):
     r = random.Random(21); anim = T.anim
     box((0, 40, -.22), (240, 240, .3), mat('58bd4a' if not night else '1f5a45', .9, .5, 2), bevel=0)
@@ -176,9 +217,8 @@ def build(T, night=False):
         x, y = r.uniform(-60, 60), r.uniform(43.5, 62)
         if abs(x) < 6: continue
         place(trees[2], (x, y, 0), r.uniform(0, 6), r.uniform(.9, 1.8))
-    for x, y, h, col in ((-38, 78, 30, '7fae8a'), (-15, 86, 40, '8fa9d6'), (13, 82, 36, '74a882'), (38, 76, 28, '8fa9d6'), (-60, 70, 24, '74a882'), (60, 70, 26, '7fae8a'), (0, 96, 46, 'a9bde4')):
-        rad = h * .72; cone((x, y, 0), rad, h, mat(col if not night else '33456e', .95), 7)
-        cone((x, y, h * .66), rad * .345, h * .345, mat('f7f9ff', .8), 7)
+    for i,(x,y,h,col) in enumerate(((-38,78,30,'7fae8a'),(-15,86,40,'8fa9d6'),(13,82,36,'74a882'),(38,76,28,'8fa9d6'),(-60,70,24,'74a882'),(60,70,26,'7fae8a'),(0,96,46,'a9bde4'))):
+        mountain_ridge(x,y,h,col,night,71+i)
     for i in range(0 if night else 9):
         cx, cy, cz = r.uniform(-45, 45), r.uniform(45, 75), r.uniform(20, 34); g = empty('cloud', (cx, cy, cz))
         for x, z, s in ((0, 0, 2.4), (2.4, -.5, 1.6), (-2.3, -.4, 1.8), (.9, 1.2, 1.5)): ball((x, 0, z), s, mat('ffffff', .9, emit=.35 if not night else .03), g)
@@ -207,9 +247,9 @@ def build(T, night=False):
 def sky(night):
     if night:
         import hero; hero.sky()
-        sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 2.0; sun.color = (1, .64, .4); sun.angle = .07
+        sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 1.05; sun.color = (1, .76, .56); sun.angle = .19
         cast.link(bpy.data.objects.new('sun', sun)).rotation_euler = (math.radians(60), 0, math.radians(-35))
-        fill = bpy.data.lights.new('fill', 'SUN'); fill.energy = .7; fill.color = (.45, .55, 1); fill.angle = .35
+        fill = bpy.data.lights.new('fill', 'SUN'); fill.energy = .65; fill.color = (.49, .65, 1); fill.angle = .40
         cast.link(bpy.data.objects.new('fill', fill)).rotation_euler = (math.radians(55), 0, math.radians(55))
         return
     sc = bpy.context.scene; w = bpy.data.worlds.new('sky'); sc.world = w; w.use_nodes = True; nt = w.node_tree

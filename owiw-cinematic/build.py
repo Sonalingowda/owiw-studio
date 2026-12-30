@@ -150,7 +150,7 @@ def main():
     if '--audio-only' in sys.argv: return
     # frames are cached per story + settings, so an edited story never reuses stale images
     # Include every scene source, actual audio timing and render settings.
-    sig = signature([path, *glob.glob(f'{HERE}/*.py')], {'durations': durs, 'settings': {k: os.environ.get(k) for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE', 'OWIW_FPS', 'OWIW_GPU', 'OWIW_DENOISE', 'OWIW_FAST_CPU', 'OWIW_THREADS')}})
+    sig = signature([path, *glob.glob(f'{HERE}/*.py')], {'durations': durs, 'settings': {k: os.environ.get(k) for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE', 'OWIW_FPS', 'OWIW_GPU', 'OWIW_DENOISE', 'OWIW_FAST_CPU', 'OWIW_THREADS', 'OWIW_CINEMATIC_GLOW')}})
     frames = f'{work}/frames_{sig}'
     stills = ['--stills'] if '--stills' in sys.argv else []
     if stills: frames = f'{work}/stills'; shutil.rmtree(frames, ignore_errors=True)

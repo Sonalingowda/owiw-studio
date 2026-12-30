@@ -86,3 +86,11 @@ Native review still: 1080×1920, 128 Cycles samples, 10m16.62s cloud CPU; native
 - Blender integration test `tests/festival_motion_scene.py` passed on all 48 timeline frames: rigid hip-only legs, floor support, four walking paths, minimum actor-root separation 1.63 m, minimum Niko framing margin 3.7%, exact tracking offset and eased camera translation.
 - Actual 48 unique Blender-rendered 270×480 PNGs at 24 fps; FFmpeg encoded and ffprobe decoded 48 frames, 2.000 s, silent, native size, no frame interpolation. Low 6-sample Cycles quality; FFmpeg spatial nlmeans for review only, visible residual grain. Three sampled decoded frames inspected. No narrator settings altered, no full episode or final resolution validated. Overall checklist remains 6/11.
 - Reproduce from `owiw-cinematic/`: set `OWIW_FPS=24 OWIW_W=270 OWIW_H=480 OWIW_SAMPLES=6 OWIW_DENOISE=0 OWIW_NIKO_AVATAR=block-v2`; pass `[2]` JSON duration file to `show.py` with the fixture and frame directory, then `python review_festival_motion.py <frame-directory> <preview.mp4>`. Run the scene test with Blender background mode and `OWIW_FPS=24`.
+
+
+## 2026-12-31 — Cinematic terrain and continuity review
+- Verified real Blender Cycles frame: 720×1280, frame 46, 96 samples, 2m40.11s on cloud CPU; opt-in subtle compositor glow, no OIDN available on this build. Not an image-generation asset. No full-resolution performance claim for M1.
+- Replaced simple cone mountains with deterministic irregular terrain mesh and rock/snow material zones; softened daylight lighting. Preserved town placement and character/voice presets.
+- Optional world_start offset maintains world and actor time across cuts; two-shot review fixture demonstrates shared timeline. Verified coincident poses and firework positions at the cut instant, not yet rendered as a complete two-shot video.
+- Landscape and festival scene regressions passed (140 houses, 1,064 bulbs, seven firework groups); two cache tests passed. Glow included in cache/signature. Approved narrator settings preserved.
+- Remaining: render and watch the actual two-shot sequence, full episode, verify end-to-end audio and Mac performance. Overall review completion unchanged (6/11).

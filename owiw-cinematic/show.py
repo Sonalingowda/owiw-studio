@@ -313,8 +313,9 @@ def build(shot, frames, variant=None):
         cam.data.dof.use_dof = True; cam.data.dof.focus_object = aim; cam.data.dof.aperture_fstop = C['fstop']
     for f in range(1, frames + 1):
         t = (f - 1) / FPS; u = (f - 1) / max(1, frames - 1)
-        T.update(f, t, clock_speed=shot.get('clock_speed', 1.0))
-        for i, (c, a) in enumerate(people): pose(c, a, f, t, u, i)
+        world_t = t + float(shot.get('world_start', 0))
+        T.update(f, world_t, clock_speed=shot.get('clock_speed', 1.0))
+        for i, (c, a) in enumerate(people): pose(c, a, f, world_t, u, i)
         if shot.get('track'):
             target=next(c for c,a in people if a['who']==shot['track'])
             pos=target.root.location
