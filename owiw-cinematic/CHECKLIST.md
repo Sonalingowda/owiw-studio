@@ -81,3 +81,10 @@ Standalone acceptance progress: **4/8 completed (50%)**. This is separate from o
 - 🔄 [8] Verified fixes committed and pushed individually; remaining Mac benchmark, full render and owner script require follow-up.
 
 - Mac preview attempt stopped at SSL certificate verification while downloading the model; no full render timing. Added a verified TLS CA bundle, Python 3.10 streaming hash and temporary download cleanup. New 20/20 Linux tests pass (including mocked TLS/download and corruption rejection), both genuine cached models verified; owner must rerun to confirm the actual Mac network download.
+
+
+## Experimental character review branch
+- ✅ Candidate mesh shell changes and cast-review still rendered in Blender 4.3.2.
+- ✅ Run clearance, rope grip and hand fade integration tests pass.
+- ⬜ Owner visual approval, close likeness to original reference, and extreme-pose deformation checks.
+- ⬜ Full production render / Mac benchmark; do not merge before review.

@@ -1,4 +1,4 @@
-"""The locked OWIW cast, built from primitives so every episode gets the identical model."""
+"""Experimental cast shell revision; locked reference image remains the design authority. Existing animation pivots are preserved."""
 import bpy, math, random
 from mathutils import Vector
 
@@ -22,7 +22,7 @@ def mat(h, rough=.75, bump=0.0, scale=60, emit=0.0):
         nt.links.new(b.outputs['Normal'], p.inputs['Normal'])
     _MATS[key] = m; return m
 
-def cloth(h): return mat(h, .95, .35, 45)
+def cloth(h): return mat(h, .86, .16, 115)
 
 def link(o, parent=None):
     bpy.context.scene.collection.objects.link(o)
@@ -79,22 +79,34 @@ class Character:
         for side in (-1, 1):
             hip = empty('hip', (side * .17, 0, 1.12), B); knee = empty('knee', (0, 0, -.52), hip)
             bare = s.get('shorts')
-            box((0, 0, -.25), (.30, .30, .55), legs, hip, .06)
-            box((0, 0, -.25), (.22, .22, .54) if bare else (.29, .29, .56), skin if bare else legs, knee, .05)
-            if not bare: box((0, 0, -.47), (.32, .32, .11), legs, knee, .04)
+            box((0, 0, -.245), (.315, .325, .59), legs, hip, .075)
+            box((0, 0, -.25), (.22, .22, .54) if bare else (.31, .31, .60), skin if bare else legs, knee, .055)
+            if not bare:
+                box((0, 0, -.47), (.32, .32, .13), legs, knee, .04)
+                # A rounded fabric fold at the knee closes the mechanical-looking seam.
+                box((0, 0, .035), (.28, .285, .18), legs, knee, .075)
+                if name in ('niko', 'mimi'):
+                    for j in range(2):
+                        box((0, -.151, -.35 - .055*j), (.245, .027, .045), legs, knee, .012, (0, side * .17, 0))
             box((0, -.06, -.55), (.31, .46, .17), shoes, knee, .07)
             box((0, -.06, -.63), (.33, .48, .05), mat('e8e0d0' if name in ('niko', 'ziggy', 'mimi') else '17130f', .6), knee, .015)
             if bare or name in ('niko', 'mimi'):
-                box((side * .15, -.01, -.3), (.07, .2, .2), legs, hip, .02)
+                box((side * .15, -.035, -.28), (.085, .22, .23), legs, hip, .025)
+                box((side * .194, -.035, -.19), (.026, .23, .075), legs, hip, .012)
             self.hips.append(hip); self.knees.append(knee)
         box((0, 0, 1.13), (.66, .34, .18), legs, B, .05)
         # torso
-        box((0, 0, 1.52), (.70, .38, .66), top, B, .10, taper=.94)
+        box((0, 0, 1.52), (.72, .42, .69), top, B, .13, taper=.95)
         self.chest = B
         if name == 'niko':
             box((0, 0, 1.22), (.72, .40, .12), cloth('8f3d1c'), B, .04)
-            box((0, -.205, 1.37), (.44, .04, .24), top, B, .03, taper=.75)
-            box((0, .10, 1.86), (.62, .34, .18), top, B, .09)
+            box((0, -.224, 1.37), (.47, .06, .25), top, B, .038, taper=.78)
+            box((0, .10, 1.86), (.65, .37, .19), top, B, .09)
+            for q in (-1,1):
+                strand([(q*.28,.12,1.89),(q*.27,-.12,1.84),(q*.15,-.24,1.76)],.057,top,B)
+                strand([(q*.22,-.253,1.48),(q*.17,-.261,1.41),(q*.12,-.261,1.38)],.009,cloth('8e3d23'),B)
+            for i in range(19):
+                box((-.31+i*.034,-.203,1.22),(.012,.012,.095),top,B,.004)
             strand([(-.24, -.10, 1.86), (0, -.24, 1.78), (.24, -.10, 1.86)], .055, top, B)
             for x in (-.09, .09):
                 strand([(x, -.25, 1.78), (x * 1.1, -.215, 1.66), (x * 1.15, -.215, 1.52)], .012, mat('b98a54'), B)
@@ -134,12 +146,14 @@ class Character:
         self.shoulders, self.elbows = [], []
         for side in (-1, 1):
             sh = empty('shoulder', (side * .43, 0, 1.76), B); el = empty('elbow', (side * .04, 0, -.38), sh)
-            box((side * .02, 0, -.18), (.22, .25, .46), sleeve, sh, .08)
+            box((side * .004, 0, -.16), (.265, .29, .52), sleeve, sh, .105)
             fore = skin if s.get('short_sleeve') else sleeve
-            box((0, 0, -.16), (.19, .22, .36), fore, el, .06)
+            box((0, 0, -.135), (.235, .26, .40), fore, el, .08)
+            if not s.get('short_sleeve'):
+                box((0, 0, .015), (.22,.24,.16), sleeve, el, .07)
             if not s.get('short_sleeve'):
                 cuff = {'niko': '8f3d1c', 'ziggy': '43243d', 'dex': 'e6dcc4', 'grandpa': '4a3527', 'null': '121116'}.get(name, s['sleeve'])
-                box((0, 0, -.32), (.23, .26, .10), cloth(cuff), el, .03)
+                box((0, 0, -.32), (.25, .28, .10), cloth(cuff), el, .035)
             hm = mat('141317') if name == 'null' else skin
             box((0, -.005, -.45), (.19, .19, .17), hm, el, .05)
             for k in (-1, 0, 1): box((k * .058, -.035, -.55), (.052, .10, .09), hm, el, .022)
@@ -174,7 +188,7 @@ class Character:
             'frown':   line([(-.065, .166), (0, .190), (.065, .166)]),
             'open':    [box((0, -.254, .175), (.085, .016, .095), mat('3a1712'), H, .03)],
         }
-        for e in self.eyes: box((.012, -.011, .022), (.018, .006, .022), mat('ffffff', emit=.7), e, .003)
+        # Matte rectangular eyes match the locked cast reference; no bright pixel highlights.
         if name == 'dex':
             gold = mat('b07a2c', .3)
             for x in (-.13, .13):
@@ -194,6 +208,27 @@ class Character:
         box((0, .245, .40), (.60, .10, .46), m, H, .05)
         j = lambda a=.035: random.uniform(-a, a)
         if style in ('curly', 'swept'):
+            if style == 'curly' and self.name == 'niko':
+                # Broad swept S-curves instead of the repeated straight fringe.
+                box((0,.02,.655),(.62,.52,.17),m,H,.085)
+                def lock(pts,r):
+                    o=strand(pts,r,m,H)
+                    for bp,k in zip(o.data.splines[0].bezier_points,(.50,.90,1.0,.78,.25)):
+                        bp.radius=k
+                for i in range(6):
+                    x=-.26+i*.105; a=.04*math.sin(i*1.5)
+                    lock([(x+.12,.05,.70),(x+.09,-.12,.82+a),(x+.025,-.24,.78+a),(x-.065,-.285,.69+a),(x-.11,-.265,.64+a)],.076)
+                for i in range(5):
+                    x=-.25+i*.125
+                    lock([(x+.10,.19,.69),(x+.07,.09,.84),(x-.04,-.01,.82),(x-.105,-.10,.74),(x-.12,-.14,.69)],.08)
+                for side in (-1,1):
+                    for i in range(4):
+                        y=-.13+i*.105
+                        lock([(side*.23,y+.10,.72),(side*.34,y+.07,.73),(side*.38,y,.63),(side*.34,y-.015,.54),(side*.31,y+.025,.48)],.063)
+                for i in range(6):
+                    x=-.27+i*.108
+                    lock([(x,.12,.75),(x+.065,.25,.72),(x+.04,.32,.59),(x-.02,.33,.40),(x,.27,.30)],.064)
+                return
             big = 1.0 if style == 'curly' else .82
             def wave(pts, r=.075):
                 o = strand(pts, r * (1 if big == 1 else .9), m, H)
