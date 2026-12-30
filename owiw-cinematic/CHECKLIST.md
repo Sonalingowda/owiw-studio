@@ -18,19 +18,19 @@ Completion: 9 of 14 done (64%).
 |13|Statue, unveiling, 2027 (panels 5, 6)|⬜|Basic version exists.|
 |14|Full renders, combined 2-minute video, 30 fps export|⬜|Depends on 5-13.|
 
-GitHub push: ⚠️ Blocked (403, Claude has no access to the repo).
+Historical Claude push: ⚠️ Blocked (403). ChatGPT continuation is on cinematic-engine.
 
 ## ChatGPT continuation audit (separate from Claude's inherited 9/14)
-Completion: 7/10 (70%) — do not combine with the historical percentage above.
+Completion: 8/10 (80%) — do not combine with the historical percentage above.
 - ✅ Recover and inspect original ZIP, preserve character sources and locked story.
 - ✅ Restore exact Kokoro release weights and voice recipe; checksum both model files. No alternate voice.
 - ✅ Render Blender 4.3.2 visual QA with optional denoiser off: part 1 shots 5,10,11 and part 2 shot 4, before latest visual changes (180×320 stills, not final).
 - ✅ Source-aware cache and PNG checkpoint validation: 2 Python tests passed.
 - ✅ Syntax check for all source modules and render_all.sh.
 - ✅ Both full narration mixes generated with the original recipe. Verified duration, sample rate, shot count, non-silence, finite waveform samples and peaks ~0.95 after normalization.
-- 🔄 Rope grip and gradual hand fade changes; revised QA in progress.
+- ✅ Rope attachment and gradual hand fade implemented; Blender scene tests verified cord attachment and both hand meshes reaching zero opacity. Moving-shot visual approval remains pending.
 - ✅ Targeted Part 2 still QA: all seven selected shots and split variant rendered and reviewed, including revised collision/statue/finale framing. Artistic motion and final quality approval remain pending under the full motion task.
-- ⬜ Full shot motion QA, artistic improvements and complete narrated MP4 exports (30 actual frames/sec). CPU renders are expensive; no completed final yet.
+- 🔄 Full shot motion QA, artistic improvements and complete narrated MP4 exports (30 actual frames/sec). Added distance-driven walking/running IK and character-tracking camera; motion tests passed. Verified a 2.000-second, 216×384 motion QA MP4 with 24 actual Blender-rendered frames at 12fps and original narration audio; full movie and final grading remain pending.
 - ⬜ Wire actual API and test UI integration after verified export.
 
 ### Latest verified results
@@ -43,4 +43,9 @@ Completion: 7/10 (70%) — do not combine with the historical percentage above.
 - Part 2 cached re-render after no-clipping normalization: peak 0.949982 (PCM), verified. Part 1 also verified after normalization: peak 0.950012.
 
 - Eevee Next headless test failed EGL initialization; no faster backend claim. CPU Cycles QA is grainy with denoising off; production requires a denoiser-capable Blender or verified M1 graphics.
-- Remaining artistic defects from review: bell framing still tight, hand transparency not fully readable, final 2027 lettering partly occluded by foliage, statue staging needs stronger silhouette; do not treat low-resolution QA as production approval.
+- Remaining artistic defects: final statue staging needs a stronger silhouette and fuller framing. 2027 moved to composited text, not fireworks physically forming digits. Low-resolution Cycles stills remain visibly grainy. Do not treat QA as production approval.
+
+### Current animation/export milestone
+- Three analytic gait tests, two checkpoint tests and two streaming-export tests passed (7 total). Blender scene tests separately passed ground clearance, bell cord attachment and both hands fading to zero.
+- Streaming compositing sends actual PNG frames to FFmpeg, verifies audio/video streams, dimensions, native frame rate, frame count and timing, and atomically publishes only validated exports. Missing or corrupt frames fail; partial clips must be explicitly labeled previews.
+- Camera-only story changes preserve the exact approved narration. No cast/hero/world source changes. Tracking camera follows Niko’s actual root trajectory; final statue composition still needs work.

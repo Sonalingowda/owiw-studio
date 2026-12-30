@@ -1,6 +1,6 @@
 # Handoff
 **Do not copy this folder over `owiw-free/` in GitHub.** The repo has moved on (commit 4ba981c, newyear.py and more).
-Add it as a new folder (e.g. `owiw-cinematic/`) and merge deliberately. Nothing here has been pushed.
+Add it as a new folder (e.g. `owiw-cinematic/`) and merge deliberately. Historical Claude snapshot; the continuation now lives on cinematic-engine.
 
 ## Run
     pip install -r requirements.txt            # Python 3.13, FFmpeg
@@ -38,4 +38,9 @@ Audio progress: Part 1 narration exported and ffprobe verified at 62.8 s. Part 2
 Part 2's revised normalized mix was verified at peak 0.949982. Both approved scripts' narration strings are byte-for-byte equivalent to Claude's JSON narration; the persistent cast/world builders are unchanged. Part 1 verified at peak 0.950012; both regenerated with speech cache and narration metadata.
 
 Latest QA: targeted part 2 shots 4,5 (both variants),7,8,9,10,12 rendered. Collision flash shrunk so the two wishes remain visible; statue and final text reframed. Part 1 shots 5,7,11 revised and re-rendered. Still reviews remain visibly noisy (low samples, disabled denoise), and there is no completed video. Eevee Next returned EGL_BAD_MATCH in this headless environment and was stopped; verify actual M1/Metal instead.
-The revised final still still has partial foliage occlusion over 2027 and an insufficiently clear statue silhouette. Reblock final shot before the expensive full-motion render. The bell grip and hand fade likewise need a moving-shot review.
+The 2027 text now uses a compositor overlay rather than occluded world geometry; the statue silhouette still requires stronger staging. Bell grip and hand fade passed scene checks but need moving-shot review.
+
+## Ground-contact motion and export milestone
+motion.py solves two-link legs and plants the stance foot relative to distance traveled; show.py preserves approved mesh geometry and attaches ankle pivots for walking/running actors. A camera follows the actor root in Part 1 shot 9. Blender tests: tests/motion_scene.py covers ankle clearance, the rope attached to hand, and continuous hand opacity. Run `PYTHONPATH=.deps python -m unittest discover -s tests -p "test_*.py"` in the existing QA environment, or without PYTHONPATH in the installed venv. Export now streams composition directly through FFmpeg and validates using ffprobe before atomic replacement. For actual-frame QA use show.py with --preview-frames and export_video.py --help. The preview limit is not a production-complete result. No full episode export or M1 performance test yet.
+
+Actual running preview exported: shot 9, 24 real frames, 12fps, 216×384, 2 seconds, audio and video duration both verified by ffprobe. Grain is visible, and this is deliberately only a motion check, not publication quality.

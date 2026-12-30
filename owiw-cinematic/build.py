@@ -99,26 +99,34 @@ def bigword(img, w, y):
     while d.textlength(w, font=caption_font(size)) > W * .86: size -= 4
     d.text((W / 2, y), w, font=caption_font(size), anchor='mm', fill=(236, 245, 40), stroke_width=max(3, size // 9), stroke_fill=(10, 10, 10))
 
+def compose_frame(s, i, k, count, lead, length, frames, fps=FPS):
+    img = Image.open(f'{frames}/s{i:02d}_{k+1:04d}.png').convert('RGB'); W, H = img.size
+    if s.get('split'):
+        other = Image.open(f'{frames}/s{i:02d}_b_{k+1:04d}.png').convert('RGB'); crop = (0, H // 4, W, H * 3 // 4)
+        both = Image.new('RGB', (W, H)); both.paste(img.crop(crop), (0, 0)); both.paste(other.crop(crop), (0, H // 2))
+        img = both; ImageDraw.Draw(img).line([(0, H // 2), (W, H // 2)], fill='white', width=max(2, W // 150))
+        words(img, 'WHAT HAPPENED', int(H * .05), .055, False); words(img, 'WHAT ALMOST DID', int(H * .55), .055, False)
+    t = (k / fps - lead) / length; acc = 0; ws = s['say'].split(); total = sum(len(w) + 2 for w in ws)
+    for w in ws:
+        if acc / total <= t < (acc + len(w) + 2) / total: bigword(img, w.strip('.,!?:'), int(H * .60))
+        acc += len(w) + 2
+    u = k / count
+    if s.get('blackout') and u > s['blackout']:
+        img = Image.new('RGB', (W, H)); words(img, s['card'].split('\n')[0], int(H * .44), .052, False); words(img, s['card'].split('\n')[1], int(H * .54), .09, False)
+    elif 'gold' in s.get('fx', []):
+        words(img, '2027', int(H*.15), .17, False)
+        if s.get('card') and u > .45: words(img, s['card'], int(H*.26), .056, False)
+    elif s.get('card') and u > .45: words(img, s['card'], int(H * .14), .06, False)
+    return img
+
 def assemble(story, durs, spans, frames, final):
-    shutil.rmtree(final, ignore_errors=True); os.makedirs(final); n = 0
-    for i, s in enumerate(story['shots']):
-        lead, length = spans[i]; count = round(durs[i] * FPS)
+    """Legacy image sequence export (kept for diagnostics)."""
+    shutil.rmtree(final, ignore_errors=True); os.makedirs(final); n=0
+    for i,s in enumerate(story['shots']):
+        count=round(durs[i]*FPS)
         for k in range(count):
-            img = Image.open(f'{frames}/s{i:02d}_{k+1:04d}.png').convert('RGB'); W, H = img.size
-            if s.get('split'):
-                other = Image.open(f'{frames}/s{i:02d}_b_{k+1:04d}.png').convert('RGB'); crop = (0, H // 4, W, H * 3 // 4)
-                both = Image.new('RGB', (W, H)); both.paste(img.crop(crop), (0, 0)); both.paste(other.crop(crop), (0, H // 2))
-                img = both; ImageDraw.Draw(img).line([(0, H // 2), (W, H // 2)], fill='white', width=max(2, W // 150))
-                words(img, 'WHAT HAPPENED', int(H * .05), .055, False); words(img, 'WHAT ALMOST DID', int(H * .55), .055, False)
-            t = (k / FPS - lead) / length; acc = 0; ws = s['say'].split(); total = sum(len(w) + 2 for w in ws)
-            for w in ws:
-                if acc / total <= t < (acc + len(w) + 2) / total: bigword(img, w.strip('.,!?:'), int(H * .60))
-                acc += len(w) + 2
-            u = k / count
-            if s.get('blackout') and u > s['blackout']:
-                img = Image.new('RGB', (W, H)); words(img, s['card'].split('\n')[0], int(H * .44), .052, False); words(img, s['card'].split('\n')[1], int(H * .54), .09, False)
-            elif s.get('card') and u > .45: words(img, s['card'], int(H * .14), .06, False)
-            img.save(f'{final}/{n:05d}.png'); n += 1
+            compose_frame(s,i,k,count,*spans[i],frames).save(f'{final}/{n:05d}.png')
+            n+=1
 
 def main():
     path = sys.argv[1]; story = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
@@ -151,12 +159,11 @@ def main():
         cmd = [sys.executable, f'{HERE}/show.py']
     subprocess.run(cmd + [path, f'{work}/timing.json', frames] + stills, check=True)
     if stills: print('previews in', frames); return
-    assemble(story, durs, spans, frames, f'{work}/edit')
+    from export_video import stream_export
     out = f'{HERE}/work/{name}.mp4'
-    grade = 'scale=1080:1920:flags=lanczos,eq=contrast=1.04:saturation=1.18,format=gbrp,split[a][b];[b]gblur=sigma=18,curves=all=\'0/0 0.6/0.05 1/1\'[g];[a][g]blend=all_mode=screen,unsharp=5:5:0.5'
-    ffmpeg('-framerate', str(FPS), '-i', f'{work}/edit/%05d.png', '-i', f'{work}/audio.wav', '-filter_complex', '[0:v]' + grade + '[v]',
-           '-map', '[v]', '-map', '1:a', '-r', str(FPS), '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5',
-           '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out)
+    stream_export(story, durs, spans, frames, f'{work}/audio.wav', out, FPS,
+                  output_size=(int(os.environ.get('OWIW_EXPORT_W','1080')),int(os.environ.get('OWIW_EXPORT_H','1920'))),
+                  source_size=(int(os.environ.get('OWIW_W','540')),int(os.environ.get('OWIW_H','960'))))
     print('DONE', out)
 
 if __name__ == '__main__': main()

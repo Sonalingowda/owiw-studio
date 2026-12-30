@@ -4,6 +4,7 @@ here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import cast, stage, world
 from mathutils import Vector
 from pipeline_utils import valid_png
+from motion import step_target, solve_leg
 from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
 FPS = int(os.environ.get("OWIW_FPS", "30"))
@@ -22,6 +23,16 @@ def make_actor(a, i):
         ball((0, .02, .72), .4, hat, c.head).scale = (.42, .40, .30); box((0, -.04, .69), (.86, .84, .06), hat, c.head, .025)
         box((0, 0, 1.52), (.74, .42, .52), vest, c.body, .1)
         for z in (1.38, 1.6): box((0, 0, z), (.76, .44, .055), mat('e8f0f0', .2, emit=.5), c.body, .01)
+    # Add ankle pivots only to locomotion actors. Original shoe geometry and rest position stay intact.
+    if a.get('act') in ('walk', 'run'):
+        c.ankles=[]
+        for knee in c.knees:
+            shoes=[ob for ob in knee.children if ob.type=='MESH' and ob.location.z < -.50]
+            ankle=empty('ankle', (0, 0, -.55), knee)
+            for ob in shoes:
+                ob.parent=ankle
+                ob.location.z+=.55
+            c.ankles.append(ankle)
     return c
 
 def paper(c):
@@ -36,12 +47,24 @@ def pose(c, a, f, t, u, i):
     bz = .008 * math.sin(t * 2.2 + i); lean = 0.0
     head = [.02 * math.sin(t * 1.3 + i), 0, .07 * math.sin(t * .8 + i * 1.7)]
     if act in ('walk', 'run'):
-        dist = math.dist(start, p); stride = .55 if act == 'walk' else .85
-        ph = dist / stride * math.pi; amp = .48 if act == 'walk' else .85
-        for k, s in enumerate((1, -1)):
-            c.hips[k].rotation_euler.x = amp * s * math.sin(ph); c.knees[k].rotation_euler.x = amp * 1.4 * max(0, -s * math.cos(ph))
-            c.shoulders[k].rotation_euler.x = -amp * s * math.sin(ph); c.elbows[k].rotation_euler.x = -.3 if act == 'walk' else -1.2
-        bz = .05 * abs(math.cos(ph)); lean = .05 if act == 'walk' else .2
+        dx,dy=end[0]-start[0],end[1]-start[1]
+        if math.hypot(dx,dy)>1e-5: face=math.atan2(dx,-dy)
+        scale=float(c.root.scale.x)
+        dist=math.dist(start,p)/scale
+        step=.54 if act=='walk' else .70
+        ph=dist/step*math.pi
+        # Near-constant hip height maintains contact; knee bend supplies visible weight transfer.
+        bz=-.075 if act=='walk' else -.13
+        lean=0.0
+        for k,side in enumerate((1,-1)):
+            y,lift=step_target(dist,step,k,.13 if act=='walk' else .26)
+            hip,knee=solve_leg(y,.105+lift-bz-1.12)
+            c.hips[k].rotation_euler.x=hip
+            c.knees[k].rotation_euler.x=knee
+            c.ankles[k].rotation_euler.x=-(hip+knee)
+            kf(c.ankles[k],f,'rotation_euler')
+            c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
+            c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
     elif act in ('hold', 'write', 'write_to_slot'):
         c.shoulders[1].rotation_euler.x = -.5; c.elbows[1].rotation_euler.x = -1.2; head[0] = .18
         if act in ('write', 'write_to_slot'):
@@ -70,8 +93,11 @@ def pose(c, a, f, t, u, i):
         for s in (0, 1): c.shoulders[s].rotation_euler.x = -1.55 + .35 * max(0, math.sin(t * 11 + s * math.pi)); c.elbows[s].rotation_euler.x = -.7
         lean = .12
     elif act == 'look_hands':
-        for s in (0, 1): c.shoulders[s].rotation_euler.x = -.85; c.elbows[s].rotation_euler.x = -1.25
-        head[0] = .28
+        for s in (0, 1):
+            c.shoulders[s].rotation_euler.x = -.95
+            c.shoulders[s].rotation_euler.y = (.20 if s==0 else -.20)
+            c.elbows[s].rotation_euler.x = -1.05
+        head[0] = .24
     elif act == 'reach':
         k = ease(u * 1.3); c.shoulders[1].rotation_euler.x = -1.9 * k; c.elbows[1].rotation_euler.x = -.25; lean = .12 * k
     elif act == 'whisper': lean = .28; head[2] = a.get('turn', .3)
@@ -103,7 +129,7 @@ def build(shot, frames, variant=None):
     if 'wave' in fx:
         y0, y1, z0, z1 = shot.get('wave', (34, 16, 7, 12)); T.water(y0, y1, z0, z1, curl=True, dur=secs)
     if 'gold' in fx:
-        T.fireworks(gold=True); world.text('2027', (3.55, 2.75, 5.25), 1.35, mat('ffd25a', .25, emit=3))
+        T.fireworks(gold=True)
     if 'digits' in fx: counter_digits(shot['digits'], tuple(shot.get('digits_at', (0, 10.1, 8.75))), shot.get('digits_size', .62), frames)
     actors = list(shot.get('actors', []))
     r = random.Random(shot.get('crowd_seed', 8))
@@ -228,10 +254,17 @@ def build(shot, frames, variant=None):
         cam.data.dof.use_dof = True; cam.data.dof.focus_object = aim; cam.data.dof.aperture_fstop = C['fstop']
     for f in range(1, frames + 1):
         t = (f - 1) / FPS; u = (f - 1) / max(1, frames - 1)
-        cam.location = lerp(C['from'], C.get('to', C['from']), ease(u)); kf(cam, f, 'location')
-        aim.location = lerp(C['look'], C.get('look_to', C['look']), ease(u)); kf(aim, f, 'location')
         T.update(f, t, clock_speed=shot.get('clock_speed', 1.0))
         for i, (c, a) in enumerate(people): pose(c, a, f, t, u, i)
+        if shot.get('track'):
+            target=next(c for c,a in people if a['who']==shot['track'])
+            pos=target.root.location
+            cam.location=tuple(pos[j]+C['from'][j] for j in range(3))
+            aim.location=tuple(pos[j]+C['look'][j] for j in range(3))
+        else:
+            cam.location = lerp(C['from'], C.get('to', C['from']), ease(u))
+            aim.location = lerp(C['look'], C.get('look_to', C['look']), ease(u))
+        kf(cam, f, 'location'); kf(aim, f, 'location')
         for c, held, free, a in drops:
             release = .68
             chain = c.root.matrix_basis @ c.body.matrix_basis @ c.shoulders[1].matrix_basis @ c.elbows[1].matrix_basis
@@ -247,7 +280,7 @@ def build(shot, frames, variant=None):
                 child.hide_render = u >= release
                 kf(child, f, 'hide_render')
         for opacity in fade:
-            opacity.default_value = .94 * ease((u - .1) / .75)
+            opacity.default_value = ease((u - .12) / .73)
             opacity.keyframe_insert(data_path='default_value', frame=f)
         if falling:
             # The cord follows the actual rigged hand through the trip and pull.
@@ -278,6 +311,7 @@ def build(shot, frames, variant=None):
                 o.hide_render = u > .9; kf(o, f, 'hide_render')
             elif kind == 'plank':
                 o.hide_render = u < .45 + n * .05; kf(o, f, 'hide_render')
+    return {'town': T, 'people': people, 'fade': fade, 'drops': drops, 'camera': cam}
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
@@ -293,9 +327,14 @@ def main():
             build(shot, frames, v); stage.render_settings(W, H, S); sc = bpy.context.scene
             want = [f for f in range(1, frames + 1) if not valid_png(f'{out}/s{i:02d}{suffix}_{f:04d}.png', W, H)]
             if '--stills' in args: want = [max(1, int(frames * shot.get('still', .7)))]
+            if '--preview-frames' in args:
+                limit=int(args[args.index('--preview-frames')+1])
+                if not 1 <= limit <= frames: raise ValueError('invalid preview frame limit')
+                want=[f for f in want if f <= limit]
             for f in want:
                 sc.frame_set(f); name = f'{out}/s{i:02d}{suffix}_{f:04d}.png'
                 sc.render.filepath = name + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, name)
-        print('SHOT DONE', i, flush=True)
+        label = 'PREVIEW FRAMES DONE' if '--preview-frames' in args else ('STILL DONE' if '--stills' in args else 'SHOT DONE')
+        print(label, i, flush=True)
 
 if __name__ == '__main__': main()
