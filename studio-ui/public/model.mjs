@@ -23,3 +23,5 @@ export function normalizedJob(j){
 export function outputUrl(jobId,outputId,download=false){if(typeof jobId!=='string'||typeof outputId!=='string'||!ID_RE.test(jobId)||!ID_RE.test(outputId))throw new Error('Invalid export ID');return `/api/v1/jobs/${jobId}/outputs/${outputId}${download?'?download=1':''}`;}
 export const outputLabel = part=>({single:'Video',part1:'Part 1',part2:'Part 2',combined:'Combined'})[part]||'Video';
 export function formatDuration(n){if(!Number.isFinite(n)||n<0)return '';return `${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;}
+
+export const scriptSupported=(cap,script)=>cap?.engine?.features?.script_mode!=='approved_episode_only'||(typeof cap.engine.approved_script==='string'&&script.trim().replace(/\s+/g,' ').toLowerCase()===cap.engine.approved_script.trim().replace(/\s+/g,' ').toLowerCase());

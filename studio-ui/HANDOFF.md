@@ -4,3 +4,6 @@ Vanilla HTML/CSS/ES modules, Python stdlib reverse proxy. No changes to the exis
 Verified: 9 Python HTTP integration tests, 5 JS tests, syntax checks. Test backend is a fixture only. Browser smoke test could not launch (Chromium binary missing). No actual engine connection, rendered video or Safari validation in this branch.
 
 Next: engine implements API.md and returns real stage events, stable job IDs, output IDs and checkpoint-aware recovery. Run an actual short production, verify media playback/download on desktop and phone, then consider merging. See CHECKLIST.md.
+
+## Integration milestone
+The cinematic-engine branch now provides a real local v1 API. UI adds Load approved episode, limits generation to the exact available script, and disables unsupported duration/voice options. Six JS tests and nine gateway tests passed. Independent real abbreviated 2-part smoke (144×256, 2fps, two scene fixtures) via HTTP gateway passed verified MP4 range retrieval. Not the final episode; no browser/Safari or Mac test. Keep branches independent until full production and browser playback are verified.

@@ -1,7 +1,7 @@
 # OWIW Studio UI
 Independent UI on the studio-ui branch. No npm packages, no paid APIs. Python 3.10+ and a current browser; Node.js 18+ for JS tests.
 
-From repository root: `python3 studio-ui/server.py`. Open http://127.0.0.1:8767. The upstream loopback engine defaults to port 8766; see server.py for configuration. The UI shows unavailable until the engine implements API.md. Never treats a test fixture as a production job. An existing MP4 can be explicitly imported for local preview.
+From repository root: `python3 studio-ui/server.py`. Open http://127.0.0.1:8767. The upstream loopback engine defaults to port 8766; see server.py for configuration. The cinematic-engine branch now provides a compatible loopback API in owiw-cinematic/engine_api.py. Run it from its own checkout with Blender, FFmpeg, the approved Kokoro weights and dependencies installed, then open this UI. Load approved episode populates the only production script currently supported. Arbitrary prompts, single-video mode and custom duration/voice settings remain unavailable. Never treats a test fixture as a production job. An existing MP4 can be explicitly imported for local preview.
 
 Tests:
 ```
