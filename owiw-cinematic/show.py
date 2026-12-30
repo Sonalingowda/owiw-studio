@@ -42,10 +42,14 @@ def pose(c, a, f, t, u, i):
             c.hips[k].rotation_euler.x = amp * s * math.sin(ph); c.knees[k].rotation_euler.x = amp * 1.4 * max(0, -s * math.cos(ph))
             c.shoulders[k].rotation_euler.x = -amp * s * math.sin(ph); c.elbows[k].rotation_euler.x = -.3 if act == 'walk' else -1.2
         bz = .05 * abs(math.cos(ph)); lean = .05 if act == 'walk' else .2
-    elif act in ('hold', 'write'):
+    elif act in ('hold', 'write', 'write_to_slot'):
         c.shoulders[1].rotation_euler.x = -.5; c.elbows[1].rotation_euler.x = -1.2; head[0] = .18
-        if act == 'write':
+        if act in ('write', 'write_to_slot'):
             c.shoulders[0].rotation_euler.x = -.55; c.elbows[0].rotation_euler.x = -1.15 + .12 * math.sin(t * 13)
+        if act == 'write_to_slot':
+            q = ease((u - .45) / .25)
+            c.shoulders[1].rotation_euler.x = -.5 - 1.4*q; c.elbows[1].rotation_euler.x = -1.2 + .95*q
+            c.shoulders[0].rotation_euler.x *= 1-q; c.elbows[0].rotation_euler.x *= 1-q
     elif act == 'hold_up':
         for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.75; c.elbows[k].rotation_euler.x = -.55
         head[0] = -.12
@@ -109,9 +113,18 @@ def build(shot, frames, variant=None):
         actors.append(dict(who='res', id=20 + k, at=(x, y, 0), face=math.atan2(-x, y - 10) * .5, act=shot.get('crowd_act', 'idle'),
                            expr=shot.get('crowd_expr', 'happy'), glow_paper=k % 2 == 0 and shot.get('papers', False), ghost=k % 2 == 0 and 'ghosts' in fx))
     people = []
+    drops = []
     for i, a in enumerate(actors):
         c = make_actor(a, i); people.append((c, a))
-        if a.get('paper') or a.get('glow_paper'): paper(c)
+        if a.get('paper') or a.get('glow_paper'):
+            held = paper(c)
+            if a.get('drop_paper'):
+                free = box((0, 0, 0), (.28, .02, .36), mat('fff2b0', emit=2.0), bevel=.004)
+                drops.append((c, held, free, a))
+        if a.get('act') in ('write', 'write_to_slot') or a.get('pencil'):
+            # Pencil is attached to the actual hand, not a floating prop.
+            pencil = cyl((-.025, -.095, -.49), .018, .27, mat('efb630', .6), c.elbows[0])
+            pencil.rotation_euler.x = 1.3
         if a.get('ghost'):
             g = pane((.75, .92, 1))
             for o in c.root.children_recursive:
@@ -219,6 +232,20 @@ def build(shot, frames, variant=None):
         aim.location = lerp(C['look'], C.get('look_to', C['look']), ease(u)); kf(aim, f, 'location')
         T.update(f, t, clock_speed=shot.get('clock_speed', 1.0))
         for i, (c, a) in enumerate(people): pose(c, a, f, t, u, i)
+        for c, held, free, a in drops:
+            release = .68
+            chain = c.root.matrix_basis @ c.body.matrix_basis @ c.shoulders[1].matrix_basis @ c.elbows[1].matrix_basis
+            hand = chain @ held.location
+            if u <= release or "release_point" not in a:
+                a["release_point"] = tuple(hand)
+            k = ease((u-release)/.25)
+            free.location = lerp(a["release_point"], (0, 10.65, 1.75), k)
+            free.rotation_euler.y = k * 1.3
+            free.hide_render = u < release or k >= 1
+            kf(free, f, 'location', 'rotation_euler', 'hide_render')
+            for child in held.children:
+                child.hide_render = u >= release
+                kf(child, f, 'hide_render')
         for opacity in fade:
             opacity.default_value = .94 * ease((u - .1) / .75)
             opacity.keyframe_insert(data_path='default_value', frame=f)

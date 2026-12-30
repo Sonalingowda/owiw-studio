@@ -430,6 +430,7 @@
      "face": 0.6,
      "act": "whisper",
      "turn": 0.35,
+     "pencil": true,
      "expr": "worried"
     },
     {
@@ -495,6 +496,7 @@
      "face": 3.0,
      "act": "reach",
      "paper": true,
+     "drop_paper": true,
      "expr": "worried"
     }
    ],

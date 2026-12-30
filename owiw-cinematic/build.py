@@ -3,7 +3,7 @@ Narration -> frames (resumable) -> captions, sound design, grade -> work/<name>.
 import sys, os, json, glob, math, subprocess, shutil, hashlib
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw
-from make import model, ffmpeg, caption_font, chunks, HERE
+from make import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256
 from kokoro_onnx import Kokoro
 from pipeline_utils import signature
 FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
@@ -14,19 +14,35 @@ MOOD = dict(hook=(1.0, 1.0, .1), calm=(.95, .9, .1), mystery=(.88, .8, .3), quie
 KEY = {'weird', 'forever', 'erases', 'bell', 'wrong', 'disappearing', 'crack', 'alive', 'hero', 'last', 'wish', 'mistake'}
 
 def narrate(story, work):
-    tts = Kokoro(model('kokoro-v1.0.int8.onnx'), model('voices-v1.0.bin'))
+    import onnxruntime as ort
+    # Bound CPU thread fan-out for this 8GB-class workflow; do not alter voice identity.
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = int(os.environ.get('OWIW_TTS_THREADS', '2'))
+    options.inter_op_num_threads = 1
+    session = ort.InferenceSession(model('kokoro-v1.0.int8.onnx'), sess_options=options, providers=['CPUExecutionProvider'])
+    tts = Kokoro.from_session(session, model('voices-v1.0.bin'))
+    cache = f'{work}/speech-cache'; os.makedirs(cache, exist_ok=True)
     durs, spans, tracks = [], [], []
     for i, s in enumerate(story['shots']):
         speed, gain, pause = MOOD[s['mood']]
         def speak(sp):
+            key = hashlib.sha256(json.dumps([s['say'], VOICE, PITCH, sp, SR, MODEL_SHA256], sort_keys=True).encode()).hexdigest()
+            dest = f'{cache}/{key}.wav'
+            if os.path.isfile(dest):
+                try:
+                    a, sr = sf.read(dest)
+                    if sr == SR and len(a): return a
+                except (OSError, RuntimeError): pass
             a, sr = tts.create(s['say'], voice=VOICE, speed=sp, lang='en-us'); sf.write(f'{work}/raw.wav', a, sr)
             ffmpeg('-i', f'{work}/raw.wav', '-af', f'asetrate={int(sr*PITCH)},aresample={SR},atempo={1/PITCH}', f'{work}/line.wav')
-            return sf.read(f'{work}/line.wav')[0]
+            os.replace(f'{work}/line.wav', dest)
+            return sf.read(dest)[0]
         a = speak(speed); room = s['seconds'] - pause - .15
         if len(a) / SR > room: a = speak(min(1.3, speed * len(a) / SR / room))   # fit the scripted window
         secs = math.ceil(max(s['seconds'], pause + len(a) / SR + .1) * FPS) / FPS  # never cut a word
         buf = np.zeros(round(secs * SR)); n = round(pause * SR); buf[n:n + len(a)] = a[:len(buf) - n] * gain
         durs.append(secs); spans.append((pause, len(a) / SR)); tracks.append(buf)
+        print(f'NARRATION {i + 1}/{len(story["shots"])}: {secs:.2f}s', flush=True)
     return durs, spans, np.concatenate(tracks)
 
 def sound(story, durs, voice):
@@ -58,7 +74,10 @@ def sound(story, durs, voice):
         if s.get('blackout'): bed[int((a + d * s['blackout']) * SR):] *= .02
         root = {'danger': 55, 'cliff': 58, 'soft': 110, 'reveal': 130}.get(s['mood'], 73)
         add(a, (np.sin(2 * np.pi * root * t) + .5 * np.sin(2 * np.pi * root * 1.5 * t)) * .018 * env)
-    return np.clip(voice + bed * .8, -1, 1)
+    # Preserve dynamics without hard-clipping the narrator or overlapping effects.
+    mix = voice + bed * .8
+    peak = float(np.max(np.abs(mix))) if len(mix) else 0
+    return mix * min(1.0, .95 / max(peak, 1e-9))
 
 def words(img, text, y, size, key=True):
     W = img.width; d = ImageDraw.Draw(img); f = caption_font(int(W * size)); sw = max(2, W // 120)
@@ -104,8 +123,20 @@ def assemble(story, durs, spans, frames, final):
 def main():
     path = sys.argv[1]; story = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
     work = os.path.join(HERE, 'work', name); os.makedirs(work, exist_ok=True)
+    # Visual-only board is explicitly untimed and has no narration; never export it as a movie.
+    if '--visual-stills' in sys.argv:
+        durs = [s['seconds'] for s in story['shots']]
+        timing = f'{work}/visual-timing.json'
+        with open(timing, 'w') as f: json.dump(durs, f)
+        blender = os.environ.get('OWIW_BLENDER') or shutil.which('blender')
+        cmd = [blender, '-b', '--python-exit-code', '1', '--python', f'{HERE}/show.py', '--'] if blender else [sys.executable, f'{HERE}/show.py']
+        subprocess.run(cmd + [path, timing, f'{work}/visual-stills', '--stills'], check=True)
+        print('VISUAL QA ONLY: no narration timing or final export'); return
     durs, spans, voice = narrate(story, work); json.dump(durs, open(f'{work}/timing.json', 'w'))
-    sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR); print('length %.1fs' % sum(durs))
+    sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR)
+    with open(f'{work}/narration.json', 'w') as f:
+        json.dump({'voice': VOICE, 'pitch_ratio': PITCH, 'fps': FPS, 'sample_rate': SR, 'durations': durs, 'speech_spans': spans, 'captions': 'estimated'}, f)
+    print('length %.1fs' % sum(durs), flush=True)
     if '--audio-only' in sys.argv: return
     # frames are cached per story + settings, so an edited story never reuses stale images
     # Include every scene source, actual audio timing and render settings.

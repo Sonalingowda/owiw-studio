@@ -21,14 +21,23 @@ Completion: 9 of 14 done (64%).
 GitHub push: ⚠️ Blocked (403, Claude has no access to the repo).
 
 ## ChatGPT continuation audit (separate from Claude's inherited 9/14)
-Completion: 5/10 (50%) — do not combine with the historical percentage above.
+Completion: 6/10 (60%) — do not combine with the historical percentage above.
 - ✅ Recover and inspect original ZIP, preserve character sources and locked story.
 - ✅ Restore exact Kokoro release weights and voice recipe; checksum both model files. No alternate voice.
 - ✅ Render Blender 4.3.2 visual QA with optional denoiser off: part 1 shots 5,10,11 and part 2 shot 4, before latest visual changes (180×320 stills, not final).
 - ✅ Source-aware cache and PNG checkpoint validation: 2 Python tests passed.
 - ✅ Syntax check for all source modules and render_all.sh.
-- 🔄 Full narration with original recipe; audio-only run in progress, not yet verified as complete.
+- ✅ Both full narration mixes generated with the original recipe. Verified duration, sample rate, shot count, non-silence and finite waveform samples. Final unclipped mix revision is being checked.
 - 🔄 Rope grip and gradual hand fade changes; revised QA in progress.
-- 🔄 Part 2 split, girl, collision, statue and finale still QA in progress.
+- 🔄 Part 2 split (both variants), dam and girl stills rendered; collision, statue and finale still QA in progress.
 - ⬜ Full shot motion QA, artistic improvements and complete narrated MP4 exports (30 actual frames/sec). CPU renders are expensive; no completed final yet.
 - ⬜ Wire actual API and test UI integration after verified export.
+
+### Latest verified results
+- Part 1 narration+sound mix: 62.800 seconds, PCM mono 24 kHz (ffprobe). Part 2 narration+sound mix: 65.667 seconds, PCM mono 24 kHz (ffprobe).
+- Voice smoke: exact am_puck / 1.10 recipe, 3 seconds, output non-silent; bounded CPU threads.
+- Revised bell and fading-hand stills rendered successfully; visual inspection still shows weak grip and hand framing. Bell reframe rendered; it still crops Niko too tightly. Hand reframe remains under review.
+- Split timeline renders both dry/flooded variants. Scene smoke test verified the girl's held paper goes invisible after release; full motion/render and slot alignment remain unverified.
+- Added a pencil, write-to-slot movement, free wish paper and shot audio cache. No change to narration wording or locked character source.
+- Verified: both scripts' narration strings and all of cast.py, hero.py, world.py, bright.py exactly match the uploaded ZIP. No new protagonist, world or voice substituted.
+- Part 2 cached re-render after no-clipping normalization: peak 0.949982 (PCM), verified. Part 1 normalization re-render remains pending.
