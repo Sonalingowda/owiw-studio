@@ -1,0 +1,33 @@
+# Handoff
+**Do not copy this folder over `owiw-free/` in GitHub.** The repo has moved on (commit 4ba981c, newyear.py and more).
+Add it as a new folder (e.g. `owiw-cinematic/`) and merge deliberately. Nothing here has been pushed.
+
+## Run
+    pip install -r requirements.txt            # Python 3.13, FFmpeg
+    python hero.py work/hero                   # reference shot 1 (resumable)
+    python story.py                            # regenerate story JSON
+    python build.py stories/erases_part1.json --stills
+    python board.py 1,2,3,4                    # look panels into reports/
+On Apple Silicon set OWIW_GPU=1 (untested). Make the final MP4 of hero.py frames:
+grade each with `python grade.py in.png out.png`, then
+`ffmpeg -framerate 12 -i %04d.png -vf scale=1080:1920,fps=30 -c:v libx264 -pix_fmt yuv420p shot.mp4`
+
+## Decisions
+Characters and town are built in code, so they are identical across shots. Cycles, animation on twos (12 fps).
+Narrator voice settings live in build.py (VOICE, PITCH): do not change. make.py supplies helpers to build.py.
+episode.py, sets.py, show.py's older sets and patch*.py are earlier work.
+
+## Known issues
+- hero.py (shot 1) uses a narrower street than world.py, though tower and shops are the same builders.
+- One shot in motion: `OWIW_SHOTS=3 python show.py stories/erases_part1.json work/erases_part1/timing.json out_dir`
+- Crowd instances are static; only foreground actors move.
+- Part 1 shots 0,2,4,6,8,13 and all of part 2 are unchecked since the street change. compare.py builds the reference-vs-render sheet (needs the reference image path).
+
+## Next
+Finish checklist 7 and 9, then 12 to 14 in order, one low-resolution still per shot before any full render.
+
+## Continuation (ChatGPT, standalone cinematic-engine branch)
+Original ZIP files are under owiw-cinematic/; older main engine remains untouched. Keep studio-ui separate.
+New changes: optional OWIW_DENOISE=0 for Blender builds without OIDN (QA only; grain remains), default 30 actual render frames per second (OWIW_FPS=12 for cheaper motion QA), Blender executable support with --python-exit-code, source/timing/settings fingerprint and PNG end marker/size validation, pinned Kokoro model checksums. render_all.sh exports both parts and concatenates them only when both genuinely succeed. The voice stays am_puck / pitch ratio 1.10, no fallback. Visual changes in show.py are experimental until checked.
+
+Tested: Blender 4.3.2 initial low-res stills, Python compileall, shell syntax, 2 checkpoint tests. No full movie, no Mac benchmark, no UI integration. See CHECKLIST.md for verified tasks. Source scripts do not embed model weights or private audio files. Python 3.12 worked for dependencies locally; Blender bundled Python used for rendering, and the original requirements pin is preserved for Python 3.13. Use OWIW_BLENDER=/Applications/Blender.app/Contents/MacOS/Blender on Mac if not on PATH. If local model files exist, set OWIW_MODEL_DIR. Models download from the exact release in make.py. For production use denoising, test 540x960 or higher on Mac; 1080x1920 export currently upscales unless actual render resolution is set that high. Native 30fps is significantly more expensive than Claude's earlier 12fps animation; lower OWIW_FPS for quick QA, not as a quality claim. Narration captions remain approximate (weighted text), not forced alignment.

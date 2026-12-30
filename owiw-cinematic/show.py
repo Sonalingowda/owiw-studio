@@ -1,0 +1,274 @@
+"""Scene builder for stories/<episode>.json. One shot = one camera setup in the persistent world."""
+import bpy, math, random, sys, os, json
+here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
+import cast, stage, world
+from mathutils import Vector
+from pipeline_utils import valid_png
+from cast import box, mat, cloth, empty, strand
+from sets import ball, cyl, pane
+FPS = int(os.environ.get("OWIW_FPS", "30"))
+
+def ease(u): u = max(0, min(1, u)); return u * u * (3 - 2 * u)
+def lerp(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b))
+def kf(o, f, *paths):
+    for p in paths: o.keyframe_insert(p, frame=f)
+
+def make_actor(a, i):
+    if a['who'] == 'girl': c = cast.Character('girl', (0, 0, 0), 0, world.GIRL)
+    elif a['who'] == 'res': c = world.resident(a.get('id', i), (0, 0, 0), 0)
+    else: c = cast.Character(a['who'], (0, 0, 0), 0)
+    if a.get('worker'):
+        hat = mat('f5c518', .3); vest = mat('ff6a12', .6, emit=.15)
+        ball((0, .02, .72), .4, hat, c.head).scale = (.42, .40, .30); box((0, -.04, .69), (.86, .84, .06), hat, c.head, .025)
+        box((0, 0, 1.52), (.74, .42, .52), vest, c.body, .1)
+        for z in (1.38, 1.6): box((0, 0, z), (.76, .44, .055), mat('e8f0f0', .2, emit=.5), c.body, .01)
+    return c
+
+def paper(c):
+    g = empty('paper', (0, -.16, -.55), c.elbows[1]); box((0, 0, 0), (.28, .02, .36), mat('fff2b0', emit=2.0), g, .004); return g
+
+def pose(c, a, f, t, u, i):
+    """Keyframe one actor at time t (seconds), u = 0..1 through the shot."""
+    start = a.get('at', (0, 0, 0)); end = a.get('to', start); act = a.get('act', 'idle')
+    move = ease(u) if act in ('walk', 'run') else 0
+    p = lerp(start, end, move); face = a.get('face', 0.0)
+    for j in c.hips + c.knees + c.shoulders + c.elbows: j.rotation_euler = (0, j.rotation_euler.y, 0)
+    bz = .008 * math.sin(t * 2.2 + i); lean = 0.0
+    head = [.02 * math.sin(t * 1.3 + i), 0, .07 * math.sin(t * .8 + i * 1.7)]
+    if act in ('walk', 'run'):
+        dist = math.dist(start, p); stride = .55 if act == 'walk' else .85
+        ph = dist / stride * math.pi; amp = .48 if act == 'walk' else .85
+        for k, s in enumerate((1, -1)):
+            c.hips[k].rotation_euler.x = amp * s * math.sin(ph); c.knees[k].rotation_euler.x = amp * 1.4 * max(0, -s * math.cos(ph))
+            c.shoulders[k].rotation_euler.x = -amp * s * math.sin(ph); c.elbows[k].rotation_euler.x = -.3 if act == 'walk' else -1.2
+        bz = .05 * abs(math.cos(ph)); lean = .05 if act == 'walk' else .2
+    elif act in ('hold', 'write'):
+        c.shoulders[1].rotation_euler.x = -.5; c.elbows[1].rotation_euler.x = -1.2; head[0] = .18
+        if act == 'write':
+            c.shoulders[0].rotation_euler.x = -.55; c.elbows[0].rotation_euler.x = -1.15 + .12 * math.sin(t * 13)
+    elif act == 'hold_up':
+        for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.75; c.elbows[k].rotation_euler.x = -.55
+        head[0] = -.12
+    elif act in ('cheer', 'laugh'):
+        b = abs(math.sin(t * 5 + i))
+        if act == 'cheer':
+            for k in (0, 1): c.shoulders[k].rotation_euler.x = -2.6 + .25 * math.sin(t * 7 + i + k)
+        else:
+            lean = -.08 + .16 * b; head[0] = -.18 * b; c.shoulders[1].rotation_euler.x = -1.35; c.elbows[1].rotation_euler.x = -.2   # pointing
+    elif act == 'fall':      # trips forward, then grabs for the rope
+        k = ease((u - .15) / .35); lean = 1.05 * k - .55 * ease((u - .55) / .35)
+        p = (p[0] + .25 * math.sin(face) * k, p[1] - .25 * math.cos(face) * k, p[2])
+        c.hips[0].rotation_euler.x = -.8 * k; c.knees[1].rotation_euler.x = .9 * k
+        for s in (0, 1): c.shoulders[s].rotation_euler.x = -2.2 * k; c.elbows[s].rotation_euler.x = -.3
+        bz = -.22 * k
+        c.shoulders[1].rotation_euler.x = -2.95 * k; c.elbows[1].rotation_euler.x = -.1
+    elif act == 'pound':
+        for s in (0, 1): c.shoulders[s].rotation_euler.x = -1.55 + .35 * max(0, math.sin(t * 11 + s * math.pi)); c.elbows[s].rotation_euler.x = -.7
+        lean = .12
+    elif act == 'look_hands':
+        for s in (0, 1): c.shoulders[s].rotation_euler.x = -.85; c.elbows[s].rotation_euler.x = -1.25
+        head[0] = .28
+    elif act == 'reach':
+        k = ease(u * 1.3); c.shoulders[1].rotation_euler.x = -1.9 * k; c.elbows[1].rotation_euler.x = -.25; lean = .12 * k
+    elif act == 'whisper': lean = .28; head[2] = a.get('turn', .3)
+    elif act == 'look_up': head[0] = -.32
+    c.root.location = p; c.root.rotation_euler.z = face
+    c.body.location.z = bz; c.body.rotation_euler.x = lean; c.head.rotation_euler = head
+    kf(c.root, f, 'location', 'rotation_euler'); kf(c.body, f, 'location', 'rotation_euler'); kf(c.head, f, 'rotation_euler')
+    for j in c.hips + c.knees + c.shoulders + c.elbows: kf(j, f, 'rotation_euler')
+    e = a.get('expr', 'neutral')
+    if isinstance(e, list): e = [name for at, name in e if u >= at][-1]
+    c.expression(e, f)
+    blink_phase = (t + i * .37) % 3.4
+    blink = .12 if blink_phase < .085 else (1.35 if e in ('surprised', 'scared') else 1.0)
+    for eye in c.eyes: eye.scale.z = blink; kf(eye, f, 'scale')
+
+def counter_digits(spec, loc, size, frames):
+    lo, hi = spec
+    for v in range(hi, lo - 1, -1):
+        o = world.text(f'00:{v:02d}', loc, size, mat('ff3a2a', emit=5))
+        for f in range(1, frames + 1):
+            shown = hi - int((f - 1) / max(1, frames) * (hi - lo + 1))
+            o.hide_render = shown != v; kf(o, f, 'hide_render')
+
+def build(shot, frames, variant=None):
+    stage.reset()
+    T = world.Town(flooded=variant == 'flood', fireworks='fireworks' in shot.get('fx', []), statue_revealed=shot.get('revealed', False), night=shot.get('night', True))
+    fx = shot.get('fx', []); secs = frames / FPS
+    if 'disaster' in fx: T.disaster()
+    if 'wave' in fx:
+        y0, y1, z0, z1 = shot.get('wave', (34, 16, 7, 12)); T.water(y0, y1, z0, z1, curl=True, dur=secs)
+    if 'gold' in fx:
+        T.fireworks(gold=True); world.text('2027', (-.3, 8.5, 6.0), 2.6, mat('ffd25a', .25, emit=3))
+    if 'digits' in fx: counter_digits(shot['digits'], tuple(shot.get('digits_at', (0, 10.1, 8.75))), shot.get('digits_size', .62), frames)
+    actors = list(shot.get('actors', []))
+    r = random.Random(shot.get('crowd_seed', 8))
+    for k in range(shot.get('crowd', 0)):      # crowd stands at fixed spots ringing the square
+        x = (-1) ** k * r.uniform(2.3, 6.0); y = r.uniform(2.0, 9.0)
+        if x > 2.8 and 3.4 < y < 6.8: x = -x
+        actors.append(dict(who='res', id=20 + k, at=(x, y, 0), face=math.atan2(-x, y - 10) * .5, act=shot.get('crowd_act', 'idle'),
+                           expr=shot.get('crowd_expr', 'happy'), glow_paper=k % 2 == 0 and shot.get('papers', False), ghost=k % 2 == 0 and 'ghosts' in fx))
+    people = []
+    for i, a in enumerate(actors):
+        c = make_actor(a, i); people.append((c, a))
+        if a.get('paper') or a.get('glow_paper'): paper(c)
+        if a.get('ghost'):
+            g = pane((.75, .92, 1))
+            for o in c.root.children_recursive:
+                if o.type in ('MESH', 'CURVE'): o.data.materials.clear(); o.data.materials.append(g)
+    fade = []
+    # Copy materials onto the hands only: continuous transparency, never global skin changes or flicker.
+    for c, a in people:
+        if not a.get('fade_hands'): continue
+        for el in c.elbows:
+            for o in el.children:
+                if o.type != 'MESH' or o.location.z >= -.4 or not o.data.materials: continue
+                material = o.data.materials[0].copy()
+                material.use_nodes = True
+                o.data.materials[0] = material
+                nt = material.node_tree
+                output = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+                source = output.inputs['Surface'].links[0].from_socket
+                mix = nt.nodes.new('ShaderNodeMixShader')
+                transparent = nt.nodes.new('ShaderNodeBsdfTransparent')
+                nt.links.new(source, mix.inputs[1])
+                nt.links.new(transparent.outputs[0], mix.inputs[2])
+                nt.links.new(mix.outputs[0], output.inputs['Surface'])
+                fade.append(mix.inputs[0])
+    falling = next((c for c, a in people if a['who'] == 'niko' and a.get('act') == 'fall'), None)
+    rope_end = T.rope.data.splines[0].bezier_points[-1]
+    rope_rest = rope_end.co.copy()
+    rope_end.radius = .88
+    props = []
+    if 'umbrella' in fx:
+        rng = random.Random(12)
+        for n, x in enumerate((-.62, .62)):
+            g = empty('umb', (x * .85, -.2, 2.45)); g.rotation_euler.y = .35 if n == 0 else -.25
+            cyl((0, 0, -.55), .022, 1.3, mat('6a4424', .5), g)
+            strand([(0, 0, -.55), (0, -.02, -.68), (.1, -.02, -.68), (.13, -.02, -.6)], .022, mat('6a4424', .5), g)
+            m = mat('c23b3b' if n == 0 else '3aa0d8', .45, .2, 30); seg = 10
+            rim = [(.72 * math.cos(k * math.tau / seg), .72 * math.sin(k * math.tau / seg), .52) for k in range(seg)]
+            for k in range(seg):
+                if n == 0 and k in (2, 3, 7): continue          # torn panels
+                me = bpy.data.meshes.new('u'); me.from_pydata([(0, 0, .82), rim[k], rim[(k + 1) % seg]], [], [(0, 1, 2)]); me.materials.append(m)
+                cast.link(bpy.data.objects.new('u', me), g)
+            for k in range(seg): strand([(0, 0, .82), rim[k]], .009, mat('2a2a30', .3), g)
+            props.append(('dissolve', g, n))
+            for k in range(70):
+                sp = ball((0, 0, 0), .001, mat('ffd25a', emit=12))
+                props.append(('spark', sp, (x + rng.uniform(-.7, .7), -.2 + rng.uniform(-.4, .4), 2.9 + rng.uniform(-.4, .5), rng.uniform(0, 1), n)))
+    if 'gears' in fx:
+        brass = mat('c8923a', .28, .3, 40); dark = mat('6a4a20', .4)
+        def ring(c, r, t, m, parent=None, y=0):
+            return strand([(c[0] + r * math.cos(k * math.tau / 24), y, c[1] + r * math.sin(k * math.tau / 24)) for k in range(25)], t, m, parent)
+        for x, z, r, speed in ((-.95, 2.5, .55, .7), (.8, 2.75, .7, -.45), (.95, 1.35, .38, 1.1), (-1.05, 1.2, .3, -1.3), (.1, 3.2, .42, .9)):
+            g = empty('gear', (x, 10.4, z)); ring((0, 0), r, .06, brass, g); ring((0, 0), r * .3, .05, dark, g)
+            for k in range(int(r * 30)):
+                a = k * math.tau / int(r * 30); box((math.cos(a) * (r + .08), 0, math.sin(a) * (r + .08)), (.1, .09, .1), brass, g, .02, (0, -a, 0))
+            for k in range(5):
+                a = k * math.tau / 5; box((math.cos(a) * r * .62, 0, math.sin(a) * r * .62), (r * .75, .05, .07), brass, g, .012, (0, -a, 0))
+            props.append(('spin', g, speed))
+        box((0, 10.27, 1.45), (.95, .1, 1.0), brass, bevel=.07); box((0, 10.19, 1.68), (.56, .05, .085), mat('050302'), bevel=.01)
+        for x in (-.4, .4):
+            for z in (1.05, 1.88): ball((x, 10.2, z), .035, dark)
+        for x in (-.62, .62): cyl((x, 10.3, 0), .07, 3.4, brass)
+        stage.area((-1.4, 8.8, 2.8), 14, .8, (1, .72, .35), (0, 10.3, 1.6))
+    if 'redwindow' in fx:
+        iron = mat('5a1a16', .35, .3, 30); cz = 2.15; R = 1.75
+        for r, t in ((R, .13), (R * .8, .05)):
+            strand([(r * math.cos(k * math.tau / 32), 10.1, cz + r * math.sin(k * math.tau / 32)) for k in range(33)], t, iron, None)
+        for k in range(32):
+            a = k * math.tau / 32; box((R * .9 * math.cos(a), 10.1, cz + R * .9 * math.sin(a)), (R * .2, .05, .05), iron, rot=(0, -a, 0))
+        me = bpy.data.meshes.new('pane'); me.from_pydata([(R * math.cos(k * math.tau / 32), 0, R * math.sin(k * math.tau / 32)) for k in range(32)], [], [tuple(range(32))])
+        me.materials.append(pane((1.0, .22, .2))); cast.link(bpy.data.objects.new('pane', me)).location = (0, 10.34, cz)
+        ghost = mat('ffc0c8', emit=1.5); rr = random.Random(4)
+        for i in range(6):     # the fading town seen in the glass
+            x = -1.2 + i * .48; h = rr.uniform(.45, .8); z = 1.1
+            for dx in (-.2, .2): strand([(x + dx, 10.25, z), (x + dx, 10.25, z + h)], .012, ghost, None)
+            strand([(x - .25, 10.25, z + h), (x, 10.25, z + h + .28), (x + .25, 10.25, z + h)], .014, ghost, None)
+            for dz in (.18, .45): box((x, 10.26, z + dz), (.11, .02, .13), ghost)
+        for i in range(7):
+            x = -1.1 + i * .36 + rr.uniform(-.06, .06); ball((x, 10.22, .98), .07, ghost); box((x, 10.22, .76), (.13, .03, .28), ghost, bevel=.02)
+        stage.area((0, 8.6, 3.2), 110, 1.0, (1, .12, .08), (0, 10, 2))
+    if 'wishes' in fx:      # two glowing wishes collide inside the clock
+        for n, col in enumerate(('ff5a3a', '7fe8ff')):
+            g = empty('wish', (0, 9.9, 1.3)); box((0, 0, 0), (.22, .02, .3), mat(col, emit=8), g); props.append(('collide', g, n))
+        props.append(('flash', ball((0, 9.85, 1.3), .001, mat('ffffff', emit=14)), 0))
+    if 'workers' in fx:     # crack in the dam, then planks bolted across it
+        pts = [(-.6, 11.0), (.1, 9.6), (-.4, 8.4), (.55, 7.1), (.1, 5.9), (.7, 4.4), (.35, 3.0), (.8, 1.6)]
+        for j, m in enumerate((strand([(x, 39.92, z) for x, z in pts], .11, mat('100c10', 1), None),
+                               strand([(.55, 39.93, 7.1), (1.6, 39.93, 6.4), (2.1, 39.93, 5.2)], .06, mat('100c10', 1), None),
+                               strand([(-.4, 39.93, 8.4), (-1.5, 39.93, 7.8), (-1.9, 39.93, 6.7)], .05, mat('100c10', 1), None))):
+            props.append(('patch', m, j))
+        for n in range(0 if 'crackonly' in fx else 9): props.append(('plank', box((.1, 39.8, 1.8 + n * 1.05), (1.9, .12, .42), mat('e0a040', .6, emit=.3)), n))
+        for x in (-4.2, 3.6):    # scaffold, cones, toolbox
+            for dx in (0, 1.2): box((x + dx, 39.3, 2.6), (.09, .09, 5.2), mat('55585f', .4), bevel=0)
+            for z in (1.7, 3.4, 5.1): box((x + .6, 39.3, z), (1.5, .7, .08), mat('8a6a44', .8), bevel=0)
+        for x in (-2.0, 1.9): box((x, 36.0, .3), (.34, .34, .6), mat('ff5a10', .5), bevel=.02, taper=.15)
+        box((1.2, 34.6, .25), (.9, .5, .5), mat('a82a22', .4), bevel=.06)
+    cam = stage.camera((0, -8, 3), (0, 5, 2), shot['cam'].get('lens', 45))
+    sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, frames; sc.render.fps = FPS
+    cam.data.clip_end = 400
+    C = shot['cam']; aim = empty('aim')
+    cam.constraints.new('TRACK_TO').target = aim; cam.constraints[0].track_axis = 'TRACK_NEGATIVE_Z'; cam.constraints[0].up_axis = 'UP_Y'
+    if C.get('fstop'):
+        cam.data.dof.use_dof = True; cam.data.dof.focus_object = aim; cam.data.dof.aperture_fstop = C['fstop']
+    for f in range(1, frames + 1):
+        t = (f - 1) / FPS; u = (f - 1) / max(1, frames - 1)
+        cam.location = lerp(C['from'], C.get('to', C['from']), ease(u)); kf(cam, f, 'location')
+        aim.location = lerp(C['look'], C.get('look_to', C['look']), ease(u)); kf(aim, f, 'location')
+        T.update(f, t, clock_speed=shot.get('clock_speed', 1.0))
+        for i, (c, a) in enumerate(people): pose(c, a, f, t, u, i)
+        for opacity in fade:
+            opacity.default_value = .94 * ease((u - .1) / .75)
+            opacity.keyframe_insert(data_path='default_value', frame=f)
+        if falling:
+            # The cord follows the actual rigged hand through the trip and pull.
+            chain = falling.root.matrix_basis @ falling.body.matrix_basis @ falling.shoulders[1].matrix_basis @ falling.elbows[1].matrix_basis
+            hand = chain @ Vector((0, -.055, -.49))
+            rope_end.co = rope_rest.lerp(hand, ease((u - .22) / .33))
+            rope_end.keyframe_insert(data_path='co', frame=f)
+        if 'bell' in fx: T.bell.rotation_euler.y = .5 * math.sin(t * 9) * ease((u - .5) * 4); kf(T.bell, f, 'rotation_euler')
+        if 'unveil' in fx:
+            k = ease((u - .15) / .55); T.cover.location.z = -0 + 5.0 * k; T.cover.location.x = 4.6 + 3.5 * k; T.cover.rotation_euler.y = 1.1 * k
+            kf(T.cover, f, 'location', 'rotation_euler')
+        for kind, o, n in props:
+            if kind == 'dissolve':
+                s = 1 - ease((u - .45 - n * .12) / .4); o.scale = (max(.001, s),) * 3; o.rotation_euler.z = t * 3 * (1 - s); kf(o, f, 'scale', 'rotation_euler')
+            elif kind == 'spark':
+                x, y, z, ph, side = n; k = max(0, min(1, (u - .3 - side * .12 - ph * .2) / .45))
+                size = max(.001, .028 * math.sin(math.pi * k)); o.scale = (size,) * 3; o.location = (x * (1 + .4 * k), y, z + 1.1 * k); kf(o, f, 'scale', 'location')
+            elif kind == 'spin':
+                o.rotation_euler.y = t * n; kf(o, f, 'rotation_euler')
+            elif kind == 'collide':
+                k = ease(u / .55); side = -1 if n == 0 else 1
+                o.location = (side * .9 * (1 - k), 9.9, 1.3 + .25 * math.sin(k * math.pi)); o.rotation_euler.y = side * k * 6
+                o.hide_render = u > .62; kf(o, f, 'location', 'rotation_euler'); 
+                for ch in o.children: ch.hide_render = u > .62; kf(ch, f, 'hide_render')
+            elif kind == 'flash':
+                s = .001 if u < .55 else max(.001, math.sin(min(1, (u - .55) / .4) * math.pi) * 1.1); o.scale = (s, s, s); kf(o, f, 'scale')
+            elif kind == 'patch':
+                o.hide_render = u > .9; kf(o, f, 'hide_render')
+            elif kind == 'plank':
+                o.hide_render = u < .45 + n * .05; kf(o, f, 'hide_render')
+
+def main():
+    args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+    story = json.load(open(args[0])); durs = json.load(open(args[1])); out = os.path.abspath(args[2]); os.makedirs(out, exist_ok=True)
+    W, H, S = int(os.environ.get('OWIW_W', 540)), int(os.environ.get('OWIW_H', 960)), int(os.environ.get('OWIW_SAMPLES', 12))
+    only = os.environ.get('OWIW_SHOTS'); only = only and [int(x) for x in only.split(',')]
+    if len(story['shots']) != len(durs): raise ValueError('Shot and duration counts do not match')
+    for i, (shot, secs) in enumerate(zip(story['shots'], durs)):
+        if only and i not in only: continue
+        frames = max(1, round(secs * FPS))
+        variants = [('', None), ('_b', 'flood')] if shot.get('split') else [('', None)]
+        for suffix, v in variants:
+            build(shot, frames, v); stage.render_settings(W, H, S); sc = bpy.context.scene
+            want = [f for f in range(1, frames + 1) if not valid_png(f'{out}/s{i:02d}{suffix}_{f:04d}.png', W, H)]
+            if '--stills' in args: want = [max(1, int(frames * shot.get('still', .7)))]
+            for f in want:
+                sc.frame_set(f); name = f'{out}/s{i:02d}{suffix}_{f:04d}.png'
+                sc.render.filepath = name + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, name)
+        print('SHOT DONE', i, flush=True)
+
+if __name__ == '__main__': main()

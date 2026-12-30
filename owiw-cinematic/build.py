@@ -1,0 +1,131 @@
+"""python build.py stories/erases_part1.json [--stills] [--audio-only]
+Narration -> frames (resumable) -> captions, sound design, grade -> work/<name>.mp4"""
+import sys, os, json, glob, math, subprocess, shutil, hashlib
+import numpy as np, soundfile as sf
+from PIL import Image, ImageDraw
+from make import model, ffmpeg, caption_font, chunks, HERE
+from kokoro_onnx import Kokoro
+from pipeline_utils import signature
+FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
+VOICE, PITCH = 'am_puck', 1.10          # the approved narrator. Do not change.
+# mood -> (speed, gain, pause before in s)
+MOOD = dict(hook=(1.0, 1.0, .1), calm=(.95, .9, .1), mystery=(.88, .8, .3), quiet=(.85, .7, .3), whisper=(.8, .55, .4),
+            danger=(1.1, 1.05, .05), cliff=(1.08, 1.1, .1), soft=(.9, .85, .25), reveal=(.92, 1.0, .5))
+KEY = {'weird', 'forever', 'erases', 'bell', 'wrong', 'disappearing', 'crack', 'alive', 'hero', 'last', 'wish', 'mistake'}
+
+def narrate(story, work):
+    tts = Kokoro(model('kokoro-v1.0.int8.onnx'), model('voices-v1.0.bin'))
+    durs, spans, tracks = [], [], []
+    for i, s in enumerate(story['shots']):
+        speed, gain, pause = MOOD[s['mood']]
+        def speak(sp):
+            a, sr = tts.create(s['say'], voice=VOICE, speed=sp, lang='en-us'); sf.write(f'{work}/raw.wav', a, sr)
+            ffmpeg('-i', f'{work}/raw.wav', '-af', f'asetrate={int(sr*PITCH)},aresample={SR},atempo={1/PITCH}', f'{work}/line.wav')
+            return sf.read(f'{work}/line.wav')[0]
+        a = speak(speed); room = s['seconds'] - pause - .15
+        if len(a) / SR > room: a = speak(min(1.3, speed * len(a) / SR / room))   # fit the scripted window
+        secs = math.ceil(max(s['seconds'], pause + len(a) / SR + .1) * FPS) / FPS  # never cut a word
+        buf = np.zeros(round(secs * SR)); n = round(pause * SR); buf[n:n + len(a)] = a[:len(buf) - n] * gain
+        durs.append(secs); spans.append((pause, len(a) / SR)); tracks.append(buf)
+    return durs, spans, np.concatenate(tracks)
+
+def sound(story, durs, voice):
+    rng = np.random.default_rng(1); n = len(voice); bed = np.zeros(n); start = np.cumsum([0] + durs)
+    def smooth(x, k): return np.convolve(x, np.ones(k) / k, 'same')
+    def add(at, sig):
+        a = int(at * SR); b = min(n, a + len(sig))
+        if b > a >= 0: bed[a:b] += sig[:b - a]
+    def tone(freqs, dur, amp, decay):
+        t = np.arange(int(dur * SR)) / SR; return amp * sum(np.sin(2 * np.pi * f * t) for f in freqs) * np.exp(-t * decay)
+    for i, s in enumerate(story['shots']):
+        a, d = start[i], durs[i]; m = int(d * SR); t = np.arange(m) / SR; fx = s.get('fx', [])
+        noise = rng.standard_normal(m); env = np.minimum(1, np.minimum(t * 4, (d - t) * 4).clip(0))
+        add(a, smooth(noise, 60) * .05 * env)                                             # night air
+        if s.get('crowd'): add(a, smooth(noise, 14) * .025 * (1 + np.sin(t * 7) * np.sin(t * 2.3)) * env)
+        if 'disaster' in fx or 'wave' in fx: add(a, smooth(rng.standard_normal(m), 220) * .9 * env)
+        if 'wave' in fx: add(a, smooth(rng.standard_normal(m), 6) * .07 * env * t / d)
+        if 'fireworks' in fx or 'gold' in fx:
+            for k in np.arange(.3, d, .8): add(a + k, smooth(rng.standard_normal(SR // 2), 4) * np.exp(-np.arange(SR // 2) / SR * 11) * .2)
+        if 'digits' in fx:
+            for k in np.arange(0, d, 1.0): add(a + k, tone([1200], .08, .12, 40))
+        if 'bell' in fx: 
+            for k in (d * .55, d * .55 + .55, d * .55 + 1.1): add(a + k, tone([520, 784, 1244], 1.2, .06, 3))
+        if 'wishes' in fx: add(a + d * .55, tone([660, 990, 1320], 2, .09, 2))
+        if any(x.get('act') in ('run', 'walk') for x in s.get('actors', [])):
+            for k in np.arange(.1, d - .1, .3): add(a + k, smooth(rng.standard_normal(1500), 25) * np.linspace(1, 0, 1500) * .5)
+        if s['mood'] == 'reveal': bed[max(0, int((a - .4) * SR)):int(a * SR)] *= .08        # silence before the reveal
+        if s['mood'] in ('quiet', 'whisper'): bed[int(a * SR):int((a + d) * SR)] *= .4
+        if s.get('blackout'): bed[int((a + d * s['blackout']) * SR):] *= .02
+        root = {'danger': 55, 'cliff': 58, 'soft': 110, 'reveal': 130}.get(s['mood'], 73)
+        add(a, (np.sin(2 * np.pi * root * t) + .5 * np.sin(2 * np.pi * root * 1.5 * t)) * .018 * env)
+    return np.clip(voice + bed * .8, -1, 1)
+
+def words(img, text, y, size, key=True):
+    W = img.width; d = ImageDraw.Draw(img); f = caption_font(int(W * size)); sw = max(2, W // 120)
+    lines, line = [], []
+    for w in text.split():
+        if line and d.textlength(' '.join(line + [w]), font=f) > W * .84: lines.append(line); line = []
+        line.append(w)
+    lines.append(line)
+    for l in lines:
+        x = (W - d.textlength(' '.join(l), font=f)) / 2
+        for w in l:
+            hot = key and w.lower().strip('.,!?:\'') in KEY
+            d.text((x, y), w, font=f, anchor='lm', fill=(255, 210, 70) if hot else 'white', stroke_width=sw, stroke_fill='black')
+            x += d.textlength(w + ' ', font=f)
+        y += int(W * size * 1.35)
+
+def bigword(img, w, y):
+    W = img.width; d = ImageDraw.Draw(img); size = int(W * .15)
+    while d.textlength(w, font=caption_font(size)) > W * .86: size -= 4
+    d.text((W / 2, y), w, font=caption_font(size), anchor='mm', fill=(236, 245, 40), stroke_width=max(3, size // 9), stroke_fill=(10, 10, 10))
+
+def assemble(story, durs, spans, frames, final):
+    shutil.rmtree(final, ignore_errors=True); os.makedirs(final); n = 0
+    for i, s in enumerate(story['shots']):
+        lead, length = spans[i]; count = round(durs[i] * FPS)
+        for k in range(count):
+            img = Image.open(f'{frames}/s{i:02d}_{k+1:04d}.png').convert('RGB'); W, H = img.size
+            if s.get('split'):
+                other = Image.open(f'{frames}/s{i:02d}_b_{k+1:04d}.png').convert('RGB'); crop = (0, H // 4, W, H * 3 // 4)
+                both = Image.new('RGB', (W, H)); both.paste(img.crop(crop), (0, 0)); both.paste(other.crop(crop), (0, H // 2))
+                img = both; ImageDraw.Draw(img).line([(0, H // 2), (W, H // 2)], fill='white', width=max(2, W // 150))
+                words(img, 'WHAT HAPPENED', int(H * .05), .055, False); words(img, 'WHAT ALMOST DID', int(H * .55), .055, False)
+            t = (k / FPS - lead) / length; acc = 0; ws = s['say'].split(); total = sum(len(w) + 2 for w in ws)
+            for w in ws:
+                if acc / total <= t < (acc + len(w) + 2) / total: bigword(img, w.strip('.,!?:'), int(H * .60))
+                acc += len(w) + 2
+            u = k / count
+            if s.get('blackout') and u > s['blackout']:
+                img = Image.new('RGB', (W, H)); words(img, s['card'].split('\n')[0], int(H * .44), .052, False); words(img, s['card'].split('\n')[1], int(H * .54), .09, False)
+            elif s.get('card') and u > .45: words(img, s['card'], int(H * .14), .06, False)
+            img.save(f'{final}/{n:05d}.png'); n += 1
+
+def main():
+    path = sys.argv[1]; story = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
+    work = os.path.join(HERE, 'work', name); os.makedirs(work, exist_ok=True)
+    durs, spans, voice = narrate(story, work); json.dump(durs, open(f'{work}/timing.json', 'w'))
+    sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR); print('length %.1fs' % sum(durs))
+    if '--audio-only' in sys.argv: return
+    # frames are cached per story + settings, so an edited story never reuses stale images
+    # Include every scene source, actual audio timing and render settings.
+    sig = signature([path, *glob.glob(f'{HERE}/*.py')], {'durations': durs, 'settings': {k: os.environ.get(k) for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE', 'OWIW_FPS', 'OWIW_GPU', 'OWIW_DENOISE', 'OWIW_FAST_CPU', 'OWIW_THREADS')}})
+    frames = f'{work}/frames_{sig}'
+    stills = ['--stills'] if '--stills' in sys.argv else []
+    if stills: frames = f'{work}/stills'; shutil.rmtree(frames, ignore_errors=True)
+    blender = os.environ.get('OWIW_BLENDER') or shutil.which('blender')
+    if blender:
+        cmd = [blender, '-b', '--python-exit-code', '1', '--python', f'{HERE}/show.py', '--']
+    else:
+        cmd = [sys.executable, f'{HERE}/show.py']
+    subprocess.run(cmd + [path, f'{work}/timing.json', frames] + stills, check=True)
+    if stills: print('previews in', frames); return
+    assemble(story, durs, spans, frames, f'{work}/edit')
+    out = f'{HERE}/work/{name}.mp4'
+    grade = 'scale=1080:1920:flags=lanczos,eq=contrast=1.04:saturation=1.18,format=gbrp,split[a][b];[b]gblur=sigma=18,curves=all=\'0/0 0.6/0.05 1/1\'[g];[a][g]blend=all_mode=screen,unsharp=5:5:0.5'
+    ffmpeg('-framerate', str(FPS), '-i', f'{work}/edit/%05d.png', '-i', f'{work}/audio.wav', '-filter_complex', '[0:v]' + grade + '[v]',
+           '-map', '[v]', '-map', '1:a', '-r', str(FPS), '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5',
+           '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out)
+    print('DONE', out)
+
+if __name__ == '__main__': main()
