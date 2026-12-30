@@ -2,12 +2,11 @@
 
 These are Sonali's standing creative and production requirements for **every original OWIW episode**, regardless of script. Read this file before changing the scene planner, character assets, environment, renderer, narration, grading or export. The user's new script supplies story content, not a new art style or technical pipeline.
 
-## Audience and story scope (locked canon)
+## Audience and story scope (owner-directed)
 
-- Niko is an age-unspecified fictional recurring protagonist and permanent narrator. There is no canonical numerical age; never assign one, age him up/down, or change his approved model or voice to fit a genre. His visual proportions, orange hoodie, hair, face, and approved voice remain unchanged.
-- OWIW is an original short-form anthology intended for a broad teen/adult and general audience, not a children's channel. Do not impose a child-oriented tone, school-only premises, childish morals, simplified dialogue, or a genre cap because of the stylized cast.
-- Explore comedy, surreal absurdity, horror, suspense, mystery, thrillers, sci-fi, fantasy, emotional drama, social satire, everyday dilemmas and timely cultural/holiday stories. Match maturity, tension, humor and emotional stakes to the actual premise; don't force horror, wholesome endings or cliffhangers on every episode. Niko can be the protagonist, eyewitness or single narrator of another character's story. Keep age-specific roles with appropriate characters rather than assigning Niko an age. Avoid explicit sexual content involving age-ambiguous characters, gratuitous graphic harm, and copied assets or storylines. Audience/age-restriction settings must be evaluated per actual upload; this creative canon is not a platform classification guarantee.
-- Keep the original script's intended tone and timeline. The visual scene planner must still flag unsupported action/locations honestly rather than pretend every kind of story is already renderable.
+- Niko is the recurring fictional protagonist and permanent narrator. There is no fixed canonical age. The owner decides character roles, age details where relevant, and relationships for each story. Preserve his approved visual identity and narrator voice.
+- OWIW is an original anthology for general and mature audiences, not specifically children's programming. Follow the owner's script and requested tone or genre, including romance, breakup, betrayal, parties, comedy, mystery, horror, drama, satire and fantasy. Niko may be a romantic protagonist or partner, an eyewitness, or the narrator of another character's story. Do not impose a genre filter, a blanket relationship ban, a fixed age or a numerical-age keyword filter on the project.
+- Do not add creative restrictions without the owner's request. Keep the user's intended narrative intact. Technical checks (schema, timing and supported render capabilities) must still report actual failures honestly. Use original or properly licensed material. Platform audience settings depend on the actual upload.
 
 ## 1. Master generation prompt (persistent)
 
@@ -23,7 +22,7 @@ OUTPUT: a validated scene plan for the engine's actual schema, a timed narration
 
 ## 2. Non-negotiable visual identity
 
-- Niko: use the approved recurring character builders/reference (brown swept chunky hair, rounded blocky head, rectangular expressive eyes, orange textured drawstring hoodie, beige cargo pants, cream sneakers). Do not redesign his face, silhouette, proportions or wardrobe; his age is intentionally unspecified. Other recurring cast members use their existing asset IDs.
+- Niko: use the approved recurring character builders/reference (brown swept chunky hair, rounded blocky head, rectangular expressive eyes, orange textured drawstring hoodie, beige cargo pants, cream sneakers). Do not redesign his face, silhouette, proportions or wardrobe; his age has no fixed series-wide value. Other recurring cast members use their existing asset IDs.
 - New supporting residents must match the same visual grammar, with varied silhouettes, ages, skin tones, hair, clothes and behavior. No identical crowd clones. Do not silently substitute an unapproved voice, character or asset.
 - The town is a persistent coherent world. Reuse the same street layout, building footprints, clock tower, shops, roads and landmark coordinates whenever the story is set in this town. Script-specific props, weather, events and additional locations may change; the visual identity must not.
 - Keep scale, lighting direction, wardrobe, held props, action state, character positions, time of day and geography continuous across the shot list. Establish any deliberate time/place change with a clear cut or transition.
