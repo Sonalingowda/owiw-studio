@@ -84,6 +84,7 @@ def stream_export(story,durs,spans,frames,audio,out,fps,*,output_size,source_siz
                         image=compose_frame(story['shots'][i],i,k,count,*spans[i],str(frames),fps=fps)
                         proc.stdin.write(image.tobytes())
                     print(f'EDITED SHOT {i}: frames {start+1}–{end}',flush=True)
+                    print('OWIW_EDIT_COUNT '+str(end-start),flush=True)
                 proc.stdin.close()
                 if proc.wait()!=0: raise RuntimeError('FFmpeg failed')
             except BaseException:

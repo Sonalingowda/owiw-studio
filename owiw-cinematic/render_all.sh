@@ -10,5 +10,4 @@ command -v ffmpeg >/dev/null
 for part in 1 2; do
   "$PYTHON" build.py "stories/erases_part${part}.json"
 done
-printf "file 'erases_part1.mp4'\nfile 'erases_part2.mp4'\n" > work/concat.txt
-ffmpeg -v error -y -f concat -safe 0 -i work/concat.txt -c copy -movflags +faststart work/erases_combined.mp4
+"$PYTHON" combine.py work/erases_part1.mp4 work/erases_part2.mp4 work/erases_combined.mp4

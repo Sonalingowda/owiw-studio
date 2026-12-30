@@ -130,7 +130,7 @@ def assemble(story, durs, spans, frames, final):
 
 def main():
     path = sys.argv[1]; story = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
-    work = os.path.join(HERE, 'work', name); os.makedirs(work, exist_ok=True)
+    root = os.path.abspath(os.environ.get('OWIW_WORK_ROOT', os.path.join(HERE, 'work'))); work = os.path.join(root, name); os.makedirs(work, exist_ok=True)
     # Visual-only board is explicitly untimed and has no narration; never export it as a movie.
     if '--visual-stills' in sys.argv:
         durs = [s['seconds'] for s in story['shots']]
@@ -145,6 +145,7 @@ def main():
     with open(f'{work}/narration.json', 'w') as f:
         json.dump({'voice': VOICE, 'pitch_ratio': PITCH, 'fps': FPS, 'sample_rate': SR, 'durations': durs, 'speech_spans': spans, 'captions': 'estimated'}, f)
     print('length %.1fs' % sum(durs), flush=True)
+    print('OWIW_EVENT '+json.dumps({'stage':'narration','completed':len(durs),'total':len(durs)}),flush=True)
     if '--audio-only' in sys.argv: return
     # frames are cached per story + settings, so an edited story never reuses stale images
     # Include every scene source, actual audio timing and render settings.
@@ -157,10 +158,12 @@ def main():
         cmd = [blender, '-b', '--python-exit-code', '1', '--python', f'{HERE}/show.py', '--']
     else:
         cmd = [sys.executable, f'{HERE}/show.py']
+    print('OWIW_EVENT '+json.dumps({'stage':'animation','completed':0,'total':sum(round(d*FPS)*(2 if s.get('split') else 1) for s,d in zip(story['shots'],durs))}),flush=True)
     subprocess.run(cmd + [path, f'{work}/timing.json', frames] + stills, check=True)
     if stills: print('previews in', frames); return
     from export_video import stream_export
-    out = f'{HERE}/work/{name}.mp4'
+    out = f'{root}/{name}.mp4'
+    print('OWIW_EVENT '+json.dumps({'stage':'editing','completed':0,'total':sum(round(d*FPS) for d in durs)}),flush=True)
     stream_export(story, durs, spans, frames, f'{work}/audio.wav', out, FPS,
                   output_size=(int(os.environ.get('OWIW_EXPORT_W','1080')),int(os.environ.get('OWIW_EXPORT_H','1920'))),
                   source_size=(int(os.environ.get('OWIW_W','540')),int(os.environ.get('OWIW_H','960'))))

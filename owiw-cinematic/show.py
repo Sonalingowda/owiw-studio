@@ -136,6 +136,7 @@ def build(shot, frames, variant=None):
     for k in range(shot.get('crowd', 0)):      # crowd stands at fixed spots ringing the square
         x = (-1) ** k * r.uniform(2.3, 6.0); y = r.uniform(2.0, 9.0)
         if x > 2.8 and 3.4 < y < 6.8: x = -x
+        if shot.get('crowd_positions'): x,y=shot['crowd_positions'][k]
         actors.append(dict(who='res', id=20 + k, at=(x, y, 0), face=math.atan2(-x, y - 10) * .5, act=shot.get('crowd_act', 'idle'),
                            expr=shot.get('crowd_expr', 'happy'), glow_paper=k % 2 == 0 and shot.get('papers', False), ghost=k % 2 == 0 and 'ghosts' in fx))
     people = []
@@ -331,9 +332,12 @@ def main():
                 limit=int(args[args.index('--preview-frames')+1])
                 if not 1 <= limit <= frames: raise ValueError('invalid preview frame limit')
                 want=[f for f in want if f <= limit]
+            if '--stills' not in args and '--preview-frames' not in args:
+                print('OWIW_FRAME_COUNT '+str(frames-len(want)),flush=True)
             for f in want:
                 sc.frame_set(f); name = f'{out}/s{i:02d}{suffix}_{f:04d}.png'
                 sc.render.filepath = name + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, name)
+                if '--stills' not in args and '--preview-frames' not in args: print('OWIW_FRAME_COUNT 1',flush=True)
         label = 'PREVIEW FRAMES DONE' if '--preview-frames' in args else ('STILL DONE' if '--stills' in args else 'SHOT DONE')
         print(label, i, flush=True)
 

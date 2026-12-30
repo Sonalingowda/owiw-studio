@@ -64,8 +64,8 @@ p2 = [
    C((1.7, -1.0, 3.1), (4.6, 5.0, 2.05), to=(2.6, .8, 2.9), look_to=(4.6, 5.0, 2.2), lens=42), fx=['unveil'], revealed=False, crowd=12, crowd_act='cheer'),
  S(3, "They weren't laughing at him anymore.", 'soft', C((-2.6, -1.6, 2.4), (.6, 3.0, 1.6), to=(-2.0, -1.0, 2.3), lens=45, fstop=2.4), revealed=True,
    crowd=14, crowd_act='cheer', actors=[N(at=(.3, 2.2, 0), face=-.25, expr=[(0, 'surprised'), (.5, 'happy')])]),
- S(2, "They'd named him their hero of 2026. His worst memory had become their greatest one.", 'soft', C((2.0, .25, 2.25), (4.15, 4.45, 2.25), to=(1.8, -.45, 2.4), look_to=(4.25, 4.7, 2.6), lens=33),
-   revealed=True, fx=['gold'], crowd=6, crowd_act='cheer', actors=[N(at=(3.5, 3.4, 0), face=-.2, expr='happy')], card='Not every mistake belongs in the past.'),
+ S(2, "They'd named him their hero of 2026. His worst memory had become their greatest one.", 'soft', C((4.05, -1.25, 2.1), (4.05, 4.6, 2.25), to=(4.1, -1.0, 2.15), look_to=(4.05, 4.6, 2.4), lens=32),
+   revealed=True, fx=['gold'], crowd=6, crowd_positions=[(1.1,6.0),(2.0,7.0),(3.3,7.5),(5.8,7.0),(2.0,8.0),(5.6,8.0)], crowd_act='cheer', actors=[N(at=(3.5, 4.2, 0), face=-.2, expr='happy')], card='Not every mistake belongs in the past.'),
 ]
 DAY = {1: (5, 6), 2: (3, 4)}   # memories and explanations play in daylight
 for n, shots in ((1, p1), (2, p2)):
