@@ -6,6 +6,7 @@ line.  Directions are ``[action] actors | location | camera``.
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -67,14 +68,14 @@ def _parse_block(lines: list[str], number: int) -> dict:
                                                "location": "town square", "camera": "medium"}
     shot = {
         "id": f"shot-{number:03d}",
-        "seconds": max(1.5, round(len(say.split()) / 2.6, 2)),
+        "seconds": max(1.5, math.ceil(len(say.split()) / 2.6 * 100) / 100),
         "say": say,
-        "mood": "day",
+        "mood": {"run": "danger", "cry": "soft", "cheer": "joy", "laugh": "joy", "fall": "shock"}.get(first["action"], "calm"),
         "set": LOCATION_TO_SET.get(first["location"], "street"),
         "location": first["location"],
         "action": first["action"],
         "camera": first["camera"],
-        "cam": {"from": [0, -8, 3], "look": [0, 4, 2], "lens": 45},
+        "cam": {"from": [0, -9, 2.7], "look": [0, 0, 1.8], "lens": 35},
         "actors": [],
         "cast": {},
     }
@@ -87,6 +88,19 @@ def _parse_block(lines: list[str], number: int) -> dict:
     if not shot["actors"]:
         shot["actors"] = [{"who": "niko", "act": "stand", "at": [0, 0, 0], "face": 0.0}]
         shot["cast"]["niko"] = "neutral"
+    # Stable blocking rather than overlapping cast at the origin. The current
+    # text compiler stages every location in the existing town square.
+    for i, actor in enumerate(shot["actors"]):
+        x = (i - (len(shot["actors"]) - 1) / 2) * 1.65
+        actor["at"] = [x, 0, 0]
+        if actor["act"] in ("walk", "run"):
+            actor["at"][1] = 2
+            actor["to"] = [x, -2, 0]
+        actor["expr"] = {"cheer": "happy", "laugh": "happy", "cry": "sad", "fall": "shock"}.get(actor["act"], "neutral")
+    if first["action"] in ("walk", "run"):
+        shot["cam"] = {"from": [0, -10, 2.7], "look": [0, 0, 1.8], "lens": 30}
+    if len(shot["actors"]) > 2:
+        shot["cam"]["lens"] = 24
     return shot
 
 
@@ -105,3 +119,4 @@ def write_story(text_path: str | Path, output_dir: str | Path = "stories") -> Pa
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(story, indent=2) + "\n", encoding="utf-8")
     return out
+

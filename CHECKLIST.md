@@ -73,3 +73,5 @@ Split-screen motion smoke: six composited PNG frames (180×320, 24 fps) verified
 See [owiw-cinematic/CHECKLIST.md](owiw-cinematic/CHECKLIST.md). The original engine checklist above is unchanged. Claude's imported cinematic engine is not merged into main.
 
 - Candidate avatar/town review (2026-12-31): 6/11 tasks verified (55% of candidate milestone, not entire project). Supporting cast rigid-leg checks passed. Town stills and production integration remain in progress; see engine checklist.
+
+- 2026-12-31 local studio integration: 7/11 review tasks verified (64%). Real abbreviated API single and two-part smoke through same-checkout frontend gateway; 30 engine, 9 gateway, 6 JS tests passed. See LOCAL_STUDIO.md. Full native render and Mac validation pending.

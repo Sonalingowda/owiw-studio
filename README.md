@@ -57,3 +57,7 @@ No explicit license has been granted for the project's original code or assets y
 ## Blender motion test
 
 `blender-cinematic-test/` contains the six-second native 24 fps memory-shop scene builder, CPU preview renderer and Mac-compatible render script. The models are manual approximations and not approved character rigs. The test is not a complete prompt-to-video backend. Narration audition audio remains separate from this visual motion test.
+
+
+## Local integrated studio
+See [LOCAL_STUDIO.md](LOCAL_STUDIO.md) on `niko-avatar-review` for the no-subscription launch commands, supported script format, and verified status.

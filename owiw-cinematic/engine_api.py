@@ -1,10 +1,11 @@
-"""OWIW v1 local engine service. Only the explicitly approved scene program is supported.
-No paid backend, no generic prompt compiler, no placeholder video. One worker at a time.
+"""OWIW v1 local engine service. Approved episode and constrained new scene programs are supported.
+No paid backend, no unbounded prompt compiler, no placeholder video. One worker at a time.
 """
 from __future__ import annotations
 import argparse,copy,datetime,fcntl,hashlib,http.server,json,os,re,shutil,signal,subprocess,sys,threading,uuid
 from pathlib import Path
 from urllib.parse import urlsplit
+from scene_compiler import compile_script,CATALOG,EXAMPLE
 
 ROOT=Path(__file__).resolve().parent
 PRESETS=dict(character='niko',town='owiw-town',visual_style='owiw-cinematic',narrator='niko-approved')
@@ -31,13 +32,23 @@ def preflight():
         return None
     except (OSError,ImportError,ValueError) as e:return str(e)
 
-def validate(payload):
+def plan(payload):
     if not isinstance(payload,dict) or not isinstance(payload.get('request_id'),str) or not ID.fullmatch(payload['request_id']):raise ValueError('Invalid request_id')
-    s=payload.get('script')
-    if not isinstance(s,str) or normalize(s)!=normalize(canonical()):raise ValueError('Only the approved New Year script is currently renderable. Load the approved script in Studio; arbitrary prompts are not supported yet.')
-    if payload.get('episode_mode')!='two_part' or payload.get('presets')!=PRESETS:raise ValueError('Use two parts and the locked approved presets.')
+    script=payload.get('script')
+    if not isinstance(script,str) or not 1<=len(script)<=80000:raise ValueError('Invalid script')
+    mode=payload.get('episode_mode')
+    if mode not in ('single','two_part') or payload.get('presets')!=PRESETS:raise ValueError('Use supported episode format and locked approved presets.')
     settings=payload.get('settings',{})
-    if settings!={'duration_seconds':60,'aspect_ratio':'9:16','narration_speed':1.0,'narration_delivery':'storytelling'}:raise ValueError('Use the approved 60-second target, 9:16, original pace and storytelling delivery. Actual duration follows the narration.')
+    if not isinstance(settings,dict) or set(settings)!={'duration_seconds','aspect_ratio','narration_speed','narration_delivery'}:raise ValueError('Invalid settings')
+    if settings['aspect_ratio']!='9:16' or settings['narration_speed']!=1.0 or settings['narration_delivery']!='storytelling':raise ValueError('Use 9:16, original pace and storytelling delivery.')
+    duration=settings['duration_seconds']
+    if normalize(script)==normalize(canonical()):
+        if mode!='two_part' or duration!=60:raise ValueError('Approved episode requires two parts and the 60-second target.')
+        return [json.loads(p.read_text()) for p in FILES]
+    return compile_script(script,mode,duration)
+
+def validate(payload):
+    plan(payload)
     return hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
 
 def atomic(path,value):
@@ -68,7 +79,7 @@ class Engine:
                 atomic(path,j)
             self.jobs[j['id']]=j
     def capabilities(self):
-        return dict(api_version=1,ready=self.error is None,preset_ids=list(PRESETS.values()),features=dict(generate=self.error is None,episode_modes=['two_part'],aspect_ratios=['9:16'],narration_speed=False,narration_delivery=False,script_mode='approved_episode_only',duration_seconds=[60]),approved_script=canonical(),message=self.error or 'Approved New Year episode available. Arbitrary prompt generation is not implemented. Actual length follows narration; rendering can take hours.')
+        return dict(api_version=1,ready=self.error is None,preset_ids=list(PRESETS.values()),features=dict(generate=self.error is None,episode_modes=['single','two_part'],aspect_ratios=['9:16'],narration_speed=False,narration_delivery=False,script_mode='supported_beats_v1',duration_seconds=[10,30,60,90,120],visual_catalog=list(CATALOG),render_profile={'width':int(os.environ.get('OWIW_W','1080')),'height':int(os.environ.get('OWIW_H','1920')),'fps':int(os.environ.get('OWIW_FPS','30'))}),approved_script=canonical(),example_script=EXAMPLE,message=self.error or 'Approved episode or supported Narration/Visual beats. General prompts are not yet supported. Actual length follows narration; rendering can take hours.')
     def public(self,j):return copy.deepcopy({k:v for k,v in j.items() if k not in ('request_id','fingerprint','recoveries')})
     def get(self,id):
         with self.lock:return self.public(self.jobs[id])
@@ -77,7 +88,7 @@ class Engine:
     def save(self,j):atomic(self.root/j['id']/'job.json',j)
     def busy(self):return any(j['state'] in ('running','queued') for j in self.jobs.values())
     def submit(self,payload):
-        fingerprint=validate(payload)
+        programs=plan(payload);fingerprint=hashlib.sha256(json.dumps(payload,sort_keys=True).encode()).hexdigest()
         with self.lock:
             for j in self.jobs.values():
                 if j['request_id']==payload['request_id']:
@@ -86,8 +97,8 @@ class Engine:
             if self.error:raise RuntimeError(self.error)
             if self.busy() or self.stopping:raise RuntimeError('A generation job is already active or engine is stopping')
             id=uuid.uuid4().hex;folder=self.root/id;folder.mkdir()
-            for p in FILES:shutil.copyfile(p,folder/p.name)
-            j=dict(id=id,title=TITLE,episode_mode='two_part',created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),state='queued',stages=[dict(id=s,state='pending') for s in STAGES],outputs=[],message='Queued for local rendering',retryable=False,resumable=False,request_id=payload['request_id'],fingerprint=fingerprint,recoveries=[])
+            for i,program in enumerate(programs,1):atomic(folder/f'erases_part{i}.json',program)
+            j=dict(id=id,title=programs[0]['title'],episode_mode=payload['episode_mode'],part_count=len(programs),created_at=datetime.datetime.now(datetime.timezone.utc).isoformat(),state='queued',stages=[dict(id=s,state='pending') for s in STAGES],outputs=[],message='Queued for local rendering',retryable=False,resumable=False,request_id=payload['request_id'],fingerprint=fingerprint,recoveries=[])
             self.jobs[id]=j;self.save(j);self.start(j);return self.public(j)
     def recover(self,id,action,rid):
         if not isinstance(rid,str) or not ID.fullmatch(rid):raise ValueError('Invalid request ID')
@@ -109,7 +120,7 @@ class Engine:
     def update(self,j,**values):
         with self.lock:j.update(**values);self.save(j)
     def execute(self,j,cmd,env,log,part):
-        stage=None;count=total=0
+        stage=None;count=total=0;parts=j.get('part_count',2)
         with self.lock:
             if self.stopping:raise RuntimeError('Engine stopped')
             self.process=subprocess.Popen(cmd,cwd=ROOT,env=env,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,bufsize=1,start_new_session=True)
@@ -119,38 +130,44 @@ class Engine:
                 log.write(line);log.flush()
                 if line.startswith('NARRATION '):
                     m=re.match(r'NARRATION (\d+)/(\d+)',line)
-                    if m:self.stage(j,'narration','running',completed=int(m[1]),total=int(m[2]),unit='lines',message=f'Part {part} of 2')
+                    if m:self.stage(j,'narration','running',completed=int(m[1]),total=int(m[2]),unit='lines',message=f'Part {part} of {parts}')
                 elif line.startswith('OWIW_EVENT '):
                     event=json.loads(line[11:]);stage=event['stage'];count=event['completed'];total=event['total']
-                    self.stage(j,stage,'completed' if part==2 and count==total else 'running',completed=count,total=total,unit='lines' if stage=='narration' else 'frames',message=f'Part {part} of 2')
-                    if stage=='editing':self.stage(j,'animation','completed' if part==2 else 'running',message=f'Part {part} rendered')
+                    self.stage(j,stage,'completed' if part==parts and count==total else 'running',completed=count,total=total,unit='lines' if stage=='narration' else 'frames',message=f'Part {part} of {parts}')
+                    if stage=='editing':self.stage(j,'animation','completed' if part==parts else 'running',message=f'Part {part} rendered')
                 elif line.startswith(('OWIW_FRAME_COUNT ','OWIW_EDIT_COUNT ')):
-                    count+=int(line.split()[1]);self.stage(j,stage,'running',completed=min(count,total),total=total,unit='frames',message=f'Part {part} of 2')
+                    count+=int(line.split()[1]);self.stage(j,stage,'running',completed=min(count,total),total=total,unit='frames',message=f'Part {part} of {parts}')
             if proc.wait():raise RuntimeError(f'Part {part} build failed. See local worker.log; resume preserves validated frames.')
         finally:
             with self.lock:self.process=None
     def run(self,j):
-        folder=self.root/j['id'];work=folder/'work';work.mkdir(exist_ok=True)
+        folder=self.root/j['id'];work=folder/'work';work.mkdir(exist_ok=True);parts=j.get('part_count',2)
         env=dict(os.environ,OWIW_WORK_ROOT=str(work))
+        for key,value in {'OWIW_W':'1080','OWIW_H':'1920','OWIW_FPS':'30','OWIW_SAMPLES':'128',
+                          'OWIW_NIKO_AVATAR':'block-v2','OWIW_CINEMATIC_GLOW':'1'}.items():
+            env.setdefault(key,value)
+        env['OWIW_EXPORT_W']=env['OWIW_W'];env['OWIW_EXPORT_H']=env['OWIW_H']
         # Explicitly remove developer-only selection flags; never publish a partial shot as an episode.
         env.pop('OWIW_SHOTS',None)
         try:
             self.update(j,state='running',message='Validating approved script and saved scene programs')
             self.stage(j,'script','completed');self.stage(j,'scenes','completed')
             with (folder/'worker.log').open('a') as log:
-                for i,p in enumerate(FILES,1):
-                    self.update(j,message=f'Producing part {i} of 2. Render time depends on hardware.')
-                    self.stage(j,'narration','running',message=f'Part {i} of 2')
-                    self.execute(j,[sys.executable,str(ROOT/'build.py'),str(folder/p.name)],env,log,i)
-                    out=metadata(work/f'erases_part{i}.mp4',f'part{i}')
+                for i in range(1,parts+1):
+                    p=folder/f'erases_part{i}.json'
+                    self.update(j,message=f'Producing part {i} of {parts}. Render time depends on hardware.')
+                    self.stage(j,'narration','running',message=f'Part {i} of {parts}')
+                    self.execute(j,[sys.executable,str(ROOT/'build.py'),str(p)],env,log,i)
+                    out=metadata(work/f'erases_part{i}.mp4','single' if parts==1 else f'part{i}')
                     with self.lock:j['outputs']=[x for x in j['outputs'] if x['id']!=out['id']]+[out];self.save(j)
                 for stage in ('narration','animation','editing'):self.stage(j,stage,'completed')
-                self.stage(j,'export','running',message='Combining and validating both MP4s')
-                self.execute(j,[sys.executable,str(ROOT/'combine.py'),str(work/'erases_part1.mp4'),str(work/'erases_part2.mp4'),str(work/'erases_combined.mp4')],env,log,2)
-                out=metadata(work/'erases_combined.mp4','combined')
-                with self.lock:j['outputs']=[x for x in j['outputs'] if x['id']!='combined']+[out];self.save(j)
-                self.stage(j,'export','completed')
-                self.update(j,state='completed',progress_percent=100,message='Both parts and combined video verified.')
+                if parts==2:
+                    self.stage(j,'export','running',message='Combining and validating both MP4s')
+                    self.execute(j,[sys.executable,str(ROOT/'combine.py'),str(work/'erases_part1.mp4'),str(work/'erases_part2.mp4'),str(work/'erases_combined.mp4')],env,log,2)
+                    out=metadata(work/'erases_combined.mp4','combined')
+                    with self.lock:j['outputs']=[x for x in j['outputs'] if x['id']!='combined']+[out];self.save(j)
+                self.stage(j,'export','completed',message='Verified exported MP4')
+                self.update(j,state='completed',progress_percent=100,message='All requested videos verified.')
         except Exception as e:
             with self.lock:
                 for s in j['stages']:
@@ -174,7 +191,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
     def media(self,id,part):
         j=self.engine.get(id)
         if not any(o['id']==part and o['status']=='ready' for o in j['outputs']):raise KeyError(part)
-        names={'part1':'erases_part1.mp4','part2':'erases_part2.mp4','combined':'erases_combined.mp4'}
+        names={'single':'erases_part1.mp4','part1':'erases_part1.mp4','part2':'erases_part2.mp4','combined':'erases_combined.mp4'}
         p=self.engine.root/id/'work'/names[part]
         with p.open('rb') as f:
             size=p.stat().st_size;start,end=0,size-1

@@ -1,7 +1,7 @@
 """Scene builder for stories/<episode>.json. One shot = one camera setup in the persistent world."""
 import bpy, math, random, sys, os, json
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-import cast, stage, world
+import cast, stage, world, footprints
 from mathutils import Vector
 from pipeline_utils import valid_png
 from motion import step_target, solve_leg, rigid_leg_pose
@@ -83,8 +83,9 @@ def pose(c, a, f, t, u, i):
                 hip,knee=solve_leg(y,.105+lift-bz-1.12)
                 c.hips[k].rotation_euler.x=hip
                 c.knees[k].rotation_euler.x=knee
-                c.ankles[k].rotation_euler.x=-(hip+knee)
-                kf(c.ankles[k],f,'rotation_euler')
+                if getattr(c,'ankles',[]):
+                    c.ankles[k].rotation_euler.x=-(hip+knee)
+                    kf(c.ankles[k],f,'rotation_euler')
                 c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
                 c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
     elif act in ('talk', 'stand', 'look', 'hold', 'write', 'write_to_slot', 'read', 'phone'):
@@ -199,6 +200,9 @@ def build(shot, frames, variant=None):
                            expr=shot.get('crowd_expr', 'happy'), glow_paper=k % 2 == 0 and shot.get('papers', False), ghost=k % 2 == 0 and 'ghosts' in fx))
     people = []
     drops = []
+    prints=[]; last_contacts={}
+    if "cat_at" in shot: cast.cat(shot["cat_at"])
+    for track in shot.get("tracks",[]): prints.extend(footprints.tracks(track,frames))
     for i, a in enumerate(actors):
         c = make_actor(a, i); people.append((c, a))
         if a.get('paper') or a.get('glow_paper'):
@@ -315,7 +319,15 @@ def build(shot, frames, variant=None):
         t = (f - 1) / FPS; u = (f - 1) / max(1, frames - 1)
         world_t = t + float(shot.get('world_start', 0))
         T.update(f, world_t, clock_speed=shot.get('clock_speed', 1.0))
-        for i, (c, a) in enumerate(people): pose(c, a, f, world_t, u, i)
+        for i, (c, a) in enumerate(people):
+            pose(c, a, f, world_t, u, i)
+            if a.get('footprint') and a.get('act') in ('walk','run'):
+                stride=.54 if a['act']=='walk' else .70
+                d=math.dist(a['at'],c.root.location)/c.root.scale.x
+                step=int((d+1e-7)/stride)
+                if step!=last_contacts.get(i):
+                    last_contacts[i]=step
+                    prints.append(footprints.contact(c,step%2,f,a['footprint']))
         if shot.get('track'):
             target=next(c for c,a in people if a['who']==shot['track'])
             pos=target.root.location
@@ -371,7 +383,7 @@ def build(shot, frames, variant=None):
                 o.hide_render = u > .9; kf(o, f, 'hide_render')
             elif kind == 'plank':
                 o.hide_render = u < .45 + n * .05; kf(o, f, 'hide_render')
-    return {'town': T, 'people': people, 'fade': fade, 'drops': drops, 'camera': cam}
+    return {'town': T, 'people': people, 'fade': fade, 'drops': drops, 'camera': cam, 'footprints': prints}
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]

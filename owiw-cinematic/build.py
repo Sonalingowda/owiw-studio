@@ -3,7 +3,7 @@ Narration -> frames (resumable) -> captions, sound design, grade -> work/<name>.
 import sys, os, json, glob, math, subprocess, shutil, hashlib
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw
-from make import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256
+from make import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256, normalize_audio
 from kokoro_onnx import Kokoro
 from pipeline_utils import signature
 FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
@@ -143,6 +143,7 @@ def main():
         print('VISUAL QA ONLY: no narration timing or final export'); return
     durs, spans, voice = narrate(story, work); json.dump(durs, open(f'{work}/timing.json', 'w'))
     sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR)
+    normalize_audio(__import__('pathlib').Path(work)/'audio.wav')
     with open(f'{work}/narration.json', 'w') as f:
         json.dump({'voice': VOICE, 'pitch_ratio': PITCH, 'fps': FPS, 'sample_rate': SR, 'durations': durs, 'speech_spans': spans, 'captions': 'estimated'}, f)
     print('length %.1fs' % sum(durs), flush=True)
@@ -150,7 +151,7 @@ def main():
     if '--audio-only' in sys.argv: return
     # frames are cached per story + settings, so an edited story never reuses stale images
     # Include every scene source, actual audio timing and render settings.
-    sig = signature([path, *glob.glob(f'{HERE}/*.py')], {'durations': durs, 'settings': {k: os.environ.get(k) for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE', 'OWIW_FPS', 'OWIW_GPU', 'OWIW_DENOISE', 'OWIW_FAST_CPU', 'OWIW_THREADS', 'OWIW_CINEMATIC_GLOW')}})
+    sig = signature([path, *glob.glob(f'{HERE}/*.py')], {'durations': durs, 'settings': {k: os.environ.get(k) for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE', 'OWIW_FPS', 'OWIW_GPU', 'OWIW_DENOISE', 'OWIW_FAST_CPU', 'OWIW_THREADS', 'OWIW_CINEMATIC_GLOW', 'OWIW_NIKO_AVATAR')}})
     frames = f'{work}/frames_{sig}'
     stills = ['--stills'] if '--stills' in sys.argv else []
     if stills: frames = f'{work}/stills'; shutil.rmtree(frames, ignore_errors=True)
@@ -166,8 +167,9 @@ def main():
     out = f'{root}/{name}.mp4'
     print('OWIW_EVENT '+json.dumps({'stage':'editing','completed':0,'total':sum(round(d*FPS) for d in durs)}),flush=True)
     stream_export(story, durs, spans, frames, f'{work}/audio.wav', out, FPS,
-                  output_size=(int(os.environ.get('OWIW_EXPORT_W','1080')),int(os.environ.get('OWIW_EXPORT_H','1920'))),
+                  output_size=(int(os.environ.get('OWIW_EXPORT_W',os.environ.get('OWIW_W','540'))),int(os.environ.get('OWIW_EXPORT_H',os.environ.get('OWIW_H','960')))),
                   source_size=(int(os.environ.get('OWIW_W','540')),int(os.environ.get('OWIW_H','960'))))
     print('DONE', out)
 
 if __name__ == '__main__': main()
+

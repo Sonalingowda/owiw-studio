@@ -80,10 +80,10 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - 🔄 In Progress — Procedural cobblestone, stone, wood and stucco materials, shop facade geometry, benches, dusk lighting and crowd blocking implemented in persistent square. Real 360×640 establishing and shop-facing draft stills rendered. Native 1080×1920, 128-sample Cycles establishing still completed in 10m 16.62s on cloud CPU. Shop view crops shoes; automated framing check did not pass. Noise remains without OIDN; mountains overly geometric. Interiors and final art approval pending.
 - 🔄 In Progress — Single-piece supporting-cast motions tested; Niko ground contact, bell attachment, hand fade and all 31 action regression checks passed. Full multi-shot motion review and denoiser verification pending.
 - ⬜ Pending — Verify narration preset, captions, and real MP4 export with revised assets; check full suite and local M1 performance.
-- ⬜ Pending — Integrate verified review changes into the production engine; verify frontend job connection.
+- ✅ Completed — Integrated candidate engine and UI on isolated review branch; real new single-script and approved two-part API smoke passed, including MP4 retrieval. Main/Claude branch is unchanged.
 - ⬜ Pending — Generate and inspect a full episode before delivery.
 
-Review milestone: 6/11 tasks (55%); the total expanded to cover the remaining production work. Not a whole-project completion percentage.
+Review milestone: 7/11 tasks (64%); the total expanded to cover the remaining production work. Not a whole-project completion percentage.
 
 2026-12-30: Requested full visual fixes. Rendering workspace failed to connect after waiting; GitHub confirmed the last tested revision is intact. No untested engine or asset changes made. Resume the blocked tasks when Blender execution is available.
 
@@ -114,3 +114,12 @@ Review milestone: 6/11 tasks (55%); the total expanded to cover the remaining pr
 - Optional world_start offset maintains world and actor time across cuts; two-shot review fixture demonstrates shared timeline. Verified coincident poses and firework positions at the cut instant, not yet rendered as a complete two-shot video.
 - Landscape and festival scene regressions passed (140 houses, 1,064 bulbs, seven firework groups); two cache tests passed. Glow included in cache/signature. Approved narrator settings preserved.
 - Remaining: render and watch the actual two-shot sequence, full episode, verify end-to-end audio and Mac performance. Overall review completion unchanged (6/11).
+
+
+## 2026-12-31 — Local studio integration
+- Verified two-shot review: 96 distinct Blender PNGs, 270×480, 24fps, four seconds, encoded MP4 decoded with exact count. Cut boundary and four decoded frames inspected; residual grain, no audio in this motion review. New review encoder rejects missing or duplicate frames (3 unit tests).
+- Restored full native-resolution make.py pipeline from cinematic-engine, secure pinned model downloads, and integrated loudness check. Preserved approved am_puck / 1.10 and existing pacing. Fixed compiled text mood and travel/actor blocking. Actual new text smoke: 19 rendered frames, 90×160 at 12fps, 1.583s, original narration with estimated captions, encoded -14.79 LUFS, 16.40s on cloud CPU. Native final default 1080×1920/30fps/128 samples.
+- Integrated existing scene compiler and studio-ui gateway into the isolated review branch; supported Narration/Visual scripts, single and two parts, true progress, recovery, downloads. Restored footprint geometry; corrected foot contact for rigid hip-only legs; all five example scenes built successfully in Blender. Not a generic prompt engine: unsupported directions are rejected, not fabricated. No paid API.
+- 30 engine unit tests, 9 gateway tests, 6 JS model tests passed. Real abbreviated two-part API smoke plus separate new single-script API smoke completed with Blender, Kokoro, FFmpeg and MP4 byte-range retrieval. Landscape regression passed after integration. These are QA, not final episode exports. UI still requires browser/Mac playback verification.
+- Added same-checkout launch_studio.sh and LOCAL_STUDIO.md. Default launcher preview 270×480/24fps; --final native 1080×1920/30fps. Models are not committed. Current frame caches remain for recovery; storage/performance on M1 still unverified. Full episode visual QA, denoising and render time remain pending.
+- Review milestone: 7/11 tasks verified (64% rounded); isolated integration complete, no main/Claude branch merge. Not whole-project completion.
