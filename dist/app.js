@@ -12,6 +12,12 @@ episode=renameOldLead(episode);queue=renameOldLead(queue);cast=renameOldLead(cas
 if(episode.id==='year-end-refund'&&(episode.version||0)<8){write('previous-pilot',episode);episode=clone(STARTER)}
 cast=[...CAST.map(c=>({...cast.find(x=>x.id===c.id),...c})),...cast.filter(c=>!CAST.some(x=>x.id===c.id))];
 episode.narrator='Niko';lore=lore.includes('Niko, the burnt-orange hoodie lead')?lore:BASE_LORE;
+// Migrate the old default fact without erasing user-added universe lore.
+const previousNikoCanon='Niko, the burnt-orange hoodie lead, is a young boy around 10–12 and the one and only narrator in every episode. His age is not mentioned in the story unless needed. His expressive voice must match his age, never switch to another speaker.';
+const currentNikoCanon=BASE_LORE.slice(BASE_LORE.indexOf('Niko, the burnt-orange hoodie lead'),BASE_LORE.indexOf(' He narrates in first person'));
+lore=lore.replace(previousNikoCanon,currentNikoCanon).replace('Keep horror stylized, non-graphic, funny or suspenseful.','When the premise calls for horror, keep it stylized and non-graphic; otherwise choose the requested genre and emotional maturity.');
+if(!lore.includes('age-unspecified fictional character'))lore+=' '+currentNikoCanon;
+write('lore',lore);
 try{validateStory(episode)}catch{episode=clone(STARTER)}
 let fullFilm=false;let part=1,time=0,playing=false,recording=false,raf=0,started=0,lastShot=-1,audioCtx=null,audioSource=null,audioData=null,local=false,externalAudio=null,ideaIdx=0,productionTiming=null,audioKey=null,audioStart=null,preparing=false,prepSerial=0,renderedShots=[];
 let canvas=$('film'),duration=()=>part===1?60:90,shots=()=>episode.parts[part];
