@@ -1,10 +1,22 @@
 """Scene builder for stories/<episode>.json. One shot = one camera setup in the persistent world."""
 import bpy, math, random, sys, os, json
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-import cast, stage, world, finish
+import cast, stage, world
+from mathutils import Vector
+from pipeline_utils import valid_png
+from motion import step_target, solve_leg
 from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
-FPS = 12
+FPS = int(os.environ.get("OWIW_FPS", "30"))
+
+# Public action allowlist shared with the text compiler.  The extra legacy
+# actions remain valid for the two approved New Year episodes.
+ACTIONS = frozenset((
+    'walk', 'run', 'talk', 'sit', 'stand', 'hug', 'laugh', 'cry', 'point',
+    'wave', 'look', 'hold', 'write', 'cheer', 'fall', 'shrug', 'nod', 'lean',
+    'kneel', 'read', 'eat', 'drink', 'phone', 'idle', 'hold_up', 'write_to_slot',
+    'look_hands', 'reach', 'whisper', 'look_up', 'pound',
+))
 
 def ease(u): u = max(0, min(1, u)); return u * u * (3 - 2 * u)
 def lerp(a, b, u): return tuple(x + (y - x) * u for x, y in zip(a, b))
@@ -20,6 +32,16 @@ def make_actor(a, i):
         ball((0, .02, .72), .4, hat, c.head).scale = (.42, .40, .30); box((0, -.04, .69), (.86, .84, .06), hat, c.head, .025)
         box((0, 0, 1.52), (.74, .42, .52), vest, c.body, .1)
         for z in (1.38, 1.6): box((0, 0, z), (.76, .44, .055), mat('e8f0f0', .2, emit=.5), c.body, .01)
+    # Add ankle pivots only to locomotion actors. Original shoe geometry and rest position stay intact.
+    if a.get('act') in ('walk', 'run'):
+        c.ankles=[]
+        for knee in c.knees:
+            shoes=[ob for ob in knee.children if ob.type=='MESH' and ob.location.z < -.50]
+            ankle=empty('ankle', (0, 0, -.55), knee)
+            for ob in shoes:
+                ob.parent=ankle
+                ob.location.z+=.55
+            c.ankles.append(ankle)
     return c
 
 def paper(c):
@@ -28,31 +50,74 @@ def paper(c):
 def pose(c, a, f, t, u, i):
     """Keyframe one actor at time t (seconds), u = 0..1 through the shot."""
     start = a.get('at', (0, 0, 0)); end = a.get('to', start); act = a.get('act', 'idle')
+    if act not in ACTIONS:
+        raise ValueError(f"unknown action '{act}'. Valid actions: {', '.join(sorted(ACTIONS))}")
     move = ease(u) if act in ('walk', 'run') else 0
     p = lerp(start, end, move); face = a.get('face', 0.0)
     for j in c.hips + c.knees + c.shoulders + c.elbows: j.rotation_euler = (0, j.rotation_euler.y, 0)
     bz = .008 * math.sin(t * 2.2 + i); lean = 0.0
     head = [.02 * math.sin(t * 1.3 + i), 0, .07 * math.sin(t * .8 + i * 1.7)]
     if act in ('walk', 'run'):
-        dist = math.dist(start, p); stride = .55 if act == 'walk' else .85
-        ph = dist / stride * math.pi; amp = .48 if act == 'walk' else .85
-        for k, s in enumerate((1, -1)):
-            c.hips[k].rotation_euler.x = amp * s * math.sin(ph); c.knees[k].rotation_euler.x = amp * 1.4 * max(0, -s * math.cos(ph))
-            c.shoulders[k].rotation_euler.x = -amp * s * math.sin(ph); c.elbows[k].rotation_euler.x = -.3 if act == 'walk' else -1.2
-        bz = .05 * abs(math.cos(ph)); lean = .05 if act == 'walk' else .2
-    elif act in ('hold', 'write'):
+        dx,dy=end[0]-start[0],end[1]-start[1]
+        if math.hypot(dx,dy)>1e-5: face=math.atan2(dx,-dy)
+        scale=float(c.root.scale.x)
+        dist=math.dist(start,p)/scale
+        step=.54 if act=='walk' else .70
+        ph=dist/step*math.pi
+        # Near-constant hip height maintains contact; knee bend supplies visible weight transfer.
+        bz=-.075 if act=='walk' else -.13
+        lean=0.0
+        for k,side in enumerate((1,-1)):
+            y,lift=step_target(dist,step,k,.13 if act=='walk' else .26)
+            hip,knee=solve_leg(y,.105+lift-bz-1.12)
+            c.hips[k].rotation_euler.x=hip
+            c.knees[k].rotation_euler.x=knee
+            c.ankles[k].rotation_euler.x=-(hip+knee)
+            kf(c.ankles[k],f,'rotation_euler')
+            c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
+            c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
+    elif act in ('talk', 'stand', 'look', 'hold', 'write', 'write_to_slot', 'read', 'phone'):
         c.shoulders[1].rotation_euler.x = -.5; c.elbows[1].rotation_euler.x = -1.2; head[0] = .18
-        if act == 'write':
+        if act in ('write', 'write_to_slot'):
             c.shoulders[0].rotation_euler.x = -.55; c.elbows[0].rotation_euler.x = -1.15 + .12 * math.sin(t * 13)
+        elif act == 'read':
+            c.shoulders[0].rotation_euler.x = -.72; c.elbows[0].rotation_euler.x = -1.05; head[0] = .28
+        elif act == 'phone':
+            c.shoulders[1].rotation_euler.x = -1.0; c.elbows[1].rotation_euler.x = -1.15; head[0] = .24
+        if act == 'write_to_slot':
+            q = ease((u - .45) / .25)
+            c.shoulders[1].rotation_euler.x = -.5 - 1.4*q; c.elbows[1].rotation_euler.x = -1.2 + .95*q
+            c.shoulders[0].rotation_euler.x *= 1-q; c.elbows[0].rotation_euler.x *= 1-q
     elif act == 'hold_up':
         for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.75; c.elbows[k].rotation_euler.x = -.55
         head[0] = -.12
-    elif act in ('cheer', 'laugh'):
+    elif act in ('cheer', 'laugh', 'wave'):
         b = abs(math.sin(t * 5 + i))
-        if act == 'cheer':
+        if act in ('cheer', 'wave'):
             for k in (0, 1): c.shoulders[k].rotation_euler.x = -2.6 + .25 * math.sin(t * 7 + i + k)
+            if act == 'wave': c.elbows[1].rotation_euler.z = .35 * math.sin(t * 10)
         else:
             lean = -.08 + .16 * b; head[0] = -.18 * b; c.shoulders[1].rotation_euler.x = -1.35; c.elbows[1].rotation_euler.x = -.2   # pointing
+    elif act == 'cry':
+        head[0] = .24; lean = .08
+        for k in (0, 1): c.shoulders[k].rotation_euler.x = -.8; c.elbows[k].rotation_euler.x = -1.0
+    elif act == 'point':
+        c.shoulders[1].rotation_euler.x = -1.35; c.elbows[1].rotation_euler.x = -.15; head[2] = -.12
+    elif act == 'hug':
+        for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.0; c.elbows[k].rotation_euler.x = -1.4
+    elif act == 'sit':
+        c.body.location.z = -.18; c.hips[0].rotation_euler.x = -.95; c.hips[1].rotation_euler.x = -.95
+        c.knees[0].rotation_euler.x = 1.35; c.knees[1].rotation_euler.x = 1.35; lean = -.08
+    elif act == 'kneel':
+        c.body.location.z = -.16; c.knees[0].rotation_euler.x = 1.45; c.knees[1].rotation_euler.x = 1.45; lean = .10
+    elif act in ('shrug', 'nod'):
+        if act == 'shrug':
+            c.shoulders[0].rotation_euler.x = -.35; c.shoulders[1].rotation_euler.x = -.35
+        else: head[0] = .12 * math.sin(t * 4.5)
+    elif act == 'lean':
+        lean = -.22
+    elif act in ('eat', 'drink'):
+        c.shoulders[1].rotation_euler.x = -.9; c.elbows[1].rotation_euler.x = -1.1; head[0] = .20 + .06 * math.sin(t * 3)
     elif act == 'fall':      # trips forward, then grabs for the rope
         k = ease((u - .15) / .35); lean = 1.05 * k - .55 * ease((u - .55) / .35)
         p = (p[0] + .25 * math.sin(face) * k, p[1] - .25 * math.cos(face) * k, p[2])
@@ -64,8 +129,11 @@ def pose(c, a, f, t, u, i):
         for s in (0, 1): c.shoulders[s].rotation_euler.x = -1.55 + .35 * max(0, math.sin(t * 11 + s * math.pi)); c.elbows[s].rotation_euler.x = -.7
         lean = .12
     elif act == 'look_hands':
-        for s in (0, 1): c.shoulders[s].rotation_euler.x = -.85; c.elbows[s].rotation_euler.x = -1.25
-        head[0] = .28
+        for s in (0, 1):
+            c.shoulders[s].rotation_euler.x = -.95
+            c.shoulders[s].rotation_euler.y = (.20 if s==0 else -.20)
+            c.elbows[s].rotation_euler.x = -1.05
+        head[0] = .24
     elif act == 'reach':
         k = ease(u * 1.3); c.shoulders[1].rotation_euler.x = -1.9 * k; c.elbows[1].rotation_euler.x = -.25; lean = .12 * k
     elif act == 'whisper': lean = .28; head[2] = a.get('turn', .3)
@@ -77,7 +145,8 @@ def pose(c, a, f, t, u, i):
     e = a.get('expr', 'neutral')
     if isinstance(e, list): e = [name for at, name in e if u >= at][-1]
     c.expression(e, f)
-    blink = .12 if (f + i * 11) % 41 == 0 else (1.35 if e in ('surprised', 'scared') else 1.0)
+    blink_phase = (t + i * .37) % 3.4
+    blink = .12 if blink_phase < .085 else (1.35 if e in ('surprised', 'scared') else 1.0)
     for eye in c.eyes: eye.scale.z = blink; kf(eye, f, 'scale')
 
 def counter_digits(spec, loc, size, frames):
@@ -96,25 +165,56 @@ def build(shot, frames, variant=None):
     if 'wave' in fx:
         y0, y1, z0, z1 = shot.get('wave', (34, 16, 7, 12)); T.water(y0, y1, z0, z1, curl=True, dur=secs)
     if 'gold' in fx:
-        T.fireworks(gold=True); world.text('2027', (-.3, 8.5, 6.0), 2.6, mat('ffd25a', .25, emit=3))
+        T.fireworks(gold=True)
     if 'digits' in fx: counter_digits(shot['digits'], tuple(shot.get('digits_at', (0, 10.1, 8.75))), shot.get('digits_size', .62), frames)
     actors = list(shot.get('actors', []))
     r = random.Random(shot.get('crowd_seed', 8))
     for k in range(shot.get('crowd', 0)):      # crowd stands at fixed spots ringing the square
         x = (-1) ** k * r.uniform(2.3, 6.0); y = r.uniform(2.0, 9.0)
         if x > 2.8 and 3.4 < y < 6.8: x = -x
-        if (shot.get('revealed') or 'unveil' in fx) and y < 7: x = -abs(x)   # keep the statue in view
+        if shot.get('crowd_positions'): x,y=shot['crowd_positions'][k]
         actors.append(dict(who='res', id=20 + k, at=(x, y, 0), face=math.atan2(-x, y - 10) * .5, act=shot.get('crowd_act', 'idle'),
                            expr=shot.get('crowd_expr', 'happy'), glow_paper=k % 2 == 0 and shot.get('papers', False), ghost=k % 2 == 0 and 'ghosts' in fx))
     people = []
+    drops = []
     for i, a in enumerate(actors):
         c = make_actor(a, i); people.append((c, a))
-        if a.get('paper') or a.get('glow_paper'): paper(c)
+        if a.get('paper') or a.get('glow_paper'):
+            held = paper(c)
+            if a.get('drop_paper'):
+                free = box((0, 0, 0), (.28, .02, .36), mat('fff2b0', emit=2.0), bevel=.004)
+                drops.append((c, held, free, a))
+        if a.get('act') in ('write', 'write_to_slot') or a.get('pencil'):
+            # Pencil is attached to the actual hand, not a floating prop.
+            pencil = cyl((-.025, -.095, -.49), .018, .27, mat('efb630', .6), c.elbows[0])
+            pencil.rotation_euler.x = 1.3
         if a.get('ghost'):
             g = pane((.75, .92, 1))
             for o in c.root.children_recursive:
                 if o.type in ('MESH', 'CURVE'): o.data.materials.clear(); o.data.materials.append(g)
-    fade = [o for c, a in people if a.get('fade_hands') for el in c.elbows for o in el.children if o.type == 'MESH' and o.location.z < -.4]
+    fade = []
+    # Copy materials onto the hands only: continuous transparency, never global skin changes or flicker.
+    for c, a in people:
+        if not a.get('fade_hands'): continue
+        for el in c.elbows:
+            for o in el.children:
+                if o.type != 'MESH' or o.location.z >= -.4 or not o.data.materials: continue
+                material = o.data.materials[0].copy()
+                material.use_nodes = True
+                o.data.materials[0] = material
+                nt = material.node_tree
+                output = next(n for n in nt.nodes if n.type == 'OUTPUT_MATERIAL')
+                source = output.inputs['Surface'].links[0].from_socket
+                mix = nt.nodes.new('ShaderNodeMixShader')
+                transparent = nt.nodes.new('ShaderNodeBsdfTransparent')
+                nt.links.new(source, mix.inputs[1])
+                nt.links.new(transparent.outputs[0], mix.inputs[2])
+                nt.links.new(mix.outputs[0], output.inputs['Surface'])
+                fade.append(mix.inputs[0])
+    falling = next((c for c, a in people if a['who'] == 'niko' and a.get('act') == 'fall'), None)
+    rope_end = T.rope.data.splines[0].bezier_points[-1]
+    rope_rest = rope_end.co.copy()
+    rope_end.radius = .88
     props = []
     if 'umbrella' in fx:
         rng = random.Random(12)
@@ -169,7 +269,7 @@ def build(shot, frames, variant=None):
     if 'wishes' in fx:      # two glowing wishes collide inside the clock
         for n, col in enumerate(('ff5a3a', '7fe8ff')):
             g = empty('wish', (0, 9.9, 1.3)); box((0, 0, 0), (.22, .02, .3), mat(col, emit=8), g); props.append(('collide', g, n))
-        props.append(('flash', ball((0, 9.85, 1.3), .001, mat('ffffff', emit=14)), 0))
+        props.append(('flash', ball((0, 9.85, 1.3), .001, mat('fff4d0', emit=5)), 0))
     if 'workers' in fx:     # crack in the dam, then planks bolted across it
         pts = [(-.6, 11.0), (.1, 9.6), (-.4, 8.4), (.55, 7.1), (.1, 5.9), (.7, 4.4), (.35, 3.0), (.8, 1.6)]
         for j, m in enumerate((strand([(x, 39.92, z) for x, z in pts], .11, mat('100c10', 1), None),
@@ -182,7 +282,6 @@ def build(shot, frames, variant=None):
             for z in (1.7, 3.4, 5.1): box((x + .6, 39.3, z), (1.5, .7, .08), mat('8a6a44', .8), bevel=0)
         for x in (-2.0, 1.9): box((x, 36.0, .3), (.34, .34, .6), mat('ff5a10', .5), bevel=.02, taper=.15)
         box((1.2, 34.6, .25), (.9, .5, .5), mat('a82a22', .4), bevel=.06)
-    finish.apply(night=shot.get('night', True))
     cam = stage.camera((0, -8, 3), (0, 5, 2), shot['cam'].get('lens', 45))
     sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, frames; sc.render.fps = FPS
     cam.data.clip_end = 400
@@ -192,12 +291,40 @@ def build(shot, frames, variant=None):
         cam.data.dof.use_dof = True; cam.data.dof.focus_object = aim; cam.data.dof.aperture_fstop = C['fstop']
     for f in range(1, frames + 1):
         t = (f - 1) / FPS; u = (f - 1) / max(1, frames - 1)
-        cam.location = lerp(C['from'], C.get('to', C['from']), ease(u)); kf(cam, f, 'location')
-        aim.location = lerp(C['look'], C.get('look_to', C['look']), ease(u)); kf(aim, f, 'location')
         T.update(f, t, clock_speed=shot.get('clock_speed', 1.0))
         for i, (c, a) in enumerate(people): pose(c, a, f, t, u, i)
-        for o in fade:
-            o.hide_render = math.sin(t * 9 + o.location.x * 40) > 1 - 1.9 * u; kf(o, f, 'hide_render')
+        if shot.get('track'):
+            target=next(c for c,a in people if a['who']==shot['track'])
+            pos=target.root.location
+            cam.location=tuple(pos[j]+C['from'][j] for j in range(3))
+            aim.location=tuple(pos[j]+C['look'][j] for j in range(3))
+        else:
+            cam.location = lerp(C['from'], C.get('to', C['from']), ease(u))
+            aim.location = lerp(C['look'], C.get('look_to', C['look']), ease(u))
+        kf(cam, f, 'location'); kf(aim, f, 'location')
+        for c, held, free, a in drops:
+            release = .68
+            chain = c.root.matrix_basis @ c.body.matrix_basis @ c.shoulders[1].matrix_basis @ c.elbows[1].matrix_basis
+            hand = chain @ held.location
+            if u <= release or "release_point" not in a:
+                a["release_point"] = tuple(hand)
+            k = ease((u-release)/.25)
+            free.location = lerp(a["release_point"], (0, 10.65, 1.75), k)
+            free.rotation_euler.y = k * 1.3
+            free.hide_render = u < release or k >= 1
+            kf(free, f, 'location', 'rotation_euler', 'hide_render')
+            for child in held.children:
+                child.hide_render = u >= release
+                kf(child, f, 'hide_render')
+        for opacity in fade:
+            opacity.default_value = ease((u - .12) / .73)
+            opacity.keyframe_insert(data_path='default_value', frame=f)
+        if falling:
+            # The cord follows the actual rigged hand through the trip and pull.
+            chain = falling.root.matrix_basis @ falling.body.matrix_basis @ falling.shoulders[1].matrix_basis @ falling.elbows[1].matrix_basis
+            hand = chain @ Vector((0, -.055, -.49))
+            rope_end.co = rope_rest.lerp(hand, ease((u - .22) / .33))
+            rope_end.keyframe_insert(data_path='co', frame=f)
         if 'bell' in fx: T.bell.rotation_euler.y = .5 * math.sin(t * 9) * ease((u - .5) * 4); kf(T.bell, f, 'rotation_euler')
         if 'unveil' in fx:
             k = ease((u - .15) / .55); T.cover.location.z = -0 + 5.0 * k; T.cover.location.x = 4.6 + 3.5 * k; T.cover.rotation_euler.y = 1.1 * k
@@ -216,28 +343,38 @@ def build(shot, frames, variant=None):
                 o.hide_render = u > .62; kf(o, f, 'location', 'rotation_euler'); 
                 for ch in o.children: ch.hide_render = u > .62; kf(ch, f, 'hide_render')
             elif kind == 'flash':
-                s = .001 if u < .55 else max(.001, math.sin(min(1, (u - .55) / .4) * math.pi) * 1.1); o.scale = (s, s, s); kf(o, f, 'scale')
+                s = .001 if u < .55 else max(.001, math.sin(min(1, (u - .55) / .4) * math.pi) * .23); o.scale = (s, s, s); kf(o, f, 'scale')
             elif kind == 'patch':
                 o.hide_render = u > .9; kf(o, f, 'hide_render')
             elif kind == 'plank':
                 o.hide_render = u < .45 + n * .05; kf(o, f, 'hide_render')
+    return {'town': T, 'people': people, 'fade': fade, 'drops': drops, 'camera': cam}
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     story = json.load(open(args[0])); durs = json.load(open(args[1])); out = os.path.abspath(args[2]); os.makedirs(out, exist_ok=True)
     W, H, S = int(os.environ.get('OWIW_W', 540)), int(os.environ.get('OWIW_H', 960)), int(os.environ.get('OWIW_SAMPLES', 12))
     only = os.environ.get('OWIW_SHOTS'); only = only and [int(x) for x in only.split(',')]
+    if len(story['shots']) != len(durs): raise ValueError('Shot and duration counts do not match')
     for i, (shot, secs) in enumerate(zip(story['shots'], durs)):
         if only and i not in only: continue
         frames = max(1, round(secs * FPS))
         variants = [('', None), ('_b', 'flood')] if shot.get('split') else [('', None)]
         for suffix, v in variants:
             build(shot, frames, v); stage.render_settings(W, H, S); sc = bpy.context.scene
-            want = [f for f in range(1, frames + 1) if not os.path.exists(f'{out}/s{i:02d}{suffix}_{f:04d}.png')]
+            want = [f for f in range(1, frames + 1) if not valid_png(f'{out}/s{i:02d}{suffix}_{f:04d}.png', W, H)]
             if '--stills' in args: want = [max(1, int(frames * shot.get('still', .7)))]
+            if '--preview-frames' in args:
+                limit=int(args[args.index('--preview-frames')+1])
+                if not 1 <= limit <= frames: raise ValueError('invalid preview frame limit')
+                want=[f for f in want if f <= limit]
+            if '--stills' not in args and '--preview-frames' not in args:
+                print('OWIW_FRAME_COUNT '+str(frames-len(want)),flush=True)
             for f in want:
                 sc.frame_set(f); name = f'{out}/s{i:02d}{suffix}_{f:04d}.png'
                 sc.render.filepath = name + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, name)
-        print('SHOT DONE', i, flush=True)
+                if '--stills' not in args and '--preview-frames' not in args: print('OWIW_FRAME_COUNT 1',flush=True)
+        label = 'PREVIEW FRAMES DONE' if '--preview-frames' in args else ('STILL DONE' if '--stills' in args else 'SHOT DONE')
+        print(label, i, flush=True)
 
 if __name__ == '__main__': main()

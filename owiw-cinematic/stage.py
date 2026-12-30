@@ -33,7 +33,7 @@ def render_settings(w, h, samples):
     engine = os.environ.get('OWIW_ENGINE', 'CYCLES')   # BLENDER_EEVEE is much faster on a Mac
     sc.render.engine = engine
     if engine == 'CYCLES':
-        sc.cycles.samples = samples; sc.cycles.use_denoising = True
+        sc.cycles.samples = samples; sc.cycles.use_denoising = os.environ.get("OWIW_DENOISE", "1") != "0"
         sc.cycles.max_bounces = 4; sc.cycles.use_adaptive_sampling = True
         if os.environ.get('OWIW_GPU'):
             p = bpy.context.preferences.addons['cycles'].preferences

@@ -67,3 +67,7 @@ Split-screen motion smoke: six composited PNG frames (180×320, 24 fps) verified
 
 
 - Milestone 8: polished both first-cut MP4s with FFmpeg local denoise, 12→24fps motion-compensated interpolation, Lanczos upscaling to 1080×1920, source-caption-band and exact-cut frame protection. Fixed terminal timestamp gap; 1,440 and 1,492 video frames at constant 24fps; durations 60.000s and 62.1667s. Original AAC packet SHA-256 matches both inputs exactly. Combined film 2,932 frames, 122.2097s including audio padding. Representative comparisons reviewed, 3 new finishing tests passed; 1-second pre-caption interpolation integration test rendered 12 source frames into 24 output frames, decoded. Remaining: native high-quality re-render, more natural character animation, visual QA and M1 validation.
+
+
+## Independent cinematic-engine continuation
+See [owiw-cinematic/CHECKLIST.md](owiw-cinematic/CHECKLIST.md). The original engine checklist above is unchanged. Claude's imported cinematic engine is not merged into main.

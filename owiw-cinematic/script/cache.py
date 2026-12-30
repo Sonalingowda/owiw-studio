@@ -1,0 +1,18 @@
+"""Deterministic per-shot cache fingerprints."""
+from __future__ import annotations
+import hashlib
+import json
+from pathlib import Path
+
+MODULES = ("show.py", "cast.py", "world.py", "stage.py", "sets.py", "grade.py", "script/parser.py")
+
+
+def shot_key(shot: dict, render_env: dict | None = None, root: str | Path | None = None) -> str:
+    base = Path(root or Path(__file__).resolve().parents[1])
+    code = []
+    for module in MODULES:
+        p = base / module
+        if p.exists():
+            code.append((module, hashlib.md5(p.read_bytes()).hexdigest()))
+    payload = {"shot": shot, "modules": code, "env": render_env or {}}
+    return hashlib.md5(json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

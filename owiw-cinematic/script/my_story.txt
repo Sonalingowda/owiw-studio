@@ -1,0 +1,5 @@
+NIKO: The town is quiet, but the clock is still ticking.
+[walk] niko, ziggy | town square | wide
+
+NIKO: I think someone left a clue in the bakery.
+[look] niko | bakery | close

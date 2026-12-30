@@ -61,20 +61,16 @@ class Town:
         self.rope = strand([(2.25, 7.15, 2.9), (2.3, 7.1, 2.1), (2.22, 7.05, 1.0)], .055, mat('d8b478', .9, emit=.25), None)
 
     def statue(self, revealed):
-        stone = mat('a88a58', .45, .5, 14); x, y = 4.6, 5.0
+        stone = mat('6f6a70', .7, .4, 9); x, y = 4.6, 5.0
         box((x, y, .35), (1.5, 1.5, .7), stone, bevel=.06)
-        bronze = 'd99a2e'
+        bronze = 'a8703a'
         c = cast.Character('niko', (x, y, .7), -.3); c.root.scale = (.82,) * 3
-        bm = mat(bronze, .22, .25, 30, emit=.12); bm.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = .85
+        bm = mat(bronze, .28)
         for o in c.root.children_recursive:
             if o.type in ('MESH', 'CURVE'): o.data.materials.clear(); o.data.materials.append(bm)
         c.shoulders[1].rotation_euler.x = -2.3; c.elbows[1].rotation_euler.x = -.4
         strand([(x + .5, y - .5, 3.0), (x + .55, y - .55, 2.0), (x + .5, y - .5, .9)], .04, bm, None)
         self.statue_root = c.root
-        cyl((x + .5, y - .5, 3.45), .24, .32, bm); ball((x + .5, y - .5, 3.78), .15, bm)
-        for k in range(22):
-            a = -2.3 + k * .21; ball((x + .42 * math.sin(a), y - .78, .38 - .28 * math.cos(a)), .055, bm)
-        if revealed: self.point((x - 1.2, y - 2.2, 2.6), 90, (1, .75, .4))
         self.cover = empty('cover', (x, y, 0))
         box((0, 0, 1.75), (1.85, 1.85, 2.9), cloth('8a2f3a'), self.cover, .35, taper=.55)
         for k in range(10):

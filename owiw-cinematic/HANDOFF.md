@@ -1,6 +1,6 @@
 # Handoff
 **Do not copy this folder over `owiw-free/` in GitHub.** The repo has moved on (commit 4ba981c, newyear.py and more).
-Add it as a new folder (e.g. `owiw-cinematic/`) and merge deliberately. Nothing here has been pushed.
+Add it as a new folder (e.g. `owiw-cinematic/`) and merge deliberately. Historical Claude snapshot; the continuation now lives on cinematic-engine.
 
 ## Run
     pip install -r requirements.txt            # Python 3.13, FFmpeg
@@ -25,3 +25,41 @@ episode.py, sets.py, show.py's older sets and patch*.py are earlier work.
 
 ## Next
 Finish checklist 7 and 9, then 12 to 14 in order, one low-resolution still per shot before any full render.
+
+## Continuation (ChatGPT, standalone cinematic-engine branch)
+Original ZIP files are under owiw-cinematic/; older main engine remains untouched. Keep studio-ui separate.
+New changes: optional OWIW_DENOISE=0 for Blender builds without OIDN (QA only; grain remains), default 30 actual render frames per second (OWIW_FPS=12 for cheaper motion QA), Blender executable support with --python-exit-code, source/timing/settings fingerprint and PNG end marker/size validation, pinned Kokoro model checksums. render_all.sh exports both parts and concatenates them only when both genuinely succeed. The voice stays am_puck / pitch ratio 1.10, no fallback. Visual changes in show.py are experimental until checked.
+
+Tested: Blender 4.3.2 initial low-res stills, Python compileall, shell syntax, 2 checkpoint tests. No full movie, no Mac benchmark, no UI integration. See CHECKLIST.md for verified tasks. Source scripts do not embed model weights or private audio files. Python 3.12 worked for dependencies locally; Blender bundled Python used for rendering, and the original requirements pin is preserved for Python 3.13. Use OWIW_BLENDER=/Applications/Blender.app/Contents/MacOS/Blender on Mac if not on PATH. If local model files exist, set OWIW_MODEL_DIR. Models download from the exact release in make.py. For production use denoising, test 540x960 or higher on Mac; 1080x1920 export currently upscales unless actual render resolution is set that high. Native 30fps is significantly more expensive than Claude's earlier 12fps animation; lower OWIW_FPS for quick QA, not as a quality claim. Narration captions remain approximate (weighted text), not forced alignment.
+
+For the standalone Blender executable path, install just `pip install -r requirements-host.txt` in a Python 3.12+ virtual environment (no bpy wheel needed); otherwise use the original requirements.txt for bpy-in-Python. On Mac set OWIW_BLENDER to the app executable.
+
+Audio progress: Part 1 narration exported and ffprobe verified at 62.8 s. Part 2 exported and verified at 65.667 s. Both match their shot timelines (14 and 13 shots). The initial mix peaked at full scale; latest build scales the combined mix to about 0.95 without hard clipping (both PCM mixes verified). New audio cache stores exact text, model digests, pitch and speed keys; bounded CPU ONNX threads, per-shot log and metadata. No model files or temporary audio are committed. Test for paper release: `blender -b --python-exit-code 1 --python tests/scene_smoke.py` (passed). New camera reframing and targeted Part 2 stills were rendered and inspected; full motion and final polish remain pending. `--visual-stills` explicitly performs script-timed visual QA, not a final export. 
+Part 2's revised normalized mix was verified at peak 0.949982. Both approved scripts' narration strings are byte-for-byte equivalent to Claude's JSON narration; the persistent cast/world builders are unchanged. Part 1 verified at peak 0.950012; both regenerated with speech cache and narration metadata.
+
+Latest QA: targeted part 2 shots 4,5 (both variants),7,8,9,10,12 rendered. Collision flash shrunk so the two wishes remain visible; statue and final text reframed. Part 1 shots 5,7,11 revised and re-rendered. Still reviews remain visibly noisy (low samples, disabled denoise), and there is no completed video. Eevee Next returned EGL_BAD_MATCH in this headless environment and was stopped; verify actual M1/Metal instead.
+The 2027 text now uses a compositor overlay rather than occluded world geometry; the statue silhouette still requires stronger staging. Bell grip and hand fade passed scene checks but need moving-shot review.
+
+## Ground-contact motion and export milestone
+motion.py solves two-link legs and plants the stance foot relative to distance traveled; show.py preserves approved mesh geometry and attaches ankle pivots for walking/running actors. A camera follows the actor root in Part 1 shot 9. Blender tests: tests/motion_scene.py covers ankle clearance, the rope attached to hand, and continuous hand opacity. Run `PYTHONPATH=.deps python -m unittest discover -s tests -p "test_*.py"` in the existing QA environment, or without PYTHONPATH in the installed venv. Export now streams composition directly through FFmpeg and validates using ffprobe before atomic replacement. For actual-frame QA use show.py with --preview-frames and export_video.py --help. The preview limit is not a production-complete result. No full episode export or M1 performance test yet.
+
+Actual running preview exported: shot 9, 24 real frames, 12fps, 216×384, 2 seconds, audio and video duration both verified by ffprobe. Grain is visible, and this is deliberately only a motion check, not publication quality.
+
+## Real local engine API
+Run `python engine_api.py` in the installed environment with the verified voice models and Blender/FFmpeg installed. The v1 adapter is loopback only, independent of studio-ui. It accepts only the exact approved scene program via canonical narration text; no generic prompt compiler. Each job stores an immutable story copy and log under work/jobs, uses one rendering worker, and resumes valid checkpoints. Ctrl+C stops the current subprocess group and marks the job failed/resumable. Start the UI gateway separately on 8767 (studio-ui branch); the UI now loads the approved episode from capabilities. Actual duration can exceed the target. Neither branch has been merged or deployed.
+Verified with ten Python tests and `PYTHONPATH=.deps python tests/live_smoke.py`; with `OWIW_UI_DIR=../ui-work/studio-ui` the same test goes through the real UI HTTP gateway. The smoke uses short test-only scene programs, real Blender/Kokoro and combined FFmpeg MP4, not the actual two-minute episode. No browser or M1 test.
+Final shot camera and crowd blocking reworked; a 270×480 still with 32 samples shows Niko next to the statue rather than hiding either figure. No character geometry or narration wording changed. CPU renderer remains noisy without OIDN.
+
+## Text workflow
+
+Write one shot per paragraph. Put narration on `NIKO:` lines or leave it untagged. Add a direction as:
+
+    [walk] niko, ziggy | town square | wide
+
+Actions: `walk`, `run`, `talk`, `sit`, `stand`, `hug`, `laugh`, `cry`, `point`, `wave`, `look`, `hold`, `write`, `cheer`, `fall`, `shrug`, `nod`, `lean`, `kneel`, `read`, `eat`, `drink`, `phone`.
+
+Locations: `town square`, `residential street`, `school`, `supermarket`, `forest`, `lab`, `carnival`, `clinic`, `bakery`, `lake ferry`, `bus stop`, `shop`, `house`.
+
+Run `python3 script/check.py my_story.txt` first. Then `python3 make.py my_story.txt --preview` for 270x480 previews or `python3 make.py my_story.txt --final` for 1080x1920/30fps. Use `--force` to ignore a shot checkpoint. Cache keys include the shot JSON, render environment and source modules used by the renderer; editing one shot leaves other shot keys unchanged. Per-shot timing is written to `work/<slug>/shots/<shot_id>/timing.json` and the summary report to `reports/<slug>_report.md`.
+
+The new compiler preserves the locked `am_puck`/1.10 narrator settings in the report contract, but this checkout cannot publish a measured narrated MP4 until Blender, Kokoro ONNX, and the host audio dependencies are installed. No preview/final timing or LUFS number is claimed here.

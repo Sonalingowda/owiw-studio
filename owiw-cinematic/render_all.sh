@@ -1,10 +1,13 @@
-#!/bin/bash
-# Renders Part 1, Part 2 and the combined video at 1080x1920, 30 fps. Safe to stop and rerun: finished frames are kept.
-set -e
+#!/usr/bin/env bash
+# Run with the approved Kokoro voice and only genuine rendered frames.
+set -euo pipefail
 cd "$(dirname "$0")"
-python story.py
-python build.py stories/erases_part1.json
-python build.py stories/erases_part2.json
-printf "file 'erases_part1.mp4'\nfile 'erases_part2.mp4'\n" > work/list.txt
-ffmpeg -v error -y -f concat -safe 0 -i work/list.txt -c copy work/erases_full.mp4
-echo "DONE: work/erases_full.mp4"
+PYTHON="${OWIW_PYTHON:-python3}"
+export OWIW_FPS="${OWIW_FPS:-30}"
+export OWIW_W="${OWIW_W:-540}" OWIW_H="${OWIW_H:-960}" OWIW_SAMPLES="${OWIW_SAMPLES:-32}"
+command -v ffmpeg >/dev/null
+"$PYTHON" -c 'import numpy, soundfile, PIL, kokoro_onnx'
+for part in 1 2; do
+  "$PYTHON" build.py "stories/erases_part${part}.json"
+done
+"$PYTHON" combine.py work/erases_part1.mp4 work/erases_part2.mp4 work/erases_combined.mp4

@@ -18,4 +18,53 @@ Completion: 9 of 14 done (64%).
 |13|Statue, unveiling, 2027 (panels 5, 6)|⬜|Basic version exists.|
 |14|Full renders, combined 2-minute video, 30 fps export|⬜|Depends on 5-13.|
 
-GitHub push: ⚠️ Blocked (403, Claude has no access to the repo).
+Historical Claude push: ⚠️ Blocked (403). ChatGPT continuation is on cinematic-engine.
+
+## Script-in/video-out compiler (2026-12-30)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Plain-text script parser | ✅ | `script/parser.py`; blank lines split shots, `NIKO:` and untagged lines are narration, bracketed directions compile to scene JSON. |
+| Validation | ✅ | `python3 script/check.py file.txt`; unknown actions/characters/locations, missing or overlong narration, Niko age references and Niko romance fail non-zero. |
+| Common action library | ✅ | `show.py:pose`; 23 public actions have keyed pose branches and `tests/test_action_library.py`. |
+| Per-shot cache | ✅ | `script/cache.py`; checkpoints live under `work/<slug>/shots/<shot_id>/` and retain prior frames. |
+| One-command entry point | 🔄 | `python3 make.py script.txt --preview` / `--final`; Blender and Kokoro export integration remains environment-dependent. |
+
+This checkout currently lacks Blender and the Python `soundfile` dependency, so no CPU timing or narrated MP4 claim is made from this environment.
+
+## ChatGPT continuation audit (separate from Claude's inherited 9/14)
+Completion: 9/10 (90%) — do not combine with the historical percentage above.
+- ✅ Recover and inspect original ZIP, preserve character sources and locked story.
+- ✅ Restore exact Kokoro release weights and voice recipe; checksum both model files. No alternate voice.
+- ✅ Render Blender 4.3.2 visual QA with optional denoiser off: part 1 shots 5,10,11 and part 2 shot 4, before latest visual changes (180×320 stills, not final).
+- ✅ Source-aware cache and PNG checkpoint validation: 2 Python tests passed.
+- ✅ Syntax check for all source modules and render_all.sh.
+- ✅ Both full narration mixes generated with the original recipe. Verified duration, sample rate, shot count, non-silence, finite waveform samples and peaks ~0.95 after normalization.
+- ✅ Rope attachment and gradual hand fade implemented; Blender scene tests verified cord attachment and both hand meshes reaching zero opacity. Moving-shot visual approval remains pending.
+- ✅ Targeted Part 2 still QA: all seven selected shots and split variant rendered and reviewed, including revised collision/statue/finale framing. Artistic motion and final quality approval remain pending under the full motion task.
+- 🔄 Full shot motion QA, artistic improvements and complete narrated MP4 exports (30 actual frames/sec). Added distance-driven walking/running IK and character-tracking camera; motion tests passed. Verified a 2.000-second, 216×384 motion QA MP4 with 24 actual Blender-rendered frames at 12fps and original narration audio; full movie and final grading remain pending.
+- ✅ Real local API wired to independent UI gateway; abbreviated two-part live smoke rendered actual Blender frames with Kokoro, exported both parts and combined MP4, and verified byte-range retrieval via the gateway. Production browser/Safari and full episode remain pending; arbitrary scripts still unsupported.
+
+### Latest verified results
+- Part 1 narration+sound mix: 62.800 seconds, PCM mono 24 kHz (ffprobe). Part 2 narration+sound mix: 65.667 seconds, PCM mono 24 kHz (ffprobe).
+- Voice smoke: exact am_puck / 1.10 recipe, 3 seconds, output non-silent; bounded CPU threads.
+- Revised bell and fading-hand stills rendered successfully; visual inspection still shows weak grip and hand framing. Bell reframe rendered; it still crops Niko too tightly. Hand reframe remains under review.
+- Split timeline renders both dry/flooded variants. Scene smoke test verified the girl's held paper goes invisible after release; full motion/render and slot alignment remain unverified.
+- Added a pencil, write-to-slot movement, free wish paper and shot audio cache. No change to narration wording or locked character source.
+- Verified: both scripts' narration strings and all of cast.py, hero.py, world.py, bright.py exactly match the uploaded ZIP. No new protagonist, world or voice substituted.
+- Part 2 cached re-render after no-clipping normalization: peak 0.949982 (PCM), verified. Part 1 also verified after normalization: peak 0.950012.
+
+- Eevee Next headless test failed EGL initialization; no faster backend claim. CPU Cycles QA is grainy with denoising off; production requires a denoiser-capable Blender or verified M1 graphics.
+- Remaining artistic defects: final statue staging needs a stronger silhouette and fuller framing. 2027 moved to composited text, not fireworks physically forming digits. Low-resolution Cycles stills remain visibly grainy. Do not treat QA as production approval.
+
+### Current animation/export milestone
+- Three analytic gait tests, two checkpoint tests and two streaming-export tests passed (7 total). Blender scene tests separately passed ground clearance, bell cord attachment and both hands fading to zero.
+- Streaming compositing sends actual PNG frames to FFmpeg, verifies audio/video streams, dimensions, native frame rate, frame count and timing, and atomically publishes only validated exports. Missing or corrupt frames fail; partial clips must be explicitly labeled previews.
+- Camera-only story changes preserve the exact approved narration. No cast/hero/world source changes. Tracking camera follows Niko’s actual root trajectory; final statue composition still needs work.
+
+### Local API milestone
+- Real v1 job adapter: loopback only, persistent job IDs and request deduplication, exclusive worker, checkpoint-aware resume and clean retry. Status reports actual line/frame counts and only reports ready files after export verification.
+- Engine capability is explicitly approved-episode-only; accepts the exact canonical narration with locked presets, 60-second target (actual duration follows speech). No arbitrary prompt compiler.
+- 10 Python tests pass. Live smoke: two 2-second test-only scene programs, genuinely rendered by Blender at 2fps and 144×256, approved Kokoro voice and real FFmpeg assembly. Both direct API and independent UI HTTP gateway passed end-to-end including 206 range. These fixtures are not the final episode.
+- Recovery state and checkpoint retention/clean retry covered by state-only tests; full interrupted render/restart exercise and Safari playback still pending.
+- Final shot reblocked: Niko and the bronze statue both visible from head to feet; supporting residents moved behind them. Actual 270×480, 32-sample still reviewed. Grain and final animated review remain pending.
