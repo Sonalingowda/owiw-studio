@@ -1,0 +1,721 @@
+{
+  "title": "THE TOWN THAT CHOOSES WHO ENTERS 2027",
+  "part": 2,
+  "shots": [
+    {
+      "say": "Turns out, you could only enter the new year with someone who chose you back.",
+      "mood": "hook",
+      "seconds": 5,
+      "cam": {
+        "from": [
+          -2.5,
+          -6.5,
+          2.4
+        ],
+        "look": [
+          0,
+          5,
+          2.5
+        ],
+        "lens": 32,
+        "to": [
+          -1.8,
+          -5.6,
+          2.3
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.7,
+            1,
+            0
+          ],
+          "act": "hold_up",
+          "expr": "happy",
+          "face": 3.14,
+          "ticket": "ELIAS"
+        },
+        {
+          "who": "sweeper",
+          "at": [
+            0.7,
+            1,
+            0
+          ],
+          "act": "hold_up",
+          "expr": "happy",
+          "face": 3.14,
+          "ticket": "NIKO"
+        }
+      ],
+      "night": true,
+      "gate": true,
+      "gate_open": true
+    },
+    {
+      "say": "My girlfriend had chosen her ex. Her ex had chosen another girl.",
+      "mood": "betray",
+      "seconds": 4,
+      "cam": {
+        "from": [
+          0,
+          -5.2,
+          2.1
+        ],
+        "look": [
+          0,
+          0,
+          1.4
+        ],
+        "lens": 42,
+        "to": [
+          0.25,
+          -4.6,
+          2.0
+        ]
+      },
+      "actors": [
+        {
+          "who": "mara",
+          "at": [
+            -1.2,
+            0,
+            0
+          ],
+          "act": "hold_up",
+          "expr": "worried",
+          "ticket": "ARJUN",
+          "ticket_state": "black"
+        },
+        {
+          "who": "arjun",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "act": "hold_up",
+          "expr": "worried",
+          "ticket": "OTHER",
+          "ticket_state": "black"
+        },
+        {
+          "who": "other",
+          "at": [
+            1.2,
+            0,
+            0
+          ],
+          "act": "hold",
+          "expr": "neutral",
+          "ticket": ""
+        }
+      ],
+      "night": true,
+      "crowd": 4
+    },
+    {
+      "say": "And that girl? She'd chosen someone else.",
+      "mood": "shock",
+      "seconds": 3,
+      "cam": {
+        "from": [
+          0,
+          -5.2,
+          2.1
+        ],
+        "look": [
+          0,
+          0,
+          1.4
+        ],
+        "lens": 42,
+        "to": [
+          0.25,
+          -4.6,
+          2.0
+        ]
+      },
+      "actors": [
+        {
+          "who": "arjun",
+          "at": [
+            -0.65,
+            0.1,
+            0
+          ],
+          "act": "idle",
+          "expr": "surprised"
+        },
+        {
+          "who": "other",
+          "at": [
+            0.65,
+            0,
+            0
+          ],
+          "act": "hold_up",
+          "expr": "happy",
+          "ticket": "SOMEONE ELSE",
+          "ticket_state": "black"
+        }
+      ],
+      "night": true,
+      "crowd": 4
+    },
+    {
+      "say": "Meanwhile, the old man and I stepped through the golden door.",
+      "mood": "reveal",
+      "seconds": 4,
+      "cam": {
+        "from": [
+          0,
+          -6.3,
+          2.3
+        ],
+        "look": [
+          0,
+          4.8,
+          2.5
+        ],
+        "lens": 32,
+        "to": [
+          0,
+          -4.8,
+          2.3
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.65,
+            1,
+            0
+          ],
+          "act": "walk",
+          "expr": "surprised",
+          "to": [
+            -0.65,
+            6.0,
+            0
+          ]
+        },
+        {
+          "who": "sweeper",
+          "at": [
+            0.65,
+            1,
+            0
+          ],
+          "act": "walk",
+          "expr": "happy",
+          "to": [
+            0.65,
+            6.0,
+            0
+          ]
+        }
+      ],
+      "night": true,
+      "gate": true,
+      "gate_open": true
+    },
+    {
+      "say": "I thought we'd entered another town. But there were skyscrapers, private gardens, sports cars and a mansion bigger than our entire neighborhood.",
+      "mood": "reveal",
+      "seconds": 8,
+      "cam": {
+        "from": [
+          7,
+          -10,
+          6
+        ],
+        "look": [
+          0,
+          11,
+          4
+        ],
+        "lens": 30,
+        "to": [
+          3,
+          -6,
+          4
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.7,
+            0,
+            0
+          ],
+          "act": "look_up",
+          "expr": "surprised",
+          "face": 3.14
+        },
+        {
+          "who": "sweeper",
+          "at": [
+            0.7,
+            0,
+            0
+          ],
+          "act": "point",
+          "expr": "happy",
+          "face": 3.14
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "Then the old man took off his dusty jacket. Underneath, he was wearing a perfectly tailored suit.",
+      "mood": "reveal",
+      "seconds": 5,
+      "cam": {
+        "from": [
+          0,
+          -5.2,
+          2.1
+        ],
+        "look": [
+          0,
+          0,
+          1.4
+        ],
+        "lens": 42,
+        "to": [
+          0.25,
+          -4.6,
+          2.0
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.7,
+            0,
+            0
+          ],
+          "act": "idle",
+          "expr": "surprised"
+        },
+        {
+          "who": "owner",
+          "at": [
+            0.7,
+            0,
+            0
+          ],
+          "act": "idle",
+          "expr": "happy",
+          "jacket_reveal": true
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "I've owned this city for years. Every New Year's Eve, I dress as a street sweeper to see how people treat me when they think I have nothing.",
+      "mood": "reveal",
+      "seconds": 9,
+      "cam": {
+        "from": [
+          0,
+          -5.2,
+          2.1
+        ],
+        "look": [
+          0,
+          0,
+          1.4
+        ],
+        "lens": 42,
+        "to": [
+          0.25,
+          -4.6,
+          2.0
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.65,
+            0,
+            0
+          ],
+          "act": "idle",
+          "expr": "surprised"
+        },
+        {
+          "who": "owner",
+          "at": [
+            0.65,
+            0,
+            0
+          ],
+          "act": "point",
+          "expr": "happy"
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "You were the first person who chose me.",
+      "mood": "soft",
+      "seconds": 3,
+      "cam": {
+        "from": [
+          0,
+          -5.2,
+          2.1
+        ],
+        "look": [
+          0,
+          0,
+          1.4
+        ],
+        "lens": 42,
+        "to": [
+          0.25,
+          -4.6,
+          2.0
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.65,
+            0,
+            0
+          ],
+          "act": "idle",
+          "expr": "happy"
+        },
+        {
+          "who": "owner",
+          "at": [
+            0.65,
+            0,
+            0
+          ],
+          "act": "nod",
+          "expr": "happy"
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "He handed me a golden key. He'd named me the heir to his entire billion-dollar fortune.",
+      "mood": "joy",
+      "seconds": 6,
+      "cam": {
+        "from": [
+          0,
+          -5.2,
+          2.1
+        ],
+        "look": [
+          0,
+          0,
+          1.4
+        ],
+        "lens": 42,
+        "to": [
+          0.25,
+          -4.6,
+          2.0
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.65,
+            0,
+            0
+          ],
+          "act": "reach",
+          "expr": "surprised",
+          "key": true
+        },
+        {
+          "who": "owner",
+          "at": [
+            0.65,
+            0,
+            0
+          ],
+          "act": "reach",
+          "expr": "happy"
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "Nobody back home knew.",
+      "mood": "mystery",
+      "seconds": 2,
+      "cam": {
+        "from": [
+          3,
+          -12,
+          5
+        ],
+        "look": [
+          0,
+          9,
+          3
+        ],
+        "lens": 32,
+        "to": [
+          2,
+          -10,
+          4
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            0,
+            1,
+            0
+          ],
+          "act": "idle",
+          "expr": "happy",
+          "face": 3.14
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "The next morning, my girlfriend texted me.",
+      "mood": "calm",
+      "seconds": 3,
+      "cam": {
+        "from": [
+          1,
+          -5.2,
+          2.2
+        ],
+        "look": [
+          0,
+          1.45,
+          1.65
+        ],
+        "lens": 43,
+        "to": [
+          0.6,
+          -4.5,
+          2
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            0,
+            1.4,
+            0
+          ],
+          "act": "phone",
+          "expr": "neutral",
+          "phone": true
+        }
+      ],
+      "night": true,
+      "ticket_set": "interior"
+    },
+    {
+      "say": "Babe, I'm so sorry. Can you come pick me up?",
+      "mood": "betray",
+      "seconds": 4,
+      "cam": {
+        "from": [
+          0,
+          -4.3,
+          1.7
+        ],
+        "look": [
+          0,
+          0,
+          1.55
+        ],
+        "lens": 51,
+        "to": [
+          0,
+          -3.9,
+          1.65
+        ]
+      },
+      "actors": [],
+      "night": true,
+      "ticket_set": "interior",
+      "message": [
+        "Babe, I\u2019m so sorry.",
+        "Can you come",
+        "pick me up?"
+      ]
+    },
+    {
+      "say": "I looked at the fleet of cars outside my new home.",
+      "mood": "calm",
+      "seconds": 4,
+      "cam": {
+        "from": [
+          3,
+          -6,
+          2.7
+        ],
+        "look": [
+          0,
+          0,
+          1.2
+        ],
+        "lens": 31,
+        "to": [
+          1.8,
+          -5.5,
+          2.4
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            0,
+            -0.3,
+            0
+          ],
+          "act": "look",
+          "expr": "happy",
+          "face": 3.14
+        }
+      ],
+      "night": true,
+      "ticket_set": "estate"
+    },
+    {
+      "say": "And replied\u2026",
+      "mood": "mystery",
+      "seconds": 1.6,
+      "cam": {
+        "from": [
+          0.5,
+          -4.5,
+          2
+        ],
+        "look": [
+          0,
+          1.4,
+          1.7
+        ],
+        "lens": 48,
+        "to": [
+          0.3,
+          -4,
+          2
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            0,
+            1.4,
+            0
+          ],
+          "act": "phone",
+          "expr": "happy",
+          "phone": true
+        }
+      ],
+      "night": true,
+      "ticket_set": "interior"
+    },
+    {
+      "say": "I hope you understand.",
+      "mood": "reveal",
+      "seconds": 3,
+      "cam": {
+        "from": [
+          0,
+          -4.1,
+          1.7
+        ],
+        "look": [
+          0,
+          0,
+          1.55
+        ],
+        "lens": 51,
+        "to": [
+          0,
+          -3.8,
+          1.65
+        ]
+      },
+      "actors": [],
+      "night": true,
+      "ticket_set": "interior",
+      "message": [
+        "I hope you",
+        "understand."
+      ],
+      "reply": true
+    },
+    {
+      "say": "",
+      "mood": "soft",
+      "seconds": 3.5,
+      "cam": {
+        "from": [
+          3.7,
+          -5.8,
+          2.3
+        ],
+        "look": [
+          0,
+          1.0,
+          2.0
+        ],
+        "lens": 35,
+        "to": [
+          3.3,
+          -5.2,
+          2.3
+        ]
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            0,
+            1.4,
+            0
+          ],
+          "act": "idle",
+          "expr": "happy",
+          "face": 1.8
+        }
+      ],
+      "night": true,
+      "ticket_set": "interior",
+      "final_phone": true,
+      "card": "She chose her past. He inherited his future.",
+      "final_silent": true
+    }
+  ]
+}

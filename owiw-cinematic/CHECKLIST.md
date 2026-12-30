@@ -76,59 +76,9 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - ✅ Completed — Avatar choice and source included in shot cache key; distinct keys verified.
 - ✅ Completed — Owner approved Niko V2 on 2026-12-30; candidate is default on review branch, legacy fallback tested.
 - ✅ Completed — Technical motion smoke test exported: 48 unique frames, 24 fps, 270×480, 2 seconds. All 31 Niko action poses use rigid legs (owner requested no knee bending); analytic gait tests pass. Updated clip pending owner motion approval.
-- ✅ Completed — Seven supporting/resident variants now use one-piece hip-only legs; Blender tested all 31 actions per variant and 25 walking poses for valid support contact. Original Niko geometry unchanged.
-- 🔄 In Progress — Procedural cobblestone, stone, wood and stucco materials, shop facade geometry, benches, dusk lighting and crowd blocking implemented in persistent square. Real 360×640 establishing and shop-facing draft stills rendered. Native 1080×1920, 128-sample Cycles establishing still completed in 10m 16.62s on cloud CPU. Shop view crops shoes; automated framing check did not pass. Noise remains without OIDN; mountains overly geometric. Interiors and final art approval pending.
-- 🔄 In Progress — Single-piece supporting-cast motions tested; Niko ground contact, bell attachment, hand fade and all 31 action regression checks passed. Full multi-shot motion review and denoiser verification pending.
-- ⬜ Pending — Verify narration preset, captions, and real MP4 export with revised assets; check full suite and local M1 performance.
-- ✅ Completed — Integrated candidate engine and UI on isolated review branch; real new single-script and approved two-part API smoke passed, including MP4 retrieval. Main/Claude branch is unchanged.
-- ⬜ Pending — Generate and inspect a full episode before delivery.
+- ⬜ Pending — Supporting cast redesign and coherent town redesign after approval.
 
-Review milestone: 7/11 tasks (64%); the total expanded to cover the remaining production work. Not a whole-project completion percentage.
+Candidate milestone: 5/6 tasks (83%); not a whole-project or episode completion percentage.
 
-2026-12-30: Requested full visual fixes. Rendering workspace failed to connect after waiting; GitHub confirmed the last tested revision is intact. No untested engine or asset changes made. Resume the blocked tasks when Blender execution is available.
-
-2026-12-31: Native establishing still verified as a valid 1080×1920 PNG, directly output by show.py (frame 27 of a two-second test). No upscaling or image synthesis. SHA-256 5df23b7080bb740c09b0bae3f0c191f0f65c67f47f37e6c4b34a9dbaba85a293. Actual 10m16.62s render time is a cloud CPU result, not an M1 estimate. Still-only verification; complete episode not rendered.
-
-
-## 2026-12-31 — New Year town aerial review
-- Verified 140 existing house positions are identical between day and night; 1,064 instanced street bulbs, connected streets and seven animated firework groups; festival scene integration and Python syntax checks passed.
-- Rendered an actual native 1440×900 Cycles still at frame 46, 48 samples, no denoiser, with the isolated block-v2 Niko avatar unchanged. Wide framing is for town inspection, not episode export.
-- Remaining: detailed outskirts, interiors, street-level visual reviews and full motion/episode validation. Town milestone is not marked complete; overall checklist remains 6/11.
-
-
-## 2026-12-31 — New Year street-level review
-- Verified actual 720×1280 native portrait Cycles frame 46 from new_year_street_review.json; 48 samples, 58.10 seconds render time, PNG verified and visually inspected. Niko block-v2 geometry untouched. Same persistent town used from a lower camera, foreground Niko and 15 supporting residents.
-- Denoiser unavailable in this Blender build; 24-sample denoise attempt failed, rerender succeeded without denoising. Residual grain and simplistic mountain silhouettes remain. This is an inspection still, not a motion or final episode test. Overall milestone remains 6/11.
-
-
-## 2026-12-31 — New Year street motion review
-- Reusable tracking-shot fixture and silent QA encoder: `stories/new_year_motion_review.json`, `review_festival_motion.py`. Niko remains unchanged; 4 moving characters, independent crowd reactions and fireworks.
-- Blender integration test `tests/festival_motion_scene.py` passed on all 48 timeline frames: rigid hip-only legs, floor support, four walking paths, minimum actor-root separation 1.63 m, minimum Niko framing margin 3.7%, exact tracking offset and eased camera translation.
-- Actual 48 unique Blender-rendered 270×480 PNGs at 24 fps; FFmpeg encoded and ffprobe decoded 48 frames, 2.000 s, silent, native size, no frame interpolation. Low 6-sample Cycles quality; FFmpeg spatial nlmeans for review only, visible residual grain. Three sampled decoded frames inspected. No narrator settings altered, no full episode or final resolution validated. Overall checklist remains 6/11.
-- Reproduce from `owiw-cinematic/`: set `OWIW_FPS=24 OWIW_W=270 OWIW_H=480 OWIW_SAMPLES=6 OWIW_DENOISE=0 OWIW_NIKO_AVATAR=block-v2`; pass `[2]` JSON duration file to `show.py` with the fixture and frame directory, then `python review_festival_motion.py <frame-directory> <preview.mp4>`. Run the scene test with Blender background mode and `OWIW_FPS=24`.
-
-
-## 2026-12-31 — Cinematic terrain and continuity review
-- Verified real Blender Cycles frame: 720×1280, frame 46, 96 samples, 2m40.11s on cloud CPU; opt-in subtle compositor glow, no OIDN available on this build. Not an image-generation asset. No full-resolution performance claim for M1.
-- Replaced simple cone mountains with deterministic irregular terrain mesh and rock/snow material zones; softened daylight lighting. Preserved town placement and character/voice presets.
-- Optional world_start offset maintains world and actor time across cuts; two-shot review fixture demonstrates shared timeline. Verified coincident poses and firework positions at the cut instant, not yet rendered as a complete two-shot video.
-- Landscape and festival scene regressions passed (140 houses, 1,064 bulbs, seven firework groups); two cache tests passed. Glow included in cache/signature. Approved narrator settings preserved.
-- Remaining: render and watch the actual two-shot sequence, full episode, verify end-to-end audio and Mac performance. Overall review completion unchanged (6/11).
-
-
-## 2026-12-31 — Local studio integration
-- Verified two-shot review: 96 distinct Blender PNGs, 270×480, 24fps, four seconds, encoded MP4 decoded with exact count. Cut boundary and four decoded frames inspected; residual grain, no audio in this motion review. New review encoder rejects missing or duplicate frames (3 unit tests).
-- Restored full native-resolution make.py pipeline from cinematic-engine, secure pinned model downloads, and integrated loudness check. Preserved approved am_puck / 1.10 and existing pacing. Fixed compiled text mood and travel/actor blocking. Actual new text smoke: 19 rendered frames, 90×160 at 12fps, 1.583s, original narration with estimated captions, encoded -14.79 LUFS, 16.40s on cloud CPU. Native final default 1080×1920/30fps/128 samples.
-- Integrated existing scene compiler and studio-ui gateway into the isolated review branch; supported Narration/Visual scripts, single and two parts, true progress, recovery, downloads. Restored footprint geometry; corrected foot contact for rigid hip-only legs; all five example scenes built successfully in Blender. Not a generic prompt engine: unsupported directions are rejected, not fabricated. No paid API.
-- 30 engine unit tests, 9 gateway tests, 6 JS model tests passed. Real abbreviated two-part API smoke plus separate new single-script API smoke completed with Blender, Kokoro, FFmpeg and MP4 byte-range retrieval. Landscape regression passed after integration. These are QA, not final episode exports. UI still requires browser/Mac playback verification.
-- Added same-checkout launch_studio.sh and LOCAL_STUDIO.md. Default launcher preview 270×480/24fps; --final native 1080×1920/30fps. Models are not committed. Current frame caches remain for recovery; storage/performance on M1 still unverified. Full episode visual QA, denoising and render time remain pending.
-- Review milestone: 7/11 tasks verified (64% rounded); isolated integration complete, no main/Claude branch merge. Not whole-project completion.
-
-
-## 2026-12-31 — Storage and Mac compatibility
-- Added 5 GiB minimum free-space guard in CLI/API and before each Blender frame. Low-space unit test confirms existing checkpoints are preserved; invalid threshold test passed. 32 engine tests passed.
-- Launcher defaults to removing only generated source frames after a verified part export, retaining incomplete checkpoints and finished MP4s. Resume verifies and skips already-completed outputs. Part-level cleanup, not per-shot release; full live cleanup/recovery not verified. The live smoke's first attempt correctly hit the 5 GiB guard on a 4.9 GiB temporary filesystem; subsequent run was blocked by environment safety review of dependency telemetry. No production test claimed.
-- Removed API's Python 3.11-only hashlib.file_digest call in favor of the existing streaming SHA-256 helper, compatible with Python 3.10. Reordered actual narration/animation stages.
-- Generated both approved episode audio mixes with preserved am_puck / 1.10: 62.60s and 64.56s; measured -14.8 and -14.6 LUFS (FFmpeg ebur128). Not a full video render. Mac performance remains unverified.
-
-- Privacy follow-up: explicitly request ONNX Runtime's telemetry opt-out before a voice session and during preflight/launcher startup. Mock-based assertion and Python/shell syntax checks passed. Runtime network behavior and live cleanup still need verification; no additional live inference attempted after the safety block.
+## Locked golden-ticket New Year episode — 31 Dec 2026
+See [TICKET_EPISODE.md](TICKET_EPISODE.md) for the 7-task checklist, tests, render command, and explicit remaining blockers. 4/7 completed (57%); no finished episode claimed. Approved script preserved; prior Erases Its Past scripts retained.

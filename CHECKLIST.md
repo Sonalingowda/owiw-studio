@@ -82,3 +82,7 @@ See [owiw-cinematic/CHECKLIST.md](owiw-cinematic/CHECKLIST.md). The original eng
 - Launcher defaults to removing only generated source frames after a verified part export, retaining incomplete checkpoints and finished MP4s. Resume verifies and skips already-completed outputs. Part-level cleanup, not per-shot release; full live cleanup/recovery not verified. The live smoke's first attempt correctly hit the 5 GiB guard on a 4.9 GiB temporary filesystem; subsequent run was blocked by environment safety review of dependency telemetry. No production test claimed.
 - Removed API's Python 3.11-only hashlib.file_digest call in favor of the existing streaming SHA-256 helper, compatible with Python 3.10. Reordered actual narration/animation stages.
 - Generated both approved episode audio mixes with preserved am_puck / 1.10: 62.60s and 64.56s; measured -14.8 and -14.6 LUFS (FFmpeg ebur128). Not a full video render. Mac performance remains unverified.
+
+
+## 31 Dec 2026 — locked golden-ticket New Year episode
+New default: **The Town That Chooses Who Enters 2027**. Exact spoken dialogue stored in two JSONs; prior story retained. See `owiw-cinematic/TICKET_EPISODE.md` for 4/7 verified tasks (57%), actual still review, 35 passing unit tests, all 29 scene builds and the full-render/audio blockers. No finished MP4 claimed.

@@ -112,3 +112,7 @@ Native review still: 1080×1920, 128 Cycles samples, 10m16.62s cloud CPU; native
 - Generated both approved episode audio mixes with preserved am_puck / 1.10: 62.60s and 64.56s; measured -14.8 and -14.6 LUFS (FFmpeg ebur128). Not a full video render. Mac performance remains unverified.
 
 - Privacy follow-up: explicitly request ONNX Runtime's telemetry opt-out before a voice session and during preflight/launcher startup. Mock-based assertion and Python/shell syntax checks passed. Runtime network behavior and live cleanup still need verification; no additional live inference attempted after the safety block.
+
+
+## 31 Dec 2026 — locked golden-ticket New Year episode
+New default: **The Town That Chooses Who Enters 2027**. Exact spoken dialogue stored in two JSONs; prior story retained. See `owiw-cinematic/TICKET_EPISODE.md` for 4/7 verified tasks (57%), actual still review, 35 passing unit tests, all 29 scene builds and the full-render/audio blockers. No finished MP4 claimed.

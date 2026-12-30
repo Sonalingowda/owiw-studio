@@ -12,12 +12,15 @@ ROOT=Path(__file__).resolve().parent
 PRESETS=dict(character='niko',town='owiw-town',visual_style='owiw-cinematic',narrator='niko-approved')
 STAGES=('script','scenes','narration','animation','editing','export')
 ID=re.compile(r'[A-Za-z0-9_-]{1,80}')
-TITLE='The Town That Erases Its Past'
-FILES=[ROOT/'stories'/f'erases_part{i}.json' for i in (1,2)]
+TITLE='THE TOWN THAT CHOOSES WHO ENTERS 2027'
+FILES=[ROOT/'stories'/f'town_chooses_2027_part{i}.json' for i in (1,2)]
+LEGACY_FILES=[ROOT/'stories'/f'erases_part{i}.json' for i in (1,2)]
 LIMIT=512*1024
 
-def canonical():
-    return TITLE+'\n\n'+'\n\n'.join(f'PART {i}\n'+'\n'.join(s['say'] for s in json.loads(p.read_text())['shots']) for i,p in enumerate(FILES,1))
+def canonical(files=None,title=None):
+    files=FILES if files is None else files
+    title=TITLE if title is None else title
+    return title+'\n\n'+'\n\n'.join(f'PART {i}\n'+'\n'.join(s['say'] for s in json.loads(p.read_text())['shots'] if s['say']) for i,p in enumerate(files,1))
 def normalize(s):return re.sub(r'\s+',' ',s.strip()).casefold()
 def preflight():
     try:
@@ -47,6 +50,9 @@ def plan(payload):
     if normalize(script)==normalize(canonical()):
         if mode!='two_part' or duration!=60:raise ValueError('Approved episode requires two parts and the 60-second target.')
         return [json.loads(p.read_text()) for p in FILES]
+    if all(p.is_file() for p in LEGACY_FILES) and normalize(script)==normalize(canonical(LEGACY_FILES,'The Town That Erases Its Past')):
+        if mode!='two_part' or duration!=60:raise ValueError('Approved episode requires two parts and the 60-second target.')
+        return [json.loads(p.read_text()) for p in LEGACY_FILES]
     return compile_script(script,mode,duration)
 
 def validate(payload):

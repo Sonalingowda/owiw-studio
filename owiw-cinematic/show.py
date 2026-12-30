@@ -1,7 +1,7 @@
 """Scene builder for stories/<episode>.json. One shot = one camera setup in the persistent world."""
 import bpy, math, random, sys, os, json
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-import cast, stage, world, footprints
+import cast, stage, world, footprints, ticket_world
 from mathutils import Vector
 from pipeline_utils import valid_png, require_free_space
 from motion import step_target, solve_leg, rigid_leg_pose
@@ -25,8 +25,10 @@ def kf(o, f, *paths):
 
 def make_actor(a, i):
     if a['who'] == 'girl': c = cast.Character('girl', (0, 0, 0), 0, world.GIRL)
+    elif a['who'] in ticket_world.ROLES: c = cast.Character(a['who'], (0,0,0), 0, ticket_world.ROLES[a['who']])
     elif a['who'] == 'res': c = world.resident(a.get('id', i), (0, 0, 0), 0)
     else: c = cast.Character(a['who'], (0, 0, 0), 0)
+    ticket_world.role(c,a)
     if a.get('worker'):
         hat = mat('f5c518', .3); vest = mat('ff6a12', .6, emit=.15)
         ball((0, .02, .72), .4, hat, c.head).scale = (.42, .40, .30); box((0, -.04, .69), (.86, .84, .06), hat, c.head, .025)
@@ -159,6 +161,14 @@ def pose(c, a, f, t, u, i):
         k = ease(u * 1.3); c.shoulders[1].rotation_euler.x = -1.9 * k; c.elbows[1].rotation_euler.x = -.25; lean = .12 * k
     elif act == 'whisper': lean = .28; head[2] = a.get('turn', .3)
     elif act == 'look_up': head[0] = -.32
+    if a.get('broom'):
+        c.shoulders[1].rotation_euler.x = -.25 + .18*math.sin(t*3)
+        c.elbows[1].rotation_euler.x = -.22
+        c.shoulders[1].rotation_euler.y = .25*math.sin(t*3)
+    if a.get('lean_toward'):
+        head[2]=float(a['lean_toward'])*ease(u)
+    if a.get('jacket_reveal'):
+        c.shoulders[0].rotation_euler.x=-.9*math.sin(math.pi*u);c.shoulders[1].rotation_euler.x=-.9*math.sin(math.pi*u)
     c.root.location = p; c.root.rotation_euler.z = face
     c.body.location.z = bz; c.body.rotation_euler.x = lean; c.head.rotation_euler = head
     kf(c.root, f, 'location', 'rotation_euler'); kf(c.body, f, 'location', 'rotation_euler'); kf(c.head, f, 'rotation_euler')
@@ -182,7 +192,21 @@ def counter_digits(spec, loc, size, frames):
 
 def build(shot, frames, variant=None):
     stage.reset()
-    T = world.Town(flooded=variant == 'flood', fireworks='wide' if 'wide_fireworks' in shot.get('fx', []) else 'fireworks' in shot.get('fx', []), statue_revealed=shot.get('revealed', False), night=shot.get('night', True))
+    location=shot.get('ticket_set','town')
+    T = world.Town(flooded=variant == 'flood', fireworks='wide' if 'wide_fireworks' in shot.get('fx', []) else 'fireworks' in shot.get('fx', []), statue_revealed=shot.get('revealed', False), night=shot.get('night', True)) if location=='town' else None
+    if location=='party':ticket_world.party()
+    elif location=='estate':ticket_world.estate()
+    elif location=='interior':ticket_world.interior(shot.get('final_phone',False))
+    elif location!='town':raise ValueError('Unknown ticket location '+location)
+    gate=ticket_world.gold_gate() if shot.get('gate') else []
+    if shot.get('message'):ticket_world.message_card(shot)
+    laid_phone=ticket_world.final_phone() if shot.get('final_phone') else None
+    if shot.get('bench'):
+        box((0,0,1.10),(1.5,.65,.12),mat('694b38'),bevel=.045)
+        for x in (-.55,.55):box((x,0,.5),(.13,.5,1.0),mat('3c3341'),bevel=.025)
+    if shot.get('party_window'):
+        for x in (-2.6,2.6):box((x,1.1,2.0),(.20,.22,4.0),mat('493748'),bevel=.035)
+        for z in (.17,3.85):box((0,1.1,z),(5.4,.22,.18),mat('493748'),bevel=.03)
     fx = shot.get('fx', []); secs = frames / FPS
     if 'disaster' in fx: T.disaster()
     if 'wave' in fx:
@@ -205,6 +229,9 @@ def build(shot, frames, variant=None):
     for track in shot.get("tracks",[]): prints.extend(footprints.tracks(track,frames))
     for i, a in enumerate(actors):
         c = make_actor(a, i); people.append((c, a))
+        if 'ticket' in a:ticket_world.ticket(c,a)
+        if a.get('jacket_reveal'):
+            coat=box((0,0,1.58),(.85,.64,.72),cloth('6a5746'),c.body,.09);coat.name='dusty jacket';a['_coat']=coat
         if a.get('paper') or a.get('glow_paper'):
             held = paper(c)
             if a.get('drop_paper'):
@@ -238,9 +265,10 @@ def build(shot, frames, variant=None):
                 nt.links.new(mix.outputs[0], output.inputs['Surface'])
                 fade.append(mix.inputs[0])
     falling = next((c for c, a in people if a['who'] == 'niko' and a.get('act') == 'fall'), None)
-    rope_end = T.rope.data.splines[0].bezier_points[-1]
-    rope_rest = rope_end.co.copy()
-    rope_end.radius = .88
+    if T:
+        rope_end = T.rope.data.splines[0].bezier_points[-1]
+        rope_rest = rope_end.co.copy()
+        rope_end.radius = .88
     props = []
     if 'umbrella' in fx:
         rng = random.Random(12)
@@ -312,15 +340,27 @@ def build(shot, frames, variant=None):
     sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, frames; sc.render.fps = FPS
     cam.data.clip_end = 400
     C = shot['cam']; aim = empty('aim')
+    inserts=ticket_world.insert_tickets(shot) if shot.get('ticket_insert') else []
+    for j,g in enumerate(inserts):
+        spacing, scale = (.42,.57) if len(inserts)>2 else (.65,.80)
+        g.parent=cam;g.location=((j-(len(inserts)-1)/2)*spacing,-.48,-3.0);g.rotation_euler.x=-math.pi/2;g.scale=(scale,)*3
     cam.constraints.new('TRACK_TO').target = aim; cam.constraints[0].track_axis = 'TRACK_NEGATIVE_Z'; cam.constraints[0].up_axis = 'UP_Y'
     if C.get('fstop'):
         cam.data.dof.use_dof = True; cam.data.dof.focus_object = aim; cam.data.dof.aperture_fstop = C['fstop']
     for f in range(1, frames + 1):
         t = (f - 1) / FPS; u = (f - 1) / max(1, frames - 1)
         world_t = t + float(shot.get('world_start', 0))
-        T.update(f, world_t, clock_speed=shot.get('clock_speed', 1.0))
+        if T:T.update(f, world_t, clock_speed=shot.get('clock_speed', 1.0))
+        if laid_phone:
+            q=ease(u/.4);laid_phone.location.z=1.55-.42*q;laid_phone.rotation_euler.x=-math.pi/2*q;kf(laid_phone,f,'location','rotation_euler')
+        for j,door in enumerate(gate):
+            door.rotation_euler.z=(-1 if j==0 else 1)*1.48*ease((u-.15)/.65)
+            if shot.get('gate_open'):door.rotation_euler.z=(-1 if j==0 else 1)*1.48
+            kf(door,f,'rotation_euler')
         for i, (c, a) in enumerate(people):
             pose(c, a, f, world_t, u, i)
+            if a.get('_coat'):
+                coat=a['_coat'];q=ease((u-.30)/.45);coat.location.x=1.2*q;coat.location.z=1.58-.85*q;coat.rotation_euler.y=1.1*q;coat.hide_render=q>.98;kf(coat,f,'location','rotation_euler','hide_render')
             if a.get('footprint') and a.get('act') in ('walk','run'):
                 stride=.54 if a['act']=='walk' else .70
                 d=math.dist(a['at'],c.root.location)/c.root.scale.x

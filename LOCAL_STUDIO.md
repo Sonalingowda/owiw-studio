@@ -26,4 +26,5 @@ python owiw-cinematic/make.py path/to/story.txt --final
 
 The preview quality is explicitly lower than the final quality. The voice identity remains am_puck at pitch 1.10. No ChatGPT account or paid API is used at runtime.
 
-- Privacy follow-up: explicitly request ONNX Runtime's telemetry opt-out before a voice session and during preflight/launcher startup. Mock-based assertion and Python/shell syntax checks passed. Runtime network behavior and live cleanup still need verification; no additional live inference attempted after the safety block.
+### Locked New Year episode (2027 golden tickets)
+The default approved episode now selects **The Town That Chooses Who Enters 2027**. The previous episode remains available through its canonical script. See `owiw-cinematic/TICKET_EPISODE.md` for manual rendering and current QA status. This is a new scene program, not a verified full MP4.

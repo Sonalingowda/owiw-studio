@@ -26,6 +26,10 @@ def narrate(story, work):
     cache = f'{work}/speech-cache'; os.makedirs(cache, exist_ok=True)
     durs, spans, tracks = [], [], []
     for i, s in enumerate(story['shots']):
+        if s.get('final_silent') and not s['say'].strip():
+            secs=math.ceil(s['seconds']*FPS)/FPS
+            durs.append(secs);spans.append((0,0));tracks.append(np.zeros(round(secs*SR)))
+            print(f'NARRATION {i+1}/{len(story["shots"])}: silent {secs:.2f}s',flush=True);continue
         speed, gain, pause = MOOD[s['mood']]
         def speak(sp):
             key = hashlib.sha256(json.dumps([s['say'], VOICE, PITCH, sp, SR, MODEL_SHA256], sort_keys=True).encode()).hexdigest()
@@ -62,7 +66,7 @@ def sound(story, durs, voice):
         if s.get('crowd'): add(a, smooth(noise, 14) * .025 * (1 + np.sin(t * 7) * np.sin(t * 2.3)) * env)
         if 'disaster' in fx or 'wave' in fx: add(a, smooth(rng.standard_normal(m), 220) * .9 * env)
         if 'wave' in fx: add(a, smooth(rng.standard_normal(m), 6) * .07 * env * t / d)
-        if 'fireworks' in fx or 'gold' in fx:
+        if 'fireworks' in fx or 'wide_fireworks' in fx or 'gold' in fx:
             for k in np.arange(.3, d, .8): add(a + k, smooth(rng.standard_normal(SR // 2), 4) * np.exp(-np.arange(SR // 2) / SR * 11) * .2)
         if 'digits' in fx:
             for k in np.arange(0, d, 1.0): add(a + k, tone([1200], .08, .12, 40))
@@ -108,13 +112,17 @@ def compose_frame(s, i, k, count, lead, length, frames, fps=FPS):
         both = Image.new('RGB', (W, H)); both.paste(img.crop(crop), (0, 0)); both.paste(other.crop(crop), (0, H // 2))
         img = both; ImageDraw.Draw(img).line([(0, H // 2), (W, H // 2)], fill='white', width=max(2, W // 150))
         words(img, 'WHAT HAPPENED', int(H * .05), .055, False); words(img, 'WHAT ALMOST DID', int(H * .55), .055, False)
-    t = (k / fps - lead) / length; acc = 0; ws = s['say'].split(); total = sum(len(w) + 2 for w in ws)
+    u = k / count
+    black=bool(s.get('blackout') and u>s['blackout'])
+    if black:img=Image.new('RGB',(W,H))
+    t = (k / fps - lead) / length if length>0 else -1; acc = 0; ws = s['say'].split(); total = sum(len(w) + 2 for w in ws)
     for w in ws:
         if acc / total <= t < (acc + len(w) + 2) / total: bigword(img, w.strip('.,!?:'), int(H * .60))
         acc += len(w) + 2
     u = k / count
-    if s.get('blackout') and u > s['blackout']:
-        img = Image.new('RGB', (W, H)); words(img, s['card'].split('\n')[0], int(H * .44), .052, False); words(img, s['card'].split('\n')[1], int(H * .54), .09, False)
+    if black:
+        card=s.get('card','').split('\n'); words(img, card[0], int(H * .44), .052, False)
+        if len(card)>1: words(img, card[1], int(H * .54), .09, False)
     elif 'gold' in s.get('fx', []):
         words(img, '2027', int(H*.15), .17, False)
         if s.get('card') and u > .45: words(img, s['card'], int(H*.26), .056, False)
