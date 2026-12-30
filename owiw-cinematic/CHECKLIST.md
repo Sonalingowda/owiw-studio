@@ -99,3 +99,10 @@ Review milestone: 6/11 tasks (55%); the total expanded to cover the remaining pr
 ## 2026-12-31 — New Year street-level review
 - Verified actual 720×1280 native portrait Cycles frame 46 from new_year_street_review.json; 48 samples, 58.10 seconds render time, PNG verified and visually inspected. Niko block-v2 geometry untouched. Same persistent town used from a lower camera, foreground Niko and 15 supporting residents.
 - Denoiser unavailable in this Blender build; 24-sample denoise attempt failed, rerender succeeded without denoising. Residual grain and simplistic mountain silhouettes remain. This is an inspection still, not a motion or final episode test. Overall milestone remains 6/11.
+
+
+## 2026-12-31 — New Year street motion review
+- Reusable tracking-shot fixture and silent QA encoder: `stories/new_year_motion_review.json`, `review_festival_motion.py`. Niko remains unchanged; 4 moving characters, independent crowd reactions and fireworks.
+- Blender integration test `tests/festival_motion_scene.py` passed on all 48 timeline frames: rigid hip-only legs, floor support, four walking paths, minimum actor-root separation 1.63 m, minimum Niko framing margin 3.7%, exact tracking offset and eased camera translation.
+- Actual 48 unique Blender-rendered 270×480 PNGs at 24 fps; FFmpeg encoded and ffprobe decoded 48 frames, 2.000 s, silent, native size, no frame interpolation. Low 6-sample Cycles quality; FFmpeg spatial nlmeans for review only, visible residual grain. Three sampled decoded frames inspected. No narrator settings altered, no full episode or final resolution validated. Overall checklist remains 6/11.
+- Reproduce from `owiw-cinematic/`: set `OWIW_FPS=24 OWIW_W=270 OWIW_H=480 OWIW_SAMPLES=6 OWIW_DENOISE=0 OWIW_NIKO_AVATAR=block-v2`; pass `[2]` JSON duration file to `show.py` with the fixture and frame directory, then `python review_festival_motion.py <frame-directory> <preview.mp4>`. Run the scene test with Blender background mode and `OWIW_FPS=24`.
