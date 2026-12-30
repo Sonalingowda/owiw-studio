@@ -29,7 +29,8 @@ def main():
     p.add_argument('--resume', action='store_true')
     p.add_argument('--encode-only', action='store_true')
     p.add_argument('--captions', type=pathlib.Path, help='Optional exact phrase timing JSON')
-    p.add_argument('--output-size', default='540:960')
+    p.add_argument('--output-size', choices=['540:960','720:1280','1080:1920'], default='540:960')
+    p.add_argument('--interpolate', action='store_true', help='Motion interpolate low-fps source before burning captions; not native animation')
     p.add_argument('--audio-cues', type=pathlib.Path, help='Optional JSON list of local licensed SFX files')
     p.add_argument('--stills', action='store_true')
     args = p.parse_args()
@@ -106,8 +107,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
                 cmd.extend(['-filter_complex',';'.join(filters),'-map','0:v','-map','[a]'])
         black=f",drawbox=x=0:y=0:w=iw:h=ih:color=black:t=fill:enable='gte(t,{sum(durations)-hold:.4f})'" if story.get('black_cut') else ''
         denoise=os.environ.get('OWIW_DENOISE','1.8:1.8:3:3')
-        cmd.extend(['-vf',f'hqdn3d={denoise},scale={args.output_size}:flags=lanczos{black},subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
+        motion=''
+        if args.interpolate and FPS<24:
+            motion=(',minterpolate=fps=24:mi_mode=mci:mc_mode=obmc:me_mode=bidir:'
+                    'me=ds:search_param=8:scd=fdiff:scd_threshold=5,'
+                    f'tpad=stop_mode=clone:stop_duration=0.3,settb=expr=1/24,setpts=N,trim=duration={sum(durations):.9f}')
+        cmd.extend(['-vf',f'hqdn3d={denoise}{motion},scale={args.output_size}:flags=lanczos{black},subtitles=captions.ass,fps=24','-c:v','libx264','-preset','fast','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k','-movflags','+faststart','-shortest',str(args.output.resolve())])
         subprocess.run(cmd,cwd=temp,check=True)
     print(f'Rendered {idx} native frames, {sum(durations):.3f} s: {args.output}')
 
 if __name__=='__main__': main()
+

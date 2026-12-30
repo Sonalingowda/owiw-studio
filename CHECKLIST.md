@@ -2,7 +2,7 @@
 
 Progress = ✅ tasks / every listed status task. Only verified tasks are completed. This is engineering progress, not a monetization or cinematic-quality score.
 
-**Overall: 23/34 completed (67.6%).**
+**Overall: 24/35 completed (68.6%).**
 
 ## Phase 1 — baseline and reproducibility
 - ✅ [01] Inspect prior GitHub and all four supplied ZIPs; compare revisions. Source baseline main 7059f7c, latest sets from task 3; retain approved Niko geometry.
@@ -44,6 +44,7 @@ Progress = ✅ tasks / every listed status task. Only verified tasks are complet
 - ✅ [32] Lightweight confirmed-story test: six previsualization stills and one-second silent clock-square MP4 (24 native frames, 540×960), decoded successfully.
 - ✅ [33] Render both complete first-cut episodes with approved narration, captions and editing. 720 native frames per part at 270×480/12fps, retimed and upscaled to 540×960/24fps H.264/AAC. Both separate files (60.000s and 62.167s) and combined 122.210s review MP4 passed full decoding and non-silent audio checks. Visual polish and human review remain in task 34.
 - ⬜ [34] Final human playback approval, quality review and monetization-safe originality audit.
+- ✅ [35] Produce clean full-HD finishing exports from both approved first cuts. Scene-aware motion interpolation, spatial/temporal denoise, caption/cut protection, constant frame-rate repair and original AAC packet preservation. Both parts and combined export verified with FFmpeg/ffprobe; no native-1080p or full-quality animation claim.
 
 ## Verification log
 - Linux Blender 4.3.2 / FFmpeg: original-story six draft stills, and 35 native frames at 12fps exported to 70 frames at 24fps. Duration 2.9167s; H.264 540×960 and AAC. Full decode succeeded.
@@ -63,3 +64,6 @@ Split-screen motion smoke: six composited PNG frames (180×320, 24 fps) verified
 - Milestone 6: recovered exact local Niko voice (approved reference correlation 0.999958), 12 new takes measured and fitted (no new voice), 20 Python tests, Blender destruction/restoration and two-paper movement tests passed. Full draft render in progress, no finished episode claimed here. Original procedural Foley (no music) and measured-shot phrase estimates added.
 
 - Milestone 7: rendered all 1,440 native frames, assembled both narrations, estimated phrase captions and original Foley, and exported both parts plus combined review MP4. All three decoded without error: 60.000s / 62.167s / 122.210s (including AAC padding). Native 270×480 at 12fps, 3 samples; output 540×960 at 24fps via frame repetition and retiming. Part 1 montage checked, visible grain; no high-end visual quality claim. 20 unit tests passed again. Local M1 and human approval remain pending.
+
+
+- Milestone 8: polished both first-cut MP4s with FFmpeg local denoise, 12→24fps motion-compensated interpolation, Lanczos upscaling to 1080×1920, source-caption-band and exact-cut frame protection. Fixed terminal timestamp gap; 1,440 and 1,492 video frames at constant 24fps; durations 60.000s and 62.1667s. Original AAC packet SHA-256 matches both inputs exactly. Combined film 2,932 frames, 122.2097s including audio padding. Representative comparisons reviewed, 3 new finishing tests passed; 1-second pre-caption interpolation integration test rendered 12 source frames into 24 output frames, decoded. Remaining: native high-quality re-render, more natural character animation, visual QA and M1 validation.

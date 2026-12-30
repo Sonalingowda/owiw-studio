@@ -8,7 +8,7 @@ from retime_narration import plan,link_frames,caption_cues
 from assemble_narration import assemble
 from story_sfx import build
 ROOT=pathlib.Path(__file__).resolve().parent
-def finish(storyfile,preferredfile,takes,source,out,fps=12):
+def finish(storyfile,preferredfile,takes,source,out,fps=12,output_size="540:960",interpolate=False):
     story=json.loads(storyfile.read_text());old=json.loads(preferredfile.read_text());measured=json.loads((takes/'durations.json').read_text())
     verification=json.loads((takes/'verification.json').read_text())
     if verification.get('correlation',0)<.98:raise ValueError('Missing verified approved voice match')
@@ -21,8 +21,11 @@ def finish(storyfile,preferredfile,takes,source,out,fps=12):
     link_frames(source,out/'frames',old,new,fps)
     env=os.environ.copy();env['OWIW_FPS']=str(fps);env.setdefault('OWIW_DENOISE','4:3:6:5')
     output=out/'episode.mp4'
-    subprocess.run([sys.executable,str(ROOT/'render_supplied.py'),str(storyfile),str(tf),str(out/'narration.wav'),str(out/'frames'),str(output),'--encode-only','--captions',str(out/'captions.json'),'--audio-cues',str(out/'cues.json')],check=True,env=env)
+    cmd=[sys.executable,str(ROOT/'render_supplied.py'),str(storyfile),str(tf),str(out/'narration.wav'),str(out/'frames'),str(output),'--encode-only','--captions',str(out/'captions.json'),'--audio-cues',str(out/'cues.json'),'--output-size',output_size]
+    if interpolate: cmd.append('--interpolate')
+    subprocess.run(cmd,check=True,env=env)
     return output
 if __name__=='__main__':
- p=argparse.ArgumentParser(description=__doc__);p.add_argument('story',type=pathlib.Path);p.add_argument('preferred',type=pathlib.Path);p.add_argument('takes',type=pathlib.Path);p.add_argument('source',type=pathlib.Path);p.add_argument('output',type=pathlib.Path);p.add_argument('--fps',type=int,choices=[12,24],default=12);a=p.parse_args()
- print(finish(a.story,a.preferred,a.takes,a.source,a.output,a.fps))
+ p=argparse.ArgumentParser(description=__doc__);p.add_argument('story',type=pathlib.Path);p.add_argument('preferred',type=pathlib.Path);p.add_argument('takes',type=pathlib.Path);p.add_argument('source',type=pathlib.Path);p.add_argument('output',type=pathlib.Path);p.add_argument('--fps',type=int,choices=[12,24],default=12);p.add_argument('--output-size',choices=['540:960','720:1280','1080:1920'],default='540:960');p.add_argument('--interpolate',action='store_true');a=p.parse_args()
+ print(finish(a.story,a.preferred,a.takes,a.source,a.output,a.fps,a.output_size,a.interpolate))
+
