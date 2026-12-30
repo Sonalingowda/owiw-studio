@@ -26,11 +26,20 @@ class ScriptCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(ScriptError, r"unknown action 'teleport'.*walk.*phone"):
             parse_text("[teleport] niko | town square | wide\nNIKO: No.")
 
-    def test_validator_reports_script_errors(self):
-        story = parse_text("[stand] niko | town square | medium\nNIKO: Niko is 12 years old and is dating a resident.")
-        errors = validate_story(story)
-        self.assertTrue(any("age reference" in e for e in errors))
-        self.assertTrue(any("romance" in e for e in errors))
+    def test_validator_accepts_relationships_and_story_specific_age(self):
+        text = "[write] niko | town square | medium\nNIKO: I wrote my girlfriend's name. We had been together for 5 years."
+        story = parse_text(text)
+        self.assertEqual(validate_story(story, text), [])
+        text = "NIKO: At 25 years old, Niko rang in the new year with his girlfriend."
+        self.assertEqual(validate_story(parse_text(text), text), [])
+
+    def test_validator_still_rejects_invalid_technical_fields(self):
+        story = parse_text("NIKO: Hello.")
+        story["shots"][0]["say"] = ""
+        self.assertTrue(any("missing narration" in e for e in validate_story(story)))
+        story["shots"][0]["say"] = "A very long narration that does not fit."
+        story["shots"][0]["seconds"] = 1
+        self.assertTrue(any("too long" in e for e in validate_story(story)))
 
     def test_validator_reports_unknown_location_and_character(self):
         story = parse_text("[stand] niko | town square | medium\nNIKO: Hello.")

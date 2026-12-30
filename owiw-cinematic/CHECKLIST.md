@@ -25,7 +25,7 @@ Historical Claude push: ⚠️ Blocked (403). ChatGPT continuation is on cinemat
 | Item | Status | Evidence |
 |---|---|---|
 | Plain-text script parser | ✅ | `script/parser.py`; blank lines split shots, `NIKO:` and untagged lines are narration, bracketed directions compile to scene JSON. |
-| Validation | ✅ | `python3 script/check.py file.txt`; unknown actions/characters/locations, missing or overlong narration, Niko age references and Niko romance fail non-zero. |
+| Validation | ✅ | `python3 script/check.py file.txt`; unknown actions/characters/locations, and missing or overlong narration fail non-zero. Story-specific ages, relationship and genre terms are not technical errors. |
 | Common action library | ✅ | `show.py:pose`; 23 public actions have keyed pose branches and `tests/test_action_library.py`. |
 | Per-shot cache | ✅ | `script/cache.py`; checkpoints live under `work/<slug>/shots/<shot_id>/` and retain prior frames. |
 | One-command entry point | 🔄 | `python3 make.py script.txt --preview` / `--final`; Blender and Kokoro export integration remains environment-dependent. |
