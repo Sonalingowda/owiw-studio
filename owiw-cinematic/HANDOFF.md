@@ -66,3 +66,5 @@ The new compiler preserves the locked `am_puck`/1.10 narrator settings in the re
 
 ## Candidate cast and town review (2026-12-31)
 The isolated review branch has knee-free supporting cast and persistent square material/lighting upgrades. Niko's approved avatar source and narrator are unmodified. See NIKO_AVATAR_REVIEW.md for actual renderer commands and CHECKLIST.md for completed tests. Do not treat the still-only review or incomplete MP4 assembly as an integrated production-ready video generator. Next: assess high-resolution frames, refine interior art, verify moving shots, production denoising and M1, restore full assembly on the chosen engine branch and verify UI integration.
+
+Native review still: 1080×1920, 128 Cycles samples, 10m16.62s cloud CPU; native PNG verified, not an episode. Remaining issues: OIDN unavailable here, residual grain, simplistic mountains, shop-facing angle crops shoes, no final motion or M1 validation. Keep final sample override explicit until production configuration and performance are validated.
