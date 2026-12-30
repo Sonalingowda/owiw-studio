@@ -68,3 +68,14 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - 10 Python tests pass. Live smoke: two 2-second test-only scene programs, genuinely rendered by Blender at 2fps and 144×256, approved Kokoro voice and real FFmpeg assembly. Both direct API and independent UI HTTP gateway passed end-to-end including 206 range. These fixtures are not the final episode.
 - Recovery state and checkpoint retention/clean retry covered by state-only tests; full interrupted render/restart exercise and Safari playback still pending.
 - Final shot reblocked: Niko and the bronze statue both visible from head to feet; supporting residents moved behind them. Actual 270×480, 32-sample still reviewed. Grain and final animated review remain pending.
+
+
+## Niko block-v2 visual review (isolated candidate branch)
+- ✅ Completed — Original reusable geometry with existing engine pivot/expression contract; three actual renders generated.
+- ✅ Completed — Blender motion assertions for ankle clearance, bell grip, hand fade passed.
+- ✅ Completed — Avatar choice and source included in shot cache key; distinct keys verified.
+- ⬜ Pending — Owner visual approval.
+- ⬜ Pending — Review short continuous animation and expression clip with approved candidate.
+- ⬜ Pending — Supporting cast redesign and coherent town redesign after approval.
+
+Candidate milestone: 3/6 tasks (50%); not a whole-project or episode completion percentage.

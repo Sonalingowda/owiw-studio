@@ -1,5 +1,5 @@
 """The locked OWIW cast, built from primitives so every episode gets the identical model."""
-import bpy, math, random
+import bpy, math, random, os
 from mathutils import Vector
 
 def rgb(h):
@@ -67,6 +67,10 @@ SKIN = 'dfae82'
 
 class Character:
     def __init__(self, name, loc=(0, 0, 0), facing=0.0, spec=None):
+        if name == "niko" and spec is None and os.environ.get("OWIW_NIKO_AVATAR") == "block-v2":
+            from avatar_niko import build
+            build(self, loc, facing)
+            return
         s = spec or SPECS[name]; random.seed(sum(map(ord, name)))
         self.name = name
         self.root = empty(name, loc); self.root.rotation_euler.z = facing; self.root.scale = (s['h'],) * 3
