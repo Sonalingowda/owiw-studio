@@ -76,6 +76,13 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - ✅ Completed — Avatar choice and source included in shot cache key; distinct keys verified.
 - ✅ Completed — Owner approved Niko V2 on 2026-12-30; candidate is default on review branch, legacy fallback tested.
 - ✅ Completed — Technical motion smoke test exported: 48 unique frames, 24 fps, 270×480, 2 seconds. All 31 Niko action poses use rigid legs (owner requested no knee bending); analytic gait tests pass. Updated clip pending owner motion approval.
-- ⬜ Pending — Supporting cast redesign and coherent town redesign after approval.
+- ⚠️ Blocked — Extend one-piece, hip-only legs to all supporting cast and residents, preserving individual designs; test each action and check for missing knee indices.
+- ⚠️ Blocked — Create coherent detailed reusable town and interior sets with consistent geography, lighting, and populated streets; render establishing and interaction views.
+- ⚠️ Blocked — Verify real motion, object contact, camera continuity, grain/denoising, and framing in a short multi-shot scene.
+- ⬜ Pending — Verify narration preset, captions, and real MP4 export with revised assets; check full suite and local M1 performance.
+- ⬜ Pending — Integrate verified review changes into the production engine; verify frontend job connection.
+- ⬜ Pending — Generate and inspect a full episode before delivery.
 
-Candidate milestone: 5/6 tasks (83%); not a whole-project or episode completion percentage.
+Review milestone: 5/11 tasks (45%); the total expanded to cover the remaining production work. Not a whole-project completion percentage.
+
+2026-12-30: Requested full visual fixes. Rendering workspace failed to connect after waiting; GitHub confirmed the last tested revision is intact. No untested engine or asset changes made. Resume the blocked tasks when Blender execution is available.
