@@ -98,17 +98,18 @@ def build(T, night=False):
     for x, y, h, col in ((-38, 78, 30, '7fae8a'), (-15, 86, 40, '8fa9d6'), (13, 82, 36, '74a882'), (38, 76, 28, '8fa9d6'), (-60, 70, 24, '74a882'), (60, 70, 26, '7fae8a'), (0, 96, 46, 'a9bde4')):
         rad = h * .72; cone((x, y, 0), rad, h, mat(col if not night else '33456e', .95), 7)
         cone((x, y, h * .66), rad * .345, h * .345, mat('f7f9ff', .8), 7)
-    for i in range(9):
+    for i in range(0 if night else 9):
         cx, cy, cz = r.uniform(-45, 45), r.uniform(45, 75), r.uniform(20, 34); g = empty('cloud', (cx, cy, cz))
         for x, z, s in ((0, 0, 2.4), (2.4, -.5, 1.6), (-2.3, -.4, 1.8), (.9, 1.2, 1.5)): ball((x, 0, z), s, mat('ffffff', .9, emit=.35 if not night else .03), g)
         def up(f, t, g=g, cx=cx): g.location.x = cx + t * .5; g.keyframe_insert('location', frame=f)
         anim.append(up)
-    b = empty('balloon', (-17, 40, 19))
-    ball((0, 0, 0), 2.2, mat('ff5a3c', .5), b).scale.z = 2.6
-    for a in range(6): box((2.05*math.cos(a*1.047), 2.05*math.sin(a*1.047), 0), (.5, .5, 3.0), mat('ffd23c', .5), b, .2, (0, 0, a*1.047))
-    box((0, 0, -3.3), (.9, .9, .8), mat('8a5a30', .8), b, .1)
-    def up(f, t): b.location.z = 19 + .5 * math.sin(t * .8); b.location.x = -17 + t * .25; b.keyframe_insert('location', frame=f)
-    anim.append(up)
+    if not night:
+        b = empty('balloon', (-17, 40, 19))
+        ball((0, 0, 0), 2.2, mat('ff5a3c', .5), b).scale.z = 2.6
+        for a in range(6): box((2.05*math.cos(a*1.047), 2.05*math.sin(a*1.047), 0), (.5, .5, 3.0), mat('ffd23c', .5), b, .2, (0, 0, a*1.047))
+        box((0, 0, -3.3), (.9, .9, .8), mat('8a5a30', .8), b, .1)
+        def up(f, t): b.location.z = 19 + .5 * math.sin(t * .8); b.location.x = -17 + t * .25; b.keyframe_insert('location', frame=f)
+        anim.append(up)
     for i in range(10):    # moving traffic
         lane = -1 if i % 2 else 1
         horiz = i < 8; yy = -9 if i < 4 else 24

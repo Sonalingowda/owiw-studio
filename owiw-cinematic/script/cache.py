@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-MODULES = ("show.py", "cast.py", "avatar_niko.py", "motion.py", "world.py", "stage.py", "sets.py", "grade.py", "script/parser.py")
+MODULES = ("show.py", "cast.py", "avatar_niko.py", "motion.py", "world.py", "hero.py", "bright.py", "stage.py", "sets.py", "grade.py", "script/parser.py")
 
 
 def shot_key(shot: dict, render_env: dict | None = None, root: str | Path | None = None) -> str:

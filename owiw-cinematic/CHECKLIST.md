@@ -76,13 +76,13 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - ✅ Completed — Avatar choice and source included in shot cache key; distinct keys verified.
 - ✅ Completed — Owner approved Niko V2 on 2026-12-30; candidate is default on review branch, legacy fallback tested.
 - ✅ Completed — Technical motion smoke test exported: 48 unique frames, 24 fps, 270×480, 2 seconds. All 31 Niko action poses use rigid legs (owner requested no knee bending); analytic gait tests pass. Updated clip pending owner motion approval.
-- ⚠️ Blocked — Extend one-piece, hip-only legs to all supporting cast and residents, preserving individual designs; test each action and check for missing knee indices.
-- ⚠️ Blocked — Create coherent detailed reusable town and interior sets with consistent geography, lighting, and populated streets; render establishing and interaction views.
-- ⚠️ Blocked — Verify real motion, object contact, camera continuity, grain/denoising, and framing in a short multi-shot scene.
+- ✅ Completed — Seven supporting/resident variants now use one-piece hip-only legs; Blender tested all 31 actions per variant and 25 walking poses for valid support contact. Original Niko geometry unchanged.
+- 🔄 In Progress — Procedural cobblestone, stone, wood and stucco materials, shop facade geometry, benches, dusk lighting and crowd blocking implemented in persistent square. Real 360×640 establishing still rendered; 128-sample native render in progress; shop-facing draft interrupted to prioritize the native render. Interiors and final art approval pending.
+- 🔄 In Progress — Single-piece supporting-cast motions tested; Niko ground contact, bell attachment, hand fade and all 31 action regression checks passed. Full multi-shot motion review and denoiser verification pending.
 - ⬜ Pending — Verify narration preset, captions, and real MP4 export with revised assets; check full suite and local M1 performance.
 - ⬜ Pending — Integrate verified review changes into the production engine; verify frontend job connection.
 - ⬜ Pending — Generate and inspect a full episode before delivery.
 
-Review milestone: 5/11 tasks (45%); the total expanded to cover the remaining production work. Not a whole-project completion percentage.
+Review milestone: 6/11 tasks (55%); the total expanded to cover the remaining production work. Not a whole-project completion percentage.
 
 2026-12-30: Requested full visual fixes. Rendering workspace failed to connect after waiting; GitHub confirmed the last tested revision is intact. No untested engine or asset changes made. Resume the blocked tasks when Blender execution is available.

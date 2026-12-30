@@ -71,3 +71,5 @@ Split-screen motion smoke: six composited PNG frames (180×320, 24 fps) verified
 
 ## Independent cinematic-engine continuation
 See [owiw-cinematic/CHECKLIST.md](owiw-cinematic/CHECKLIST.md). The original engine checklist above is unchanged. Claude's imported cinematic engine is not merged into main.
+
+- Candidate avatar/town review (2026-12-31): 6/11 tasks verified (55% of candidate milestone, not entire project). Supporting cast rigid-leg checks passed. Town stills and production integration remain in progress; see engine checklist.

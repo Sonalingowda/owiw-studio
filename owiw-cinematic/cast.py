@@ -78,19 +78,41 @@ class Character:
         skin = mat(s.get('skin', SKIN), .6); dark = mat('1b1412', .4)
         top, sleeve, legs, shoes = cloth(s['top']), cloth(s['sleeve']), cloth(s['legs']), mat(s['shoes'], .55, .2)
         B = self.body
-        # legs
-        self.hips, self.knees = [], []
-        for side in (-1, 1):
-            hip = empty('hip', (side * .17, 0, 1.12), B); knee = empty('knee', (0, 0, -.52), hip)
-            bare = s.get('shorts')
-            box((0, 0, -.25), (.30, .30, .55), legs, hip, .06)
-            box((0, 0, -.25), (.22, .22, .54) if bare else (.29, .29, .56), skin if bare else legs, knee, .05)
-            if not bare: box((0, 0, -.47), (.32, .32, .11), legs, knee, .04)
-            box((0, -.06, -.55), (.31, .46, .17), shoes, knee, .07)
-            box((0, -.06, -.63), (.33, .48, .05), mat('e8e0d0' if name in ('niko', 'ziggy', 'mimi') else '17130f', .6), knee, .015)
-            if bare or name in ('niko', 'mimi'):
-                box((side * .15, -.01, -.3), (.07, .2, .2), legs, hip, .02)
-            self.hips.append(hip); self.knees.append(knee)
+        # Standard block-avatar silhouette: one continuous leg from hip to shoe.
+        # Retain the explicitly selected legacy Niko for rollback comparisons.
+        self.rigid_legs = name != 'niko' or os.environ.get('OWIW_NIKO_AVATAR','block-v2') != 'legacy'
+        if self.rigid_legs:
+            self.root['leg_rig']='rigid-hip-only'
+            self.hips, self.knees, self.ankles = [], [], []
+            for side in (-1, 1):
+                tag = 'L' if side < 0 else 'R'
+                hip = empty('hip_'+tag, (side*.17,0,1.12), B)
+                self.hips.append(hip)
+                bare = s.get('shorts')
+                leg = box((0,0,-.465),(.30,.33,1.05),skin if bare else legs,hip,.035)
+                leg.name='Solid leg '+tag
+                if bare:
+                    box((0,0,-.235),(.33,.35,.59),legs,hip,.035)
+                else:
+                    box((0,0,-.945),(.32,.34,.085),legs,hip,.018)
+                if bare or name == 'mimi':
+                    box((side*.16,-.01,-.27),(.065,.22,.18),legs,hip,.018)
+                box((0,-.07,-1.0225),(.35,.49,.18),shoes,hip,.052)
+                sole=box((0,-.07,-1.0925),(.355,.50,.055),mat('e8e0d0' if name in ('ziggy','mimi','girl') else '252323',.6),hip,.018)
+                sole.name='Sole '+tag
+        else:
+            self.hips, self.knees = [], []
+            for side in (-1, 1):
+                hip = empty('hip', (side * .17, 0, 1.12), B); knee = empty('knee', (0, 0, -.52), hip)
+                bare = s.get('shorts')
+                box((0, 0, -.25), (.30, .30, .55), legs, hip, .06)
+                box((0, 0, -.25), (.22, .22, .54) if bare else (.29, .29, .56), skin if bare else legs, knee, .05)
+                if not bare: box((0, 0, -.47), (.32, .32, .11), legs, knee, .04)
+                box((0, -.06, -.55), (.31, .46, .17), shoes, knee, .07)
+                box((0, -.06, -.63), (.33, .48, .05), mat('e8e0d0' if name in ('niko', 'ziggy', 'mimi') else '17130f', .6), knee, .015)
+                if bare or name in ('niko', 'mimi'):
+                    box((side * .15, -.01, -.3), (.07, .2, .2), legs, hip, .02)
+                self.hips.append(hip); self.knees.append(knee)
         box((0, 0, 1.13), (.66, .34, .18), legs, B, .05)
         # torso
         box((0, 0, 1.52), (.70, .38, .66), top, B, .10, taper=.94)
@@ -191,7 +213,41 @@ class Character:
                 box((x, -.251, .25), (.09, .008, .012), line, H, .002, (0, x * 2.5, 0))
                 box((x * .6, -.251, .20), (.012, .008, .08), line, H, .002, (0, -x * 2.0, 0))
             for z in (.51, .545): box((0, -.251, z), (.30, .008, .009), line, H, .002)
-        self._hair(s['style'], mat(s['hair'], .65, .25, 30), H)
+        if self.rigid_legs:
+            self._block_hair(s['style'], s['hair'], H)
+        else:
+            self._hair(s['style'], mat(s['hair'], .65, .25, 30), H)
+        self.expression('neutral')
+
+    def _block_hair(self, style, color, H):
+        """Solid sculpted locks rather than strands, consistent with Niko's block style."""
+        m=mat(color,.62)
+        def chunk(name, pts, front, back):
+            n=len(pts); v=[(x,front,z) for x,z in pts]+[(x,back,z) for x,z in pts]
+            f=[tuple(range(n-1,-1,-1)),tuple(range(n,2*n))]+[(i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n)]
+            me=bpy.data.meshes.new(name);me.from_pydata(v,[],f);me.materials.append(m)
+            ob=link(bpy.data.objects.new(name,me),H)
+            mod=ob.modifiers.new('Rounded sculpt','BEVEL');mod.width=.035;mod.segments=3
+            for p in me.polygons:p.use_smooth=True
+            ob.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
+        box((0,.035,.625),(.65,.53,.22),m,H,.075)
+        box((0,.215,.40),(.62,.18,.44),m,H,.05)
+        low=.13 if style=='bob' else .40
+        for side in (-1,1):
+            height=.64-low
+            box((side*.286,.045,low+height/2),(.14,.40,height),m,H,.06,(0,side*.10,0))
+        if style in ('swept','curly'):
+            for j,x in enumerate((-.22,-.065,.09,.22)):
+                lift=.045 if style=='curly' and j%2==0 else 0
+                chunk('Swept hair lock',[(x-.15,.64),(x-.09,.76+lift),(x+.08,.78+lift),(x+.17,.68),(x+.05,.54),(x-.03,.58)],-.282-j*.003,-.07)
+        else:
+            for side in (-1,1):
+                pts=[(side*x,z) for x,z in ((.015,.7),(.18,.77),(.34,.66),(.35,.40 if style=='bob' else .52),(.25,.49),(.15,.62))]
+                if side<0:pts.reverse()
+                chunk('Parted hair',pts,-.293,-.07)
+            if style=='pony':
+                box((0,.31,.63),(.16,.15,.14),mat('553a46'),H,.045)
+                box((0,.42,.47),(.26,.25,.39),m,H,.085,(.24,0,0))
 
     def _hair(self, style, m, H):
         box((0, .05, .60), (.62, .50, .15), m, H, .07)

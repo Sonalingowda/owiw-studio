@@ -1,6 +1,6 @@
 # Niko visual review — block-v2
 
-This is an original, reusable OWIW block-style avatar (owner approved 2026-12-30), not an external game model or independent concept image. `avatar_niko.py` builds the same geometry used in engine shots. The approved block-v2 is the default on the isolated niko-avatar-review branch. No town, voice, other cast, or script changes. Owner clarified after the first motion review: each leg must be one solid block, moving only as a whole at the hip. This also sets the design direction for future supporting characters.
+This is an original, reusable OWIW block-style avatar (owner approved 2026-12-30), not an external game model or independent concept image. `avatar_niko.py` builds the same geometry used in engine shots. The approved block-v2 is the default on the isolated niko-avatar-review branch. This initial approval concerned Niko only; subsequent candidate changes are documented below. The narrator and episode scripts remain untouched. Owner clarified after the first motion review: each leg must be one solid block, moving only as a whole at the hip. This also sets the design direction for future supporting characters.
 
 ## Reproduce the actual model and three stills
 
@@ -24,8 +24,20 @@ The reviewed branch defaults to `block-v2`. Cache fingerprints include both the 
 
 ## Rigid leg revision
 - One continuous trouser mesh per side, shoe and details parented directly to each hip; no knee/ankle objects.
-- New rigid swinging gait, with support height and whole-leg lift. Sitting and falling use hip-only poses; kneel is a stylized bow. Legacy characters retain their old animation.
+- New rigid swinging gait, with support height and whole-leg lift. Sitting and falling use hip-only poses; kneel is a stylized bow. Explicitly selected legacy Niko retains old animation; the other cast now use hip-only legs.
 - All Niko action poses checked in Blender; actual run scene passes support/clearance, rope grip and fade. Four analytic gait tests pass.
 - Reproduce using `review_niko_motion.py`. It exports a low-resolution motion check and reusable Blender scene. Not a complete episode quality check.
 
 Next: owner reviews revised motion, then design supporting cast and town. Do not merge or start full story production until integration is verified.
+
+## 2026-12-31 — Town and supporting cast candidate
+
+- All named supporting actors plus girl and resident use continuous legs; clothes and character identity preserved, hairstyles made into sculpted block-shaped meshes. `avatar_niko.py` remains byte-identical to the approved commit.
+- Seven actor variants × 31 actions and 25 walking poses per variant passed Blender checks; ground clearance tolerance 0.026 m. Four analytic gait checks and one renderer cache invalidation check passed.
+- Shared square uses procedural physically lit texture/roughness/bump for stone, wet cobbles, wood and slate, deeper shop facades and benches; fixed layout. Night sky no longer includes toy-like cloud balls or the balloon prop. Still a stylized environment, not photorealism.
+- Actual renderer review scene is `stories/town_texture_review.json`. It is a test fixture, not a new episode. Save a timing file with `[2,2]` and render with:
+
+```sh
+OWIW_NIKO_AVATAR=block-v2 OWIW_FPS=30 OWIW_W=1080 OWIW_H=1920 OWIW_SAMPLES=128 "$OWIW_BLENDER" -b -t 4 --python-exit-code 1 -P show.py -- stories/town_texture_review.json timing.json /tmp/owiw-town-review --stills
+```
+Set `OWIW_DENOISE=0` only if the Blender build lacks OpenImageDenoise. The preview settings use an explicit 128-sample override; no change to production export defaults or claimed performance. 360×640 establishing frame rendered successfully; native high-resolution underway; interaction still pending (paused to prioritize the main render). This branch is not merged.

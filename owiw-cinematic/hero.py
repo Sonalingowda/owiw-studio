@@ -13,9 +13,28 @@ def point(loc, e, col=(1, .62, .3), size=.2):
     l = bpy.data.lights.new('p', 'POINT'); l.energy = e; l.color = col; l.shadow_soft_size = size
     cast.link(bpy.data.objects.new('p', l)).location = loc
 
+def surface(name, color, roughness=.65, grain=16, relief=.028):
+    """Physically lit procedural material: subtle pigment and micro-roughness variation."""
+    cached=bpy.data.materials.get('OWIW '+name+' '+color)
+    if cached:return cached
+    m=mat(color,roughness).copy();m.name='OWIW '+name+' '+color
+    nt=m.node_tree;pr=nt.nodes.get('Principled BSDF')
+    coord=nt.nodes.new('ShaderNodeTexCoord')
+    noise=nt.nodes.new('ShaderNodeTexNoise');noise.inputs['Scale'].default_value=grain;noise.inputs['Detail'].default_value=3.0
+    nt.links.new(coord.outputs['Object'],noise.inputs['Vector'])
+    ramp=nt.nodes.new('ShaderNodeValToRGB');base=cast.rgb(color)
+    for el,mul in zip(ramp.color_ramp.elements,(.72,1.15)):
+        el.color=tuple(min(1,c*mul) for c in base[:3])+(1,)
+    nt.links.new(noise.outputs['Fac'],ramp.inputs['Fac']);nt.links.new(ramp.outputs['Color'],pr.inputs['Base Color'])
+    rough=nt.nodes.new('ShaderNodeMapRange');rough.inputs['To Min'].default_value=max(.12,roughness-.17);rough.inputs['To Max'].default_value=min(.95,roughness+.17)
+    nt.links.new(noise.outputs['Fac'],rough.inputs['Value']);nt.links.new(rough.outputs['Result'],pr.inputs['Roughness'])
+    bump=nt.nodes.new('ShaderNodeBump');bump.inputs['Strength'].default_value=.38;bump.inputs['Distance'].default_value=relief
+    nt.links.new(noise.outputs['Fac'],bump.inputs['Height']);nt.links.new(bump.outputs['Normal'],pr.inputs['Normal'])
+    return m
+
 def cobbles(half=4.2, y1=14):
     box((0, 20, -.12), (60, 80, .16), mat('3a2c2e', .8), bevel=0)
-    protos = [proto(f'cob{i}', lambda g, c=c: box((0, 0, 0), (.46, .27, .09), mat(c, .38, .5, 25), g, .035)) for i, c in enumerate(('8a6a62', '7b5f5e', '96756a', '6e5658'))]
+    protos = [proto(f'cob{i}', lambda g, c=c: box((0, 0, 0), (.46, .27, .09), surface('wet cobble',c,.32,24,.018), g, .035)) for i, c in enumerate(('8a6a62', '7b5f5e', '96756a', '6e5658'))]
     y, row = -9.0, 0
     while y < y1:
         x = -half + (row % 2) * .24
@@ -28,15 +47,15 @@ def cobbles(half=4.2, y1=14):
 def shop(x, y, side, wall, awn, tall):
     """side -1 = left of street (front faces +x)."""
     f = -side; d = 3.4; h = tall
-    box((x, y, h / 2), (2.4, d, h), mat(wall, .8, .5, 16), bevel=.05)
+    box((x, y, h / 2), (2.4, d, h), surface('stucco',wall,.77,11,.023), bevel=.05)
     fx = x + f * 1.21
     box((fx, y, 1.25), (.06, 2.7, 1.9), glow('ffb347', 1.5), bevel=.01)
     for z in (.65, 1.15, 1.65):
-        box((fx + f * .06, y, z), (.12, 2.6, .05), mat('5a3320', .5), bevel=.01)
+        box((fx + f * .06, y, z), (.12, 2.6, .05), surface('wood', '5a3320',.46,15,.014), bevel=.01)
         for k in range(10):
             ball((fx + f * .10, y - 1.15 + k * .255, z + .12), .10, mat('d98c32', .5)).scale.z *= .7
     for dy in (-1.38, -.45, .45, 1.38): box((fx + f * .14, y + dy, 1.25), (.08, .07, 2.0), mat('4a2a1a', .4), bevel=.01)
-    box((fx + f * .1, y, .18), (.22, 2.9, .36), mat('5a3320', .5), bevel=.03)
+    box((fx + f * .1, y, .18), (.22, 2.9, .36), surface('wood', '5a3320',.46,15,.014), bevel=.03)
     for k in range(10):     # striped awning
         c = awn if k % 2 else 'efe3cc'; yy = y - 1.35 + k * .30
         box((fx + f * .42, yy, 2.52), (.95, .30, .07), cloth(c), bevel=.02, rot=(0, f * .45, 0))
@@ -49,7 +68,26 @@ def shop(x, y, side, wall, awn, tall):
             box((fx + f * .08, y + dy, z), (.03, .05, .86), mat('3a2418'), bevel=.004); box((fx + f * .08, y + dy, z), (.03, .66, .05), mat('3a2418'), bevel=.004)
     for k in range(9): box((fx + f * .22, y - 1.2 + k * .3, 3.0), (.04, .03, .5), mat('15121a', .4), bevel=.005)
     box((fx + f * .22, y, 3.26), (.07, 2.6, .05), mat('15121a', .4), bevel=.01)
-    for sx in (-1, 1): box((x + sx * .66, y, h + .34), (1.6, d + .3, .14), mat('5a3a44', .7, .6, 30), bevel=.03, rot=(0, sx * .5, 0))
+    for sx in (-1, 1): box((x + sx * .66, y, h + .34), (1.6, d + .3, .14), surface('slate','5a3a44',.68,26,.015), bevel=.03, rot=(0, sx * .5, 0))
+    # Individual carved stone base courses, pilasters, real door and hardware.
+    masonry=surface('stone base','75645a',.78,20,.018)
+    for dy in (-1.48,1.48):
+        box((fx+f*.045,y+dy,h*.5),(.16,.20,h),masonry,bevel=.025)
+    for z in (.40,2.84,h-.13):
+        box((fx+f*.08,y,z),(.23,3.37,.14),masonry,bevel=.024)
+    for n in range(9):
+        box((fx+f*.125,y-1.48+n*.365,.10),(.14,.35,.19),masonry,bevel=.021)
+    # Window display reads as wood and glass, not a solid luminous wall.
+    door_y=y+1.02
+    box((fx+f*.17,door_y,1.06),(.12,.66,1.74),surface('door oak','493221',.42,20,.013),bevel=.025)
+    box((fx+f*.245,door_y,1.41),(.035,.44,.70),mat('dcad71',.24,emit=.7),bevel=.015)
+    box((fx+f*.25,door_y,1.41),(.035,.044,.70),mat('493221'),bevel=.004)
+    ball((fx+f*.27,door_y-.22,.93),.042,mat('c7a16a',.28))
+    # Roof eaves and layered slate courses.
+    for sx in (-1,1):
+        for j in range(4):
+            dx=.27+j*.30
+            box((x+sx*dx,y,h+.68-dx*.55),( .37,3.74,.09),surface('slate','5a3a44',.68,26,.015),bevel=.018,rot=(0,sx*.5,0))
     point((fx + f * .9, y, 1.8), 45)
 
 def leafclump(name, col):
@@ -107,7 +145,7 @@ def pot(x, y, cols):
     cyl((x, y, 0), .24, .42, mat('a45a3a', .7, .4, 20)); cyl((x, y, .4), .28, .07, mat('b4664a', .7)); flowers(x, y, .55, cols, 45)
 
 def tower(y=19.0, base=1.45, steps=True):
-    stone = mat('b99a86', .75, .7, 9); trim = mat('d9bfa0', .6, .5, 14); gold = mat('e0ab45', .25, emit=.6); dome = mat('4a5a7a', .35, .3, 20)
+    stone = surface('masonry','b99a86',.74,12,.025); trim = surface('stone trim','d9bfa0',.68,18,.019); gold = mat('e0ab45', .25, emit=.6); dome = mat('4a5a7a', .35, .3, 20)
     for i in range(7 if steps else 0): box((0, y - 4.4 + i * .42, .11 + i * .2), (8.5 - i * .35, .5, .22), stone, bevel=.04)
     for side in (-1, 1): box((side * 1.62, y, base + 1.6), (1.35, 2.8, 3.2), stone, bevel=.08)
     box((0, y + .9, base + 1.6), (1.9, .2, 3.2), glow('ffae55', 1.3), bevel=0)

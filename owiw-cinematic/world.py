@@ -27,6 +27,9 @@ class Town:
         self.street(night)
         self.statue(statue_revealed); self.mountains(); bright.build(self, night); bright.sky(night)
         stage.area((-6, -2, 9), 700 if night else 250, 6, (1, .82, .62), (0, 8, 1))
+        if night:
+            stage.area((4,-7,5),360,5.5,(.72,.84,1.0),(0,1,1.4))
+            stage.area((-4,-4,4.5),300,4.5,(1.0,.79,.57),(0,1,1.4))
         if fireworks: self.fireworks()
         if flooded: self.water(0, 0, 1.6, 1.6)
 
@@ -50,6 +53,14 @@ class Town:
         for y, z in ((3.0, 4.6), (8.0, 5.0)): hero.bunting((-6.3, y, z), (6.3, y + .4, z), 1.0, 30); hero.bulbs((-6.3, y + 2, z + .5), (6.3, y + 2, z + .5), .9, 30)
         for x, y in ((-4.9, 4.0), (4.9, 7.8), (-4.6, -3.0)): hero.lamp(x, y)
         for x, y, c in ((-5.6, -1.6, ['ffc21f', 'f08a10']), (5.7, 4.6, ['e85a9a', 'ffffff']), (-5.6, 7.0, ['c8281e', 'f6f0e0'])): hero.pot(x, y, c)
+        # Street furniture, seats and shop signs in stable locations.
+        wood=hero.surface('bench wood','6e4831',.58,18,.013); iron=mat('41434a',.42)
+        for x,y,side in ((-5.35,2.6,-1),(5.35,8.8,1)):
+            for dy in (-.53,.53):
+                box((x,y+dy,.28),(.45,.085,.56),iron,bevel=.023)
+                box((x+side*.19,y+dy,.65),(.07,.085,1.02),iron,bevel=.015)
+            for dx in (-.17,0,.17):box((x+dx,y,.57),(.155,1.38,.075),wood,bevel=.02)
+            for z in (.78,.99):box((x+side*.22,y,z),(.075,1.38,.17),wood,bevel=.018)
         hands = hero.tower(12.0, base=0.0, steps=False); self.hands = hands
         self.face_mat = mat('fff0c4', emit=1.3)
         gold = mat('e0ab45', .25, emit=.35)
