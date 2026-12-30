@@ -1,0 +1,21 @@
+# OWIW checklist: "The Town That Erases Its Past" (target: the 3 reference images)
+Completion: 9 of 14 done (64%).
+
+| # | Task | Status | Test / files / remaining |
+|---|------|--------|--------------------------|
+|1|Reusable block characters (locked cast + residents)|✅|Lineup and expression sheet rendered. cast.py. No facial rig beyond brows/eyes/mouth.|
+|2|Story data for both parts, narration timing|✅|`build.py --audio-only`: 63.0s and 65.8s. story.py. Longer than 60s; trim lines or speed.|
+|3|Persistent town, sound bed, one-word captions|✅|One still per shot rendered at 270x480 (town look has changed since). world.py, bright.py, build.py. Audio not listened to.|
+|4|Reference shot 1: festival street walk|✅|3s clip rendered. hero.py, grade.py. Flatter and simpler than the reference (stone detail, fabric, faces, crowd variety).|
+|5|One shared festival street, shops and tower for all shots|✅|Stills of part 1 shots 1,3,5,7,9,12 rendered. world.py imports hero.py builders. hero.py's own camera shot keeps its narrower street.|
+|6|Umbrella shot (reference panel 2)|✅|6s clip rendered: torn and new umbrella dissolve into sparks. show.py. No glasses on the old man, no glass-like umbrella material.|
+|7|Fall and bell (panel 3)|🔄|Still rendered with bell, post and rope. He does not visibly grip the rope; laughing onlookers not framed.|
+|8|Wish slot with brass gears (panel 4)|✅|Still rendered; gears rotate (motion not rendered yet). show.py `gears`. Orange cast, simpler metalwork than reference.|
+|9|Red clock window, fading hand (panel 5)|🔄|Window, ghost town and red tint rendered. Ghost town is line art; fading hand barely reads.|
+|10|Wave with volume and spray (panel 6)|✅|4s clip rendered: displaced water, foam crest, moving spray. world.py `water`. Less towering than the reference; dam not visible behind it.|
+|11|Dam, workers, crack (part 2 panel 2)|✅|Still of the running crew rendered: crack, helmets, vests, scaffold. No motion render; repair close-up unchecked after the last camera change.|
+|12|Alternate timeline window, girl's wish (panels 3, 4)|⬜||
+|13|Statue, unveiling, 2027 (panels 5, 6)|⬜|Basic version exists.|
+|14|Full renders, combined 2-minute video, 30 fps export|⬜|Depends on 5-13.|
+
+GitHub push: ⚠️ Blocked (403, Claude has no access to the repo).
