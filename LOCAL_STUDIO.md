@@ -25,3 +25,5 @@ python owiw-cinematic/make.py path/to/story.txt --final
 ```
 
 The preview quality is explicitly lower than the final quality. The voice identity remains am_puck at pitch 1.10. No ChatGPT account or paid API is used at runtime.
+
+- Privacy follow-up: explicitly request ONNX Runtime's telemetry opt-out before a voice session and during preflight/launcher startup. Mock-based assertion and Python/shell syntax checks passed. Runtime network behavior and live cleanup still need verification; no additional live inference attempted after the safety block.

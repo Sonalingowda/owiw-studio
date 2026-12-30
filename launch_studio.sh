@@ -18,7 +18,7 @@ export OWIW_KEEP_FRAMES="${OWIW_KEEP_FRAMES:-0}" OWIW_MIN_FREE_GB="${OWIW_MIN_FR
 export OWIW_TTS_THREADS="${OWIW_TTS_THREADS:-2}"
 export OWIW_THREADS="${OWIW_THREADS:-4}"
 export OWIW_MODEL_DIR="${OWIW_MODEL_DIR:-$PWD/owiw-cinematic/models}"
-"$PYTHON" -c 'import numpy,soundfile,PIL,kokoro_onnx,certifi' || {
+"$PYTHON" -c 'import onnxruntime; onnxruntime.disable_telemetry_events(); import numpy,soundfile,PIL,kokoro_onnx,certifi' || {
   echo "Install dependencies: $PYTHON -m pip install -r owiw-cinematic/requirements-host.txt" >&2; exit 1;
 }
 "$PYTHON" owiw-cinematic/engine_api.py --port 8766 &

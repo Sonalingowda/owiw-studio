@@ -6,7 +6,7 @@ import argparse,copy,datetime,fcntl,hashlib,http.server,json,os,re,shutil,signal
 from pathlib import Path
 from urllib.parse import urlsplit
 from scene_compiler import compile_script,CATALOG,EXAMPLE
-from pipeline_utils import require_free_space
+from pipeline_utils import require_free_space, configure_local_onnx
 
 ROOT=Path(__file__).resolve().parent
 PRESETS=dict(character='niko',town='owiw-town',visual_style='owiw-cinematic',narrator='niko-approved')
@@ -22,6 +22,8 @@ def normalize(s):return re.sub(r'\s+',' ',s.strip()).casefold()
 def preflight():
     try:
         from make import MODEL_SHA256, sha256_file
+        import onnxruntime
+        configure_local_onnx(onnxruntime)
         import numpy,soundfile,PIL,kokoro_onnx
         root=Path(os.environ.get('OWIW_MODEL_DIR',ROOT/'models'))
         for name,digest in MODEL_SHA256.items():

@@ -38,3 +38,8 @@ def require_free_space(path):
     if free < minimum:
         raise RuntimeError(f"Storage limit: {free:.2f} GiB free; need at least {minimum:.2f} GiB. Render checkpoints preserved.")
     return free
+
+
+def configure_local_onnx(runtime):
+    """Explicitly opt out of ONNX Runtime telemetry before creating a session."""
+    runtime.disable_telemetry_events()

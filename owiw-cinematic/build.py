@@ -4,8 +4,7 @@ import sys, os, json, glob, math, subprocess, shutil, hashlib
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw
 from make import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256, normalize_audio
-from kokoro_onnx import Kokoro
-from pipeline_utils import signature, require_free_space
+from pipeline_utils import signature, require_free_space, configure_local_onnx
 FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
 VOICE, PITCH = 'am_puck', 1.10          # the approved narrator. Do not change.
 # mood -> (speed, gain, pause before in s)
@@ -16,6 +15,8 @@ KEY = {'weird', 'forever', 'erases', 'bell', 'wrong', 'disappearing', 'crack', '
 
 def narrate(story, work):
     import onnxruntime as ort
+    configure_local_onnx(ort)
+    from kokoro_onnx import Kokoro
     # Bound CPU thread fan-out for this 8GB-class workflow; do not alter voice identity.
     options = ort.SessionOptions()
     options.intra_op_num_threads = int(os.environ.get('OWIW_TTS_THREADS', '2'))
