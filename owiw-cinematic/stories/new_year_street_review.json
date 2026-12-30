@@ -1,0 +1,228 @@
+{
+  "title": "New Year street-level review",
+  "part": 1,
+  "shots": [
+    {
+      "seconds": 2,
+      "say": "The whole town is celebrating.",
+      "mood": "hook",
+      "location": "town square",
+      "night": true,
+      "cam": {
+        "from": [
+          0.8,
+          -8.5,
+          2.7
+        ],
+        "to": [
+          0.5,
+          -8,
+          2.65
+        ],
+        "look": [
+          0,
+          5,
+          5
+        ],
+        "lens": 24
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "at": [
+            -0.75,
+            -2.3,
+            0
+          ],
+          "face": 0.25,
+          "act": "look_up",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "at": [
+            1.15,
+            -1.8,
+            0
+          ],
+          "face": -0.35,
+          "act": "wave",
+          "expr": "happy",
+          "id": 15
+        },
+        {
+          "who": "res",
+          "id": 30,
+          "at": [
+            -2.8,
+            -1.5,
+            0
+          ],
+          "face": 0.5,
+          "act": "cheer",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 31,
+          "at": [
+            2.9,
+            -0.8,
+            0
+          ],
+          "face": -0.35,
+          "act": "wave",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 32,
+          "at": [
+            -4.1,
+            0.2,
+            0
+          ],
+          "face": 0.85,
+          "act": "talk",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 33,
+          "at": [
+            -2.7,
+            1.5,
+            0
+          ],
+          "face": 0.5,
+          "act": "laugh",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 34,
+          "at": [
+            3.1,
+            2,
+            0
+          ],
+          "face": -0.5,
+          "act": "cheer",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 35,
+          "at": [
+            4.6,
+            3.2,
+            0
+          ],
+          "face": -0.9,
+          "act": "talk",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 36,
+          "at": [
+            -4.2,
+            3.7,
+            0
+          ],
+          "face": 0.8,
+          "act": "cheer",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 37,
+          "at": [
+            -2.4,
+            4.1,
+            0
+          ],
+          "face": 0.25,
+          "act": "look_up",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 38,
+          "at": [
+            2.5,
+            4,
+            0
+          ],
+          "face": -0.4,
+          "act": "cheer",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 39,
+          "at": [
+            -3.7,
+            5.7,
+            0
+          ],
+          "face": 0.3,
+          "act": "wave",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 40,
+          "at": [
+            3.4,
+            6.8,
+            0
+          ],
+          "face": -0.7,
+          "act": "look_up",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 41,
+          "at": [
+            -1.8,
+            7.2,
+            0
+          ],
+          "face": 0.25,
+          "act": "cheer",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 42,
+          "at": [
+            1.9,
+            8,
+            0
+          ],
+          "face": -0.25,
+          "act": "wave",
+          "expr": "happy"
+        },
+        {
+          "who": "res",
+          "id": 43,
+          "at": [
+            -0.6,
+            8.3,
+            0
+          ],
+          "face": 3.14,
+          "act": "look_up",
+          "expr": "happy"
+        }
+      ],
+      "fx": [
+        "wide_fireworks"
+      ],
+      "still": 0.77
+    }
+  ]
+}
