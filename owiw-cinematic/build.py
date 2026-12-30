@@ -3,6 +3,7 @@ Narration -> frames (resumable) -> captions, sound design, grade -> work/<name>.
 import sys, os, json, glob, math, subprocess, shutil, hashlib
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw
+import grade
 from make import model, ffmpeg, caption_font, chunks, HERE
 from kokoro_onnx import Kokoro
 FPS = 12; SR = 24000
@@ -81,6 +82,11 @@ def bigword(img, w, y):
 
 def assemble(story, durs, spans, frames, final):
     shutil.rmtree(final, ignore_errors=True); os.makedirs(final); n = 0
+    graded = final + '_graded'; shutil.rmtree(graded, ignore_errors=True); os.makedirs(graded)
+    for i, s in enumerate(story['shots']):
+        for suf in (['', '_b'] if s.get('split') else ['']):
+            grade.grade(f'{frames}/s{i:02d}{suf}_%04d.png', f'{graded}/s{i:02d}{suf}_%04d.png', grade.pick(s))
+    frames = graded
     for i, s in enumerate(story['shots']):
         lead, length = spans[i]; count = round(durs[i] * FPS)
         for k in range(count):
@@ -107,7 +113,7 @@ def main():
     sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR); print('length %.1fs' % sum(durs))
     if '--audio-only' in sys.argv: return
     # frames are cached per story + settings, so an edited story never reuses stale images
-    sig = hashlib.md5((open(path).read() + ''.join(os.environ.get(k, '') for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE'))).encode()).hexdigest()[:8]
+    sig = hashlib.md5((open(path).read() + ''.join(open(f'{HERE}/{m}.py').read() for m in ('show', 'world', 'hero', 'finish', 'cast', 'bright', 'sets', 'stage')) + ''.join(os.environ.get(k, '') for k in ('OWIW_W', 'OWIW_H', 'OWIW_SAMPLES', 'OWIW_ENGINE'))).encode()).hexdigest()[:8]
     frames = f'{work}/frames_{sig}'
     stills = ['--stills'] if '--stills' in sys.argv else []
     if stills: frames = f'{work}/stills'; shutil.rmtree(frames, ignore_errors=True)
@@ -115,9 +121,7 @@ def main():
     if stills: print('previews in', frames); return
     assemble(story, durs, spans, frames, f'{work}/edit')
     out = f'{HERE}/work/{name}.mp4'
-    grade = 'scale=1080:1920:flags=lanczos,eq=contrast=1.04:saturation=1.18,format=gbrp,split[a][b];[b]gblur=sigma=18,curves=all=\'0/0 0.6/0.05 1/1\'[g];[a][g]blend=all_mode=screen,unsharp=5:5:0.5'
-    ffmpeg('-framerate', str(FPS), '-i', f'{work}/edit/%05d.png', '-i', f'{work}/audio.wav', '-filter_complex', '[0:v]' + grade + '[v]',
-           '-map', '[v]', '-map', '1:a', '-r', '30', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5',
+    ffmpeg('-framerate', str(FPS), '-i', f'{work}/edit/%05d.png', '-i', f'{work}/audio.wav', '-vf', 'scale=1080:1920:flags=lanczos', '-r', '30', '-c:v', 'libx264', '-crf', '19', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5',
            '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out)
     print('DONE', out)
 

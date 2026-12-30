@@ -1,7 +1,7 @@
 """Scene builder for stories/<episode>.json. One shot = one camera setup in the persistent world."""
 import bpy, math, random, sys, os, json
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-import cast, stage, world
+import cast, stage, world, finish
 from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
 FPS = 12
@@ -182,6 +182,7 @@ def build(shot, frames, variant=None):
             for z in (1.7, 3.4, 5.1): box((x + .6, 39.3, z), (1.5, .7, .08), mat('8a6a44', .8), bevel=0)
         for x in (-2.0, 1.9): box((x, 36.0, .3), (.34, .34, .6), mat('ff5a10', .5), bevel=.02, taper=.15)
         box((1.2, 34.6, .25), (.9, .5, .5), mat('a82a22', .4), bevel=.06)
+    finish.apply(night=shot.get('night', True))
     cam = stage.camera((0, -8, 3), (0, 5, 2), shot['cam'].get('lens', 45))
     sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, frames; sc.render.fps = FPS
     cam.data.clip_end = 400

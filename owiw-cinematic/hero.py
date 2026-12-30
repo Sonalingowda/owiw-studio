@@ -2,7 +2,7 @@
 python hero.py out_dir [frame,frame,...]   (W/H/SAMPLES via OWIW_W, OWIW_H, OWIW_SAMPLES)"""
 import bpy, sys, os, math, random
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
-import cast, stage, world, show
+import cast, stage, world, show, finish
 from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
 from bright import proto, place, cone, prism
@@ -249,6 +249,7 @@ def build(frames):
     for name, rot, e, col, ang in (('key', (62, 0, -38), 2.3, (1, .62, .36), 4), ('fill', (55, 0, 55), .65, (.45, .55, 1), 20)):
         l = bpy.data.lights.new(name, 'SUN'); l.energy = e; l.color = col; l.angle = math.radians(ang)
         cast.link(bpy.data.objects.new(name, l)).rotation_euler = tuple(map(math.radians, rot))
+    finish.apply(night=True)
     cam = stage.camera((0, -9.4, 2.35), (0, 4, 3.55), 33); cam.data.clip_end = 300
     aim = empty('aim', (-.4, -2.8, 1.6)); cam.data.dof.use_dof = True; cam.data.dof.focus_object = aim; cam.data.dof.aperture_fstop = 1.4
     sc = bpy.context.scene; sc.frame_start, sc.frame_end = 1, frames

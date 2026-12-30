@@ -24,7 +24,7 @@ p1 = [
    C((-1.0, 1.4, 1.7), (2.3, 7.4, 2.15), to=(-.6, 2.1, 1.7), lens=38), crowd=10, fx=['bell'], actors=[N(at=(2.45, 7.9, 0), face=-.55, act='fall', expr='scared')]),
  S(5, "Everyone laughed at him.", 'soft', C((3.0, 2.0, 2.6), (-.3, 7.5, 1.4), to=(2.4, 3.0, 2.3), lens=38), crowd=16, crowd_act='laugh',
    actors=[N(at=(.3, 8.0, 0), face=.4, act='look_hands', expr='worried')]),
- S(5, "He wrote, the day I fell.", 'quiet', C((-2.9, 7.7, 2.0), (.15, 10.0, 1.75), to=(-2.45, 8.05, 1.95), lens=50, fstop=1.8), actors=[N(at=(.6, 9.65, 0), face=-2.45, act='hold', paper=True, expr='worried')], fx=['gears']),
+ S(5, "He wrote, the day I fell.", 'quiet', C((-2.9, 7.7, 2.0), (.15, 10.0, 1.75), to=(-2.45, 8.05, 1.95), lens=50, fstop=1.8), actors=[N(at=(.6, 9.65, 0), face=-2.05, act='hold', paper=True, expr='worried')], fx=['gears']),
  S(7, "But when the clock started previewing his wish, something went horribly wrong.", 'mystery',
    C((0, -10, 1.6), (0, 11, 6.0), to=(0, -6, 1.3), look_to=(0, 11, 7.0), lens=32), crowd=10, fx=['disaster', 'ghosts'], crowd_expr='scared', crowd_act='look_up', clock_speed=14),
  S(5, "Niko ran to cancel his wish.", 'danger', C((-4.2, 3.0, 1.6), (0, 7, 1.3), to=(-3.0, 6.0, 1.5), look_to=(0, 9.8, 1.4), lens=40), fx=['disaster'],
