@@ -1,6 +1,6 @@
 # Niko visual review — block-v2
 
-This is an original, reusable OWIW block-style avatar (owner approved 2026-12-30), not an external game model or independent concept image. `avatar_niko.py` builds the same geometry used in engine shots. The approved block-v2 is the default on the isolated niko-avatar-review branch. No town, voice, other cast, or script changes.
+This is an original, reusable OWIW block-style avatar (owner approved 2026-12-30), not an external game model or independent concept image. `avatar_niko.py` builds the same geometry used in engine shots. The approved block-v2 is the default on the isolated niko-avatar-review branch. No town, voice, other cast, or script changes. Owner clarified after the first motion review: each leg must be one solid block, moving only as a whole at the hip. This also sets the design direction for future supporting characters.
 
 ## Reproduce the actual model and three stills
 
@@ -17,9 +17,15 @@ The reviewed branch defaults to `block-v2`. Cache fingerprints include both the 
 ## Verification
 - Python syntax checks passed.
 - Actual Blender 4.3.2 render: three views and serialized .blend.
-- Existing real Blender motion scene assertions passed with the candidate: planted-ankle clearance/swing, bell-rope hand connection, both hands fading.
+- Existing real Blender motion scene assertions passed with the candidate: rigid leg ground contact/swing, bell-rope hand connection, both hands fading.
 - Cache-key test: changing candidate setting changes key.
 - Default selection and explicit legacy fallback passed in Blender.
 - Motion smoke test: 48 unique Blender frames, 270×480, 24 fps, 2.0 seconds. Root traveled 1.5 m, facial expression changed from happy to surprised; sampled frames visually inspected. No audio or episode export. Full cinematic motion quality and Apple Silicon performance remain unverified. The existing shot engine and voice pipeline were not rewritten.
 
-Next: owner reviews motion, then design supporting cast and town. Do not merge or start full story production until integration is verified.
+## Rigid leg revision
+- One continuous trouser mesh per side, shoe and details parented directly to each hip; no knee/ankle objects.
+- New rigid swinging gait, with support height and whole-leg lift. Sitting and falling use hip-only poses; kneel is a stylized bow. Legacy characters retain their old animation.
+- All Niko action poses checked in Blender; actual run scene passes support/clearance, rope grip and fade. Four analytic gait tests pass.
+- Reproduce using `review_niko_motion.py`. It exports a low-resolution motion check and reusable Blender scene. Not a complete episode quality check.
+
+Next: owner reviews revised motion, then design supporting cast and town. Do not merge or start full story production until integration is verified.

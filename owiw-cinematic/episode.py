@@ -115,10 +115,10 @@ def build(shot, frames):
             lead.root.location.y = 2.0 - 1.1 * t; key(lead.root, 'location', f)
             for i, s in enumerate((1, -1)):
                 lead.hips[i].rotation_euler.x = .50 * s * math.sin(step)
-                lead.knees[i].rotation_euler.x = .65 * max(0, -s * math.cos(step))
+                if not getattr(lead, 'rigid_legs', False): lead.knees[i].rotation_euler.x = .65 * max(0, -s * math.cos(step))
                 lead.shoulders[i].rotation_euler.x = -.42 * s * math.sin(step)
                 lead.elbows[i].rotation_euler.x = -.25
-                for o in (lead.hips[i], lead.knees[i], lead.shoulders[i], lead.elbows[i]): key(o, 'rotation_euler', f)
+                for o in [lead.hips[i], lead.shoulders[i], lead.elbows[i]] + ([lead.knees[i]] if not getattr(lead, 'rigid_legs', False) else []): key(o, 'rotation_euler', f)
             lead.body.location.z = .045 * abs(math.cos(step)); key(lead.body, 'location', f)
         if action == 'drop':
             q = max(0, t - .5)

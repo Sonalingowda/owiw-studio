@@ -72,10 +72,10 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 
 ## Niko block-v2 visual review (isolated candidate branch)
 - ✅ Completed — Original reusable geometry with existing engine pivot/expression contract; three actual renders generated.
-- ✅ Completed — Blender motion assertions for ankle clearance, bell grip, hand fade passed.
+- ✅ Completed — Blender motion assertions for rigid leg ground contact, swing clearance, bell grip, hand fade passed.
 - ✅ Completed — Avatar choice and source included in shot cache key; distinct keys verified.
 - ✅ Completed — Owner approved Niko V2 on 2026-12-30; candidate is default on review branch, legacy fallback tested.
-- ✅ Completed — Technical motion smoke test exported: 48 unique frames, 24 fps, 270×480, 2 seconds. Sampled frames show walk and expression change; owner motion-quality feedback pending.
+- ✅ Completed — Technical motion smoke test exported: 48 unique frames, 24 fps, 270×480, 2 seconds. All 31 Niko action poses use rigid legs (owner requested no knee bending); analytic gait tests pass. Updated clip pending owner motion approval.
 - ⬜ Pending — Supporting cast redesign and coherent town redesign after approval.
 
 Candidate milestone: 5/6 tasks (83%); not a whole-project or episode completion percentage.

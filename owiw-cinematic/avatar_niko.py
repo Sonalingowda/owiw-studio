@@ -66,26 +66,25 @@ def build(character, loc, facing):
         mod = o.modifiers.new('Face weighted normals','WEIGHTED_NORMAL'); mod.keep_sharp = True
         return o
 
-    # Engine contract: hip, knee, shoe and hand pivots retain the tested positions.
-    C.hips=[]; C.knees=[]
+    # One continuous trouser mesh per leg; shoes are rigid children of the hip.
+    # No knee or ankle objects exist on this avatar. All leg motion is hip-only.
+    C.rigid_legs = True
+    C.root['leg_rig'] = 'rigid-hip-only'
+    C.hips=[]; C.knees=[]; C.ankles=[]
     cube(B,'Waist',(0,0,1.105),(.68,.38,.20),trousers,.06)
     for side in (-1,1):
         tag = 'L' if side < 0 else 'R'
         hip = empty('hip_'+tag,(side*.17,0,1.12),B)
-        knee = empty('knee_'+tag,(0,0,-.52),hip)
-        C.hips.append(hip); C.knees.append(knee)
-        cube(hip,'Cargo upper '+tag,(0,0,-.235),(.33,.365,.59),trousers,.045)
-        cube(knee,'Cargo lower '+tag,(0,0,-.23),(.325,.35,.59),trousers,.045)
+        C.hips.append(hip)
+        cube(hip,'Cargo leg '+tag,(0,0,-.465),(.33,.365,1.05),trousers,.045)
         cube(hip,'Cargo pocket '+tag,(side*.17,-.01,-.27),(.075,.24,.22),pocket,.022)
         cube(hip,'Pocket flap '+tag,(side*.197,-.01,-.19),(.045,.25,.08),pocket,.016)
-        cube(knee,'Hem '+tag,(0,0,-.465),(.34,.36,.09),trousers,.018)
-        # Shoes are direct knee children below -.50, so the walk engine reparents
-        # every shoe layer to its actual ankle pivot.
-        cube(knee,'Sneaker '+tag,(0,-.07,-.56),(.35,.49,.18),shoe,.052)
-        cube(knee,'Sole '+tag,(0,-.07,-.63),(.355,.50,.055),sole,.018)
-        cube(knee,'Toe panel '+tag,(0,-.215,-.55),(.325,.19,.105),sole,.036)
+        cube(hip,'Hem '+tag,(0,0,-.945),(.34,.36,.09),trousers,.018)
+        cube(hip,'Sneaker '+tag,(0,-.07,-1.0225),(.35,.49,.18),shoe,.052)
+        cube(hip,'Sole '+tag,(0,-.07,-1.0925),(.355,.50,.055),sole,.018)
+        cube(hip,'Toe panel '+tag,(0,-.215,-1.0125),(.325,.19,.105),sole,.036)
         for i in range(3):
-            cube(knee,'Lace '+tag,(0,-.075-i*.045,-.504),(.17,.018,.012),lace,.004)
+            cube(hip,'Lace '+tag,(0,-.075-i*.045,-.9665),(.17,.018,.012),lace,.004)
 
     # Outfit: coherent silhouette, minimal readable seams, actual 3D pocket and hood.
     cube(B,'Hoodie torso',(0,0,1.52),(.72,.45,.70),hoodie,.075,taper=1.02)

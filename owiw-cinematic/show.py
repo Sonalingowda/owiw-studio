@@ -4,7 +4,7 @@ here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import cast, stage, world
 from mathutils import Vector
 from pipeline_utils import valid_png
-from motion import step_target, solve_leg
+from motion import step_target, solve_leg, rigid_leg_pose
 from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
 FPS = int(os.environ.get("OWIW_FPS", "30"))
@@ -33,7 +33,7 @@ def make_actor(a, i):
         box((0, 0, 1.52), (.74, .42, .52), vest, c.body, .1)
         for z in (1.38, 1.6): box((0, 0, z), (.76, .44, .055), mat('e8f0f0', .2, emit=.5), c.body, .01)
     # Add ankle pivots only to locomotion actors. Original shoe geometry and rest position stay intact.
-    if a.get('act') in ('walk', 'run'):
+    if a.get('act') in ('walk', 'run') and not getattr(c, 'rigid_legs', False):
         c.ankles=[]
         for knee in c.knees:
             shoes=[ob for ob in knee.children if ob.type=='MESH' and ob.location.z < -.50]
@@ -55,6 +55,9 @@ def pose(c, a, f, t, u, i):
     move = ease(u) if act in ('walk', 'run') else 0
     p = lerp(start, end, move); face = a.get('face', 0.0)
     for j in c.hips + c.knees + c.shoulders + c.elbows: j.rotation_euler = (0, j.rotation_euler.y, 0)
+    rigid = getattr(c, 'rigid_legs', False)
+    if rigid:
+        for hip in c.hips: hip.location.z = 1.12
     bz = .008 * math.sin(t * 2.2 + i); lean = 0.0
     head = [.02 * math.sin(t * 1.3 + i), 0, .07 * math.sin(t * .8 + i * 1.7)]
     if act in ('walk', 'run'):
@@ -64,18 +67,26 @@ def pose(c, a, f, t, u, i):
         dist=math.dist(start,p)/scale
         step=.54 if act=='walk' else .70
         ph=dist/step*math.pi
-        # Near-constant hip height maintains contact; knee bend supplies visible weight transfer.
-        bz=-.075 if act=='walk' else -.13
         lean=0.0
-        for k,side in enumerate((1,-1)):
-            y,lift=step_target(dist,step,k,.13 if act=='walk' else .26)
-            hip,knee=solve_leg(y,.105+lift-bz-1.12)
-            c.hips[k].rotation_euler.x=hip
-            c.knees[k].rotation_euler.x=knee
-            c.ankles[k].rotation_euler.x=-(hip+knee)
-            kf(c.ankles[k],f,'rotation_euler')
-            c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
-            c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
+        if rigid:
+            angles, lifts, bz = rigid_leg_pose(dist, step, .10 if act=='walk' else .20)
+            for k,side in enumerate((1,-1)):
+                c.hips[k].rotation_euler.x=angles[k]
+                c.hips[k].location.z=1.12+lifts[k]
+                c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
+                c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
+        else:
+            # Legacy articulated actors retain their existing gait.
+            bz=-.075 if act=='walk' else -.13
+            for k,side in enumerate((1,-1)):
+                y,lift=step_target(dist,step,k,.13 if act=='walk' else .26)
+                hip,knee=solve_leg(y,.105+lift-bz-1.12)
+                c.hips[k].rotation_euler.x=hip
+                c.knees[k].rotation_euler.x=knee
+                c.ankles[k].rotation_euler.x=-(hip+knee)
+                kf(c.ankles[k],f,'rotation_euler')
+                c.shoulders[k].rotation_euler.x=-(.42 if act=='walk' else .72)*side*math.sin(ph)
+                c.elbows[k].rotation_euler.x=-.3 if act=='walk' else -1.05
     elif act in ('talk', 'stand', 'look', 'hold', 'write', 'write_to_slot', 'read', 'phone'):
         c.shoulders[1].rotation_euler.x = -.5; c.elbows[1].rotation_euler.x = -1.2; head[0] = .18
         if act in ('write', 'write_to_slot'):
@@ -106,10 +117,17 @@ def pose(c, a, f, t, u, i):
     elif act == 'hug':
         for k in (0, 1): c.shoulders[k].rotation_euler.x = -1.0; c.elbows[k].rotation_euler.x = -1.4
     elif act == 'sit':
-        c.body.location.z = -.18; c.hips[0].rotation_euler.x = -.95; c.hips[1].rotation_euler.x = -.95
-        c.knees[0].rotation_euler.x = 1.35; c.knees[1].rotation_euler.x = 1.35; lean = -.08
+        if rigid:
+            c.hips[0].rotation_euler.x = -math.pi/2; c.hips[1].rotation_euler.x = -math.pi/2; lean = -.08
+        else:
+            c.body.location.z = -.18; c.hips[0].rotation_euler.x = -.95; c.hips[1].rotation_euler.x = -.95
+            c.knees[0].rotation_euler.x = 1.35; c.knees[1].rotation_euler.x = 1.35; lean = -.08
     elif act == 'kneel':
-        c.body.location.z = -.16; c.knees[0].rotation_euler.x = 1.45; c.knees[1].rotation_euler.x = 1.45; lean = .10
+        if rigid:
+            # Stylized bow instead of literal kneeling (no knee joints).
+            lean = .28; c.hips[0].rotation_euler.x = -.18; c.hips[1].rotation_euler.x = -.18
+        else:
+            c.body.location.z = -.16; c.knees[0].rotation_euler.x = 1.45; c.knees[1].rotation_euler.x = 1.45; lean = .10
     elif act in ('shrug', 'nod'):
         if act == 'shrug':
             c.shoulders[0].rotation_euler.x = -.35; c.shoulders[1].rotation_euler.x = -.35
@@ -121,7 +139,9 @@ def pose(c, a, f, t, u, i):
     elif act == 'fall':      # trips forward, then grabs for the rope
         k = ease((u - .15) / .35); lean = 1.05 * k - .55 * ease((u - .55) / .35)
         p = (p[0] + .25 * math.sin(face) * k, p[1] - .25 * math.cos(face) * k, p[2])
-        c.hips[0].rotation_euler.x = -.8 * k; c.knees[1].rotation_euler.x = .9 * k
+        c.hips[0].rotation_euler.x = -.8 * k
+        if rigid: c.hips[1].rotation_euler.x = .35 * k
+        else: c.knees[1].rotation_euler.x = .9 * k
         for s in (0, 1): c.shoulders[s].rotation_euler.x = -2.2 * k; c.elbows[s].rotation_euler.x = -.3
         bz = -.22 * k
         c.shoulders[1].rotation_euler.x = -2.95 * k; c.elbows[1].rotation_euler.x = -.1
@@ -142,6 +162,8 @@ def pose(c, a, f, t, u, i):
     c.body.location.z = bz; c.body.rotation_euler.x = lean; c.head.rotation_euler = head
     kf(c.root, f, 'location', 'rotation_euler'); kf(c.body, f, 'location', 'rotation_euler'); kf(c.head, f, 'rotation_euler')
     for j in c.hips + c.knees + c.shoulders + c.elbows: kf(j, f, 'rotation_euler')
+    if rigid:
+        for hip in c.hips: kf(hip, f, 'location')
     e = a.get('expr', 'neutral')
     if isinstance(e, list): e = [name for at, name in e if u >= at][-1]
     c.expression(e, f)
