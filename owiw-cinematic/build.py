@@ -9,8 +9,9 @@ from pipeline_utils import signature
 FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
 VOICE, PITCH = 'am_puck', 1.10          # the approved narrator. Do not change.
 # mood -> (speed, gain, pause before in s)
-MOOD = dict(hook=(1.0, 1.0, .1), calm=(.95, .9, .1), mystery=(.88, .8, .3), quiet=(.85, .7, .3), whisper=(.8, .55, .4),
-            danger=(1.1, 1.05, .05), cliff=(1.08, 1.1, .1), soft=(.9, .85, .25), reveal=(.92, 1.0, .5))
+MOOD = dict(hook=(1.12, 1.0, .05), calm=(1.06, .95, .05), mystery=(1.02, .9, .15), quiet=(1.0, .8, .15),
+            whisper=(.95, .65, .2), danger=(1.2, 1.1, .03), cliff=(1.18, 1.12, .05), soft=(1.02, .9, .12),
+            reveal=(1.06, 1.05, .25), betray=(1.22, 1.12, .03), shock=(1.25, 1.15, .02), joy=(1.15, 1.05, .05))
 KEY = {'weird', 'forever', 'erases', 'bell', 'wrong', 'disappearing', 'crack', 'alive', 'hero', 'last', 'wish', 'mistake'}
 
 def narrate(story, work):
