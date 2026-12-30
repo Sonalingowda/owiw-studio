@@ -69,7 +69,7 @@ def _parse_block(lines: list[str], number: int) -> dict:
         "id": f"shot-{number:03d}",
         "seconds": max(1.5, round(len(say.split()) / 2.6, 2)),
         "say": say,
-        "mood": "day",
+        "mood": "calm",
         "set": LOCATION_TO_SET.get(first["location"], "street"),
         "location": first["location"],
         "action": first["action"],
@@ -82,7 +82,7 @@ def _parse_block(lines: list[str], number: int) -> dict:
         if _norm(direction["location"]) != first["location"]:
             raise ScriptError(f"shot {number}: multiple locations in one shot are not supported")
         for actor in direction["actors"]:
-            shot["actors"].append({"who": actor, "act": direction["action"], "at": [0, 0, 0], "face": 0.0})
+            shot["actors"].append({"who": actor, "act": direction["action"], "at": [1.55 * len(shot["actors"]), 1, 0], "face": 0.0})
             shot["cast"][actor] = "neutral"
     if not shot["actors"]:
         shot["actors"] = [{"who": "niko", "act": "stand", "at": [0, 0, 0], "face": 0.0}]
