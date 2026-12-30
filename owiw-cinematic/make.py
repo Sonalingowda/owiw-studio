@@ -55,7 +55,7 @@ def main(argv=None):
     reports = HERE / "reports"; reports.mkdir(exist_ok=True)
     timing = [float(s["seconds"]) for s in story["shots"]]; timing_path = work / "timing.json"
     timing_path.write_text(json.dumps(timing), encoding="utf-8")
-    env = {"niko_avatar": os.environ.get("OWIW_NIKO_AVATAR", "legacy"), "preview": preview, "final": args.final, "fps": 30, "width": 270 if preview else 1080,
+    env = {"niko_avatar": os.environ.get("OWIW_NIKO_AVATAR", "block-v2"), "preview": preview, "final": args.final, "fps": 30, "width": 270 if preview else 1080,
            "height": 480 if preview else 1920, "samples": os.environ.get("OWIW_SAMPLES", "8" if preview else "32")}
     rows, warnings = [], []; started = time.monotonic()
     for index, shot in enumerate(story["shots"]):

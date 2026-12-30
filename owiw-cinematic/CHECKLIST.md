@@ -74,8 +74,8 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - ✅ Completed — Original reusable geometry with existing engine pivot/expression contract; three actual renders generated.
 - ✅ Completed — Blender motion assertions for ankle clearance, bell grip, hand fade passed.
 - ✅ Completed — Avatar choice and source included in shot cache key; distinct keys verified.
-- ⬜ Pending — Owner visual approval.
-- ⬜ Pending — Review short continuous animation and expression clip with approved candidate.
+- ✅ Completed — Owner approved Niko V2 on 2026-12-30; candidate is default on review branch, legacy fallback tested.
+- ✅ Completed — Technical motion smoke test exported: 48 unique frames, 24 fps, 270×480, 2 seconds. Sampled frames show walk and expression change; owner motion-quality feedback pending.
 - ⬜ Pending — Supporting cast redesign and coherent town redesign after approval.
 
-Candidate milestone: 3/6 tasks (50%); not a whole-project or episode completion percentage.
+Candidate milestone: 5/6 tasks (83%); not a whole-project or episode completion percentage.

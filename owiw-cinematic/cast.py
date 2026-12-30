@@ -67,7 +67,7 @@ SKIN = 'dfae82'
 
 class Character:
     def __init__(self, name, loc=(0, 0, 0), facing=0.0, spec=None):
-        if name == "niko" and spec is None and os.environ.get("OWIW_NIKO_AVATAR") == "block-v2":
+        if name == "niko" and spec is None and os.environ.get("OWIW_NIKO_AVATAR", "block-v2") == "block-v2":
             from avatar_niko import build
             build(self, loc, facing)
             return
