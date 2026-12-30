@@ -16,19 +16,45 @@ MODEL_SHA256 = {
     'kokoro-v1.0.int8.onnx': '6e742170d309016e5891a994e1ce1559c702a2ccd0075e67ef7157974f6406cb',
     'voices-v1.0.bin': 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d',
 }
+def sha256_file(path):
+    """Streaming SHA-256, including Python 3.10 (no hashlib.file_digest)."""
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
 def model(name):
-    p = os.path.join(os.environ.get('OWIW_MODEL_DIR', os.path.join(HERE, 'models')), name)
+    import ssl
+    import urllib.error
+    import tempfile
+    p = Path(os.environ.get("OWIW_MODEL_DIR", HERE / "models")) / name
     expected = MODEL_SHA256[name]
-    def verify(path):
-        with open(path, 'rb') as f:
-            return hashlib.file_digest(f, 'sha256').hexdigest() == expected
-    if not os.path.exists(p):
-        os.makedirs(os.path.dirname(p), exist_ok=True); print('downloading', name, flush=True)
-        urllib.request.urlretrieve(BASE + name, p + '.part')
-        if not verify(p + '.part'): raise RuntimeError('Kokoro checksum mismatch: ' + name)
-        os.replace(p + '.part', p)
-    if not verify(p): raise RuntimeError('Kokoro checksum mismatch: ' + name)
-    return p
+    if not p.exists():
+        import certifi
+        # Preserve the normal trust store and add the maintained public CA bundle.
+        # Never disable certificate or hostname verification.
+        context = ssl.create_default_context()
+        context.load_verify_locations(cafile=certifi.where())
+        p.parent.mkdir(parents=True, exist_ok=True)
+        print("downloading", name, flush=True)
+        tmp = None
+        try:
+            with tempfile.NamedTemporaryFile(dir=p.parent, prefix=name+".", suffix=".part", delete=False) as f:
+                tmp = Path(f.name)
+                with urllib.request.urlopen(BASE + name, context=context, timeout=120) as response:
+                    shutil.copyfileobj(response, f, length=1024*1024)
+            if sha256_file(tmp) != expected:
+                raise RuntimeError("Kokoro checksum mismatch: " + name)
+            os.replace(tmp, p)
+        except urllib.error.URLError as exc:
+            raise RuntimeError(f"Secure download failed for {name}: {exc}. Check your network and certificate trust, or download the pinned official asset with curl into {p.parent}.") from exc
+        finally:
+            if tmp is not None:
+                tmp.unlink(missing_ok=True)
+    if sha256_file(p) != expected:
+        raise RuntimeError("Kokoro checksum mismatch: " + name)
+    return str(p)
 
 def ffmpeg(*a): subprocess.run(['ffmpeg', '-v', 'error', '-y', *a], check=True)
 
