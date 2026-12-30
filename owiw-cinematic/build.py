@@ -5,7 +5,7 @@ import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw
 from make import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256, normalize_audio
 from kokoro_onnx import Kokoro
-from pipeline_utils import signature
+from pipeline_utils import signature, require_free_space
 FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
 VOICE, PITCH = 'am_puck', 1.10          # the approved narrator. Do not change.
 # mood -> (speed, gain, pause before in s)
@@ -133,6 +133,7 @@ def main():
     path = sys.argv[1]; story = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
     root = os.path.abspath(os.environ.get('OWIW_WORK_ROOT', os.path.join(HERE, 'work'))); work = os.path.join(root, name); os.makedirs(work, exist_ok=True)
     # Visual-only board is explicitly untimed and has no narration; never export it as a movie.
+    require_free_space(work)
     if '--visual-stills' in sys.argv:
         durs = [s['seconds'] for s in story['shots']]
         timing = f'{work}/visual-timing.json'
@@ -169,6 +170,8 @@ def main():
     stream_export(story, durs, spans, frames, f'{work}/audio.wav', out, FPS,
                   output_size=(int(os.environ.get('OWIW_EXPORT_W',os.environ.get('OWIW_W','540'))),int(os.environ.get('OWIW_EXPORT_H',os.environ.get('OWIW_H','960')))),
                   source_size=(int(os.environ.get('OWIW_W','540')),int(os.environ.get('OWIW_H','960'))))
+    if os.environ.get('OWIW_KEEP_FRAMES','1') == '0':
+        shutil.rmtree(frames)  # only this verified export's generated source frames
     print('DONE', out)
 
 if __name__ == '__main__': main()

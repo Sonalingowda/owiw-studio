@@ -14,6 +14,7 @@ case "${1:---preview}" in
   *) echo "Usage: bash launch_studio.sh [--preview|--final]" >&2; exit 2 ;;
 esac
 export OWIW_NIKO_AVATAR=block-v2 OWIW_CINEMATIC_GLOW=1
+export OWIW_KEEP_FRAMES="${OWIW_KEEP_FRAMES:-0}" OWIW_MIN_FREE_GB="${OWIW_MIN_FREE_GB:-5}"
 export OWIW_TTS_THREADS="${OWIW_TTS_THREADS:-2}"
 export OWIW_THREADS="${OWIW_THREADS:-4}"
 export OWIW_MODEL_DIR="${OWIW_MODEL_DIR:-$PWD/owiw-cinematic/models}"

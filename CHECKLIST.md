@@ -75,3 +75,10 @@ See [owiw-cinematic/CHECKLIST.md](owiw-cinematic/CHECKLIST.md). The original eng
 - Candidate avatar/town review (2026-12-31): 6/11 tasks verified (55% of candidate milestone, not entire project). Supporting cast rigid-leg checks passed. Town stills and production integration remain in progress; see engine checklist.
 
 - 2026-12-31 local studio integration: 7/11 review tasks verified (64%). Real abbreviated API single and two-part smoke through same-checkout frontend gateway; 30 engine, 9 gateway, 6 JS tests passed. See LOCAL_STUDIO.md. Full native render and Mac validation pending.
+
+
+## 2026-12-31 — Storage and Mac compatibility
+- Added 5 GiB minimum free-space guard in CLI/API and before each Blender frame. Low-space unit test confirms existing checkpoints are preserved; invalid threshold test passed. 32 engine tests passed.
+- Launcher defaults to removing only generated source frames after a verified part export, retaining incomplete checkpoints and finished MP4s. Resume verifies and skips already-completed outputs. Part-level cleanup, not per-shot release; full live cleanup/recovery not verified. The live smoke's first attempt correctly hit the 5 GiB guard on a 4.9 GiB temporary filesystem; subsequent run was blocked by environment safety review of dependency telemetry. No production test claimed.
+- Removed API's Python 3.11-only hashlib.file_digest call in favor of the existing streaming SHA-256 helper, compatible with Python 3.10. Reordered actual narration/animation stages.
+- Generated both approved episode audio mixes with preserved am_puck / 1.10: 62.60s and 64.56s; measured -14.8 and -14.6 LUFS (FFmpeg ebur128). Not a full video render. Mac performance remains unverified.

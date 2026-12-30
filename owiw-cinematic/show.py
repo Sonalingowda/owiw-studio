@@ -3,7 +3,7 @@ import bpy, math, random, sys, os, json
 here = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, here)
 import cast, stage, world, footprints
 from mathutils import Vector
-from pipeline_utils import valid_png
+from pipeline_utils import valid_png, require_free_space
 from motion import step_target, solve_leg, rigid_leg_pose
 from cast import box, mat, cloth, empty, strand
 from sets import ball, cyl, pane
@@ -388,6 +388,7 @@ def build(shot, frames, variant=None):
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
     story = json.load(open(args[0])); durs = json.load(open(args[1])); out = os.path.abspath(args[2]); os.makedirs(out, exist_ok=True)
+    require_free_space(out)
     W, H, S = int(os.environ.get('OWIW_W', 540)), int(os.environ.get('OWIW_H', 960)), int(os.environ.get('OWIW_SAMPLES', 12))
     only = os.environ.get('OWIW_SHOTS'); only = only and [int(x) for x in only.split(',')]
     if len(story['shots']) != len(durs): raise ValueError('Shot and duration counts do not match')
@@ -406,6 +407,7 @@ def main():
             if '--stills' not in args and '--preview-frames' not in args:
                 print('OWIW_FRAME_COUNT '+str(frames-len(want)),flush=True)
             for f in want:
+                require_free_space(out)
                 sc.frame_set(f); name = f'{out}/s{i:02d}{suffix}_{f:04d}.png'
                 sc.render.filepath = name + '.part.png'; bpy.ops.render.render(write_still=True); os.replace(sc.render.filepath, name)
                 if '--stills' not in args and '--preview-frames' not in args: print('OWIW_FRAME_COUNT 1',flush=True)

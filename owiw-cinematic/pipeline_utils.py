@@ -2,6 +2,9 @@
 import hashlib
 import json
 import struct
+import os
+import shutil
+import math
 from pathlib import Path
 
 def signature(paths, values):
@@ -24,3 +27,14 @@ def valid_png(path, width, height):
                     and f.read(12)[4:8] == b'IEND')
     except (OSError, struct.error):
         return False
+
+
+def require_free_space(path):
+    """Stop before consuming the user's remaining local disk space."""
+    minimum = float(os.environ.get("OWIW_MIN_FREE_GB", "5"))
+    if not math.isfinite(minimum) or minimum < 0:
+        raise ValueError("OWIW_MIN_FREE_GB must be a finite nonnegative number")
+    free = shutil.disk_usage(path).free / 1024**3
+    if free < minimum:
+        raise RuntimeError(f"Storage limit: {free:.2f} GiB free; need at least {minimum:.2f} GiB. Render checkpoints preserved.")
+    return free

@@ -103,3 +103,10 @@ Native review still: 1080×1920, 128 Cycles samples, 10m16.62s cloud CPU; native
 - 30 engine unit tests, 9 gateway tests, 6 JS model tests passed. Real abbreviated two-part API smoke plus separate new single-script API smoke completed with Blender, Kokoro, FFmpeg and MP4 byte-range retrieval. Landscape regression passed after integration. These are QA, not final episode exports. UI still requires browser/Mac playback verification.
 - Added same-checkout launch_studio.sh and LOCAL_STUDIO.md. Default launcher preview 270×480/24fps; --final native 1080×1920/30fps. Models are not committed. Current frame caches remain for recovery; storage/performance on M1 still unverified. Full episode visual QA, denoising and render time remain pending.
 - Review milestone: 7/11 tasks verified (64% rounded); isolated integration complete, no main/Claude branch merge. Not whole-project completion.
+
+
+## 2026-12-31 — Storage and Mac compatibility
+- Added 5 GiB minimum free-space guard in CLI/API and before each Blender frame. Low-space unit test confirms existing checkpoints are preserved; invalid threshold test passed. 32 engine tests passed.
+- Launcher defaults to removing only generated source frames after a verified part export, retaining incomplete checkpoints and finished MP4s. Resume verifies and skips already-completed outputs. Part-level cleanup, not per-shot release; full live cleanup/recovery not verified. The live smoke's first attempt correctly hit the 5 GiB guard on a 4.9 GiB temporary filesystem; subsequent run was blocked by environment safety review of dependency telemetry. No production test claimed.
+- Removed API's Python 3.11-only hashlib.file_digest call in favor of the existing streaming SHA-256 helper, compatible with Python 3.10. Reordered actual narration/animation stages.
+- Generated both approved episode audio mixes with preserved am_puck / 1.10: 62.60s and 64.56s; measured -14.8 and -14.6 LUFS (FFmpeg ebur128). Not a full video render. Mac performance remains unverified.

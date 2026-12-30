@@ -6,10 +6,11 @@ import argparse,copy,datetime,fcntl,hashlib,http.server,json,os,re,shutil,signal
 from pathlib import Path
 from urllib.parse import urlsplit
 from scene_compiler import compile_script,CATALOG,EXAMPLE
+from pipeline_utils import require_free_space
 
 ROOT=Path(__file__).resolve().parent
 PRESETS=dict(character='niko',town='owiw-town',visual_style='owiw-cinematic',narrator='niko-approved')
-STAGES=('script','scenes','animation','narration','editing','export')
+STAGES=('script','scenes','narration','animation','editing','export')
 ID=re.compile(r'[A-Za-z0-9_-]{1,80}')
 TITLE='The Town That Erases Its Past'
 FILES=[ROOT/'stories'/f'erases_part{i}.json' for i in (1,2)]
@@ -20,12 +21,11 @@ def canonical():
 def normalize(s):return re.sub(r'\s+',' ',s.strip()).casefold()
 def preflight():
     try:
-        from make import MODEL_SHA256
+        from make import MODEL_SHA256, sha256_file
         import numpy,soundfile,PIL,kokoro_onnx
         root=Path(os.environ.get('OWIW_MODEL_DIR',ROOT/'models'))
         for name,digest in MODEL_SHA256.items():
-            with (root/name).open('rb') as f:
-                if hashlib.file_digest(f,'sha256').hexdigest()!=digest:raise ValueError('Approved narration model checksum mismatch')
+            if sha256_file(root/name)!=digest:raise ValueError('Approved narration model checksum mismatch')
         if not all(shutil.which(x) for x in ('ffmpeg','ffprobe')):raise ValueError('FFmpeg/ffprobe unavailable')
         if not shutil.which(os.environ.get('OWIW_BLENDER','blender')):raise ValueError('Set OWIW_BLENDER to a local Blender executable')
         if not all(p.is_file() for p in FILES):raise ValueError('Approved story data unavailable')
@@ -150,11 +150,24 @@ class Engine:
         # Explicitly remove developer-only selection flags; never publish a partial shot as an episode.
         env.pop('OWIW_SHOTS',None)
         try:
+            require_free_space(work)
             self.update(j,state='running',message='Validating approved script and saved scene programs')
             self.stage(j,'script','completed');self.stage(j,'scenes','completed')
             with (folder/'worker.log').open('a') as log:
                 for i in range(1,parts+1):
                     p=folder/f'erases_part{i}.json'
+                    part_id='single' if parts==1 else f'part{i}'
+                    # Resume already completed, verified parts without rerendering.
+                    if any(x['id']==part_id and x['status']=='ready' for x in j['outputs']):
+                        try:
+                            metadata(work/f'erases_part{i}.mp4',part_id)
+                        except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError, KeyError, StopIteration):
+                            with self.lock:
+                                j['outputs']=[x for x in j['outputs'] if x['id']!=part_id]
+                                self.save(j)
+                        else:
+                            continue
+                    require_free_space(work)
                     self.update(j,message=f'Producing part {i} of {parts}. Render time depends on hardware.')
                     self.stage(j,'narration','running',message=f'Part {i} of {parts}')
                     self.execute(j,[sys.executable,str(ROOT/'build.py'),str(p)],env,log,i)

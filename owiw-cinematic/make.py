@@ -147,7 +147,7 @@ def main(argv=None):
     import build
     import soundfile as sf
     from export_video import stream_export
-    from pipeline_utils import valid_png
+    from pipeline_utils import valid_png, require_free_space
     width,height,fps = (int(os.environ[k]) for k in ("OWIW_W","OWIW_H","OWIW_FPS"))
     slug = source.stem; work = HERE / "work" / slug; root = work / "shots"; root.mkdir(parents=True, exist_ok=True)
     reports = HERE / "reports"; reports.mkdir(exist_ok=True)
@@ -156,6 +156,7 @@ def main(argv=None):
     output = HERE / "work" / f"{slug}_{'preview' if preview else 'final'}.mp4"
     published = None; loudness = None
     try:
+        require_free_space(work)
         if source.suffix.lower()==".txt":
             # The current renderer uses a shared square for compiled text scenes.
             warnings.append("Text mode uses town-square staging; other location labels do not yet produce dedicated sets.")

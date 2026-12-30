@@ -33,12 +33,16 @@ def main():
                 j=json.loads(call(base,'/api/v1/jobs/'+id)[2]);state=json.dumps(j['stages'])
                 if state!=last: print(j['state'],state,flush=True);last=state
                 if j['state']=='failed':
-                    print((root/'jobs'/id/'worker.log').read_text()[-4000:],flush=True);raise RuntimeError(j['error'])
+                    log=root/'jobs'/id/'worker.log'
+                    if log.is_file():print(log.read_text()[-4000:],flush=True)
+                    raise RuntimeError(j['error'])
                 if j['state']=='completed':break
                 time.sleep(2)
             assert j['state']=='completed',j
             assert {o['id'] for o in j['outputs']}=={'part1','part2','combined'}
             code,h,b=call(base,f'/api/v1/jobs/{id}/outputs/combined',headers={'Range':'bytes=0-31'});assert code==206 and len(b)==32 and b[4:8]==b'ftyp'
+            if os.environ.get('OWIW_KEEP_FRAMES')=='0':
+                assert not list((root/'jobs'/id/'work').glob('*/frames_*')), 'Verified part frames were not cleaned'
             print('PASS REAL API -> Blender+Kokoro+FFmpeg -> checked combined MP4 -> byte range',flush=True)
         finally:
             if gateway:gateway.shutdown();gateway.server_close()
