@@ -63,3 +63,14 @@ Locations: `town square`, `residential street`, `school`, `supermarket`, `forest
 Run `python3 script/check.py my_story.txt` first. Then `python3 make.py my_story.txt --preview` for 270x480 previews or `python3 make.py my_story.txt --final` for 1080x1920/30fps. Use `--force` to ignore a shot checkpoint. Cache keys include the shot JSON, render environment and source modules used by the renderer; editing one shot leaves other shot keys unchanged. Per-shot timing is written to `work/<slug>/shots/<shot_id>/timing.json` and the summary report to `reports/<slug>_report.md`.
 
 The new compiler preserves the locked `am_puck`/1.10 narrator settings in the report contract, but this checkout cannot publish a measured narrated MP4 until Blender, Kokoro ONNX, and the host audio dependencies are installed. No preview/final timing or LUFS number is claimed here.
+
+## Owner Mac acceptance checklist (2026-12-30)
+Standalone acceptance progress: **3/8 completed (37.5%)**. This is separate from older engine task totals.
+- ⚠️ [1] Mac installation: soundfile is included in requirements.txt and requirements-host.txt; the Linux host test environment has it. The owner's M1 Mac is not connected. Install in a local venv on the Mac.
+- ✅ [2] Full discovered Python unit suite: 19/19 passed on Linux (17 existing + 2 regression tests). Restored imports that previously failed during real MP4 export.
+- 🔄 [3] Real preview CLI: JSON/text entry now synthesizes approved voice, renders original Blender frames, resumes verified per-shot checkpoints, burns captions, verifies MP4. Linux smoke: 2.00s, four 90×160 frames at 2fps, 5.48s wall time; not the 60s Mac benchmark. Part 1 timing expands to 63s to avoid truncating words. Full motion render remains pending.
+- 🔄 [4] Audio and time: normalized full 63.0s Part 1 audio-only AAC measures -14.81 LUFS; smoke MP4 -14.72 LUFS. M1 full-preview elapsed time and final full MP4 LUFS not measured. Target <20 minutes, -16 to -13 LUFS.
+- ✅ [5] render_all.sh defaults to native 1080×1920 at 30fps; shell syntax validated. Actual final native render not run.
+- ✅ [6] Part 2 shot index 9 [00:00]: rendered genuine 270×480 still at 12fps timeline, frame 23, 16 samples. Visually verified readable digits, slot and two wishes after camera reframe. Grain remains because headless denoising is unavailable.
+- ⚠️ [7] Owner's exact new script text not supplied in this request. The text path was tested with a deliberately short test-only script, not an approved episode. Arbitrary locations still use square staging, no general-purpose environment claim.
+- 🔄 [8] Verified fixes committed and pushed individually; remaining Mac benchmark, full render and owner script require follow-up.
