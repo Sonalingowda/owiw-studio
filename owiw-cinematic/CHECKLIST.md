@@ -82,3 +82,11 @@ Candidate milestone: 5/6 tasks (83%); not a whole-project or episode completion 
 
 ## Locked golden-ticket New Year episode — 31 Dec 2026
 See [TICKET_EPISODE.md](TICKET_EPISODE.md) for the 7-task checklist, tests, render command, and explicit remaining blockers. 4/7 completed (57%); no finished episode claimed. Approved script preserved; prior Erases Its Past scripts retained.
+
+### Golden-ticket follow-up
+- ✅ Verified original dialogue hashes against the locked commit.
+- ✅ Verified animated key handover contact in Blender, including rigid legs.
+- ✅ Verified storage-bounded segmented encoder on synthetic multi-shot fixtures; complete episode still pending.
+- ✅ Verified short lower-third caption grouping/timing logic; speech alignment remains estimated.
+- ✅ Rendered revised mansion geometry at native 1080×1920 (48 samples). Visual preview only.
+- ⚠️ Approved voice runtime and full episode export remain blocked; no substitute audio.

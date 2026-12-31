@@ -279,8 +279,8 @@
       "cam": {
         "from": [
           -1.9,
-          -5.2,
-          2.1
+          -6.2,
+          2.0
         ],
         "look": [
           0.1,
@@ -290,7 +290,7 @@
         "lens": 34,
         "to": [
           -1.4,
-          -4.8,
+          -5.7,
           2
         ]
       },
@@ -298,12 +298,13 @@
         {
           "who": "niko",
           "at": [
-            0,
+            -1.15,
             0,
             0
           ],
           "act": "sit",
-          "expr": "worried"
+          "expr": "worried",
+          "face": -0.35
         },
         {
           "who": "mara",
@@ -355,7 +356,13 @@
       "night": true,
       "ticket_set": "party",
       "party_window": true,
-      "bench": true
+      "bench": true,
+      "bench_at": [
+        -1.15,
+        0,
+        0
+      ],
+      "bench_angle": -0.35
     },
     {
       "say": "Then I noticed an old street sweeper. Everyone had ignored him, and his ticket was blank.",

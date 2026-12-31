@@ -229,20 +229,20 @@
       "seconds": 8,
       "cam": {
         "from": [
-          7,
-          -10,
-          6
+          0,
+          -19,
+          9
         ],
         "look": [
           0,
-          11,
-          4
+          8,
+          4.0
         ],
-        "lens": 30,
+        "lens": 32,
         "to": [
-          3,
-          -6,
-          4
+          0,
+          -16,
+          7.5
         ]
       },
       "actors": [
@@ -421,46 +421,50 @@
       "cam": {
         "from": [
           0,
-          -5.2,
-          2.1
+          -6.2,
+          2.15
         ],
         "look": [
           0,
           0,
           1.4
         ],
-        "lens": 42,
+        "lens": 39,
         "to": [
-          0.25,
-          -4.6,
-          2.0
+          0.12,
+          -5.6,
+          2.05
         ]
       },
       "actors": [
         {
           "who": "niko",
           "at": [
-            -0.65,
+            -0.95,
             0,
             0
           ],
           "act": "reach",
           "expr": "surprised",
-          "key": true
+          "face": 0.72,
+          "handoff": "receive"
         },
         {
           "who": "owner",
           "at": [
-            0.65,
+            0.95,
             0,
             0
           ],
           "act": "reach",
-          "expr": "happy"
+          "expr": "happy",
+          "face": -0.72,
+          "handoff": "give"
         }
       ],
       "night": true,
-      "ticket_set": "estate"
+      "ticket_set": "estate",
+      "key_transfer": true
     },
     {
       "say": "Nobody back home knew.",
@@ -468,20 +472,20 @@
       "seconds": 2,
       "cam": {
         "from": [
-          3,
-          -12,
-          5
+          0,
+          -15,
+          6
         ],
         "look": [
           0,
-          9,
+          8,
           3
         ],
         "lens": 32,
         "to": [
-          2,
-          -10,
-          4
+          0,
+          -13,
+          5
         ]
       },
       "actors": [
@@ -575,20 +579,20 @@
       "seconds": 4,
       "cam": {
         "from": [
-          3,
-          -6,
-          2.7
+          0,
+          -11,
+          4.5
         ],
         "look": [
           0,
-          0,
-          1.2
+          2.2,
+          1.4
         ],
-        "lens": 31,
+        "lens": 30,
         "to": [
-          1.8,
-          -5.5,
-          2.4
+          0,
+          -9.5,
+          4
         ]
       },
       "actors": [

@@ -86,3 +86,7 @@ See [owiw-cinematic/CHECKLIST.md](owiw-cinematic/CHECKLIST.md). The original eng
 
 ## 31 Dec 2026 — locked golden-ticket New Year episode
 New default: **The Town That Chooses Who Enters 2027**. Exact spoken dialogue stored in two JSONs; prior story retained. See `owiw-cinematic/TICKET_EPISODE.md` for 4/7 verified tasks (57%), actual still review, 35 passing unit tests, all 29 scene builds and the full-render/audio blockers. No finished MP4 claimed.
+
+
+### Golden-ticket visual and storage follow-up
+39 host tests pass. Original dialogue matches the locked commit. Wider native mansion view, verified hand-to-hand key transfer, slatted street bench, lower-third estimated caption phrases, and bounded per-shot encoding with verified cleanup implemented. Full narrated MP4 and final motion QA remain pending. See `owiw-cinematic/TICKET_EPISODE.md`.

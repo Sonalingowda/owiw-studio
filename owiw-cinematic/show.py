@@ -161,6 +161,19 @@ def pose(c, a, f, t, u, i):
         k = ease(u * 1.3); c.shoulders[1].rotation_euler.x = -1.9 * k; c.elbows[1].rotation_euler.x = -.25; lean = .12 * k
     elif act == 'whisper': lean = .28; head[2] = a.get('turn', .3)
     elif act == 'look_up': head[0] = -.32
+    if a.get('handoff'):
+        give=a['handoff']=='give';k=0 if give else 1
+        reach=ease(u/.28) if give else ease((u-.14)/.25)
+        if give: reach*=1-ease((u-.56)/.28)
+        c.shoulders[k].rotation_euler.x=-.35-1.02*reach
+        c.shoulders[k].rotation_euler.y=0
+        c.elbows[k].rotation_euler.x=-.40-.23*reach
+        head[0]=.12+.12*reach;head[2]=-.12 if give else .12
+        if not give:
+            # Draw the received key back toward the chest without floating the prop.
+            pull=ease((u-.58)/.30)
+            c.shoulders[k].rotation_euler.x+=.42*pull
+            c.elbows[k].rotation_euler.x-=.6*pull
     if a.get('broom'):
         c.shoulders[1].rotation_euler.x = -.25 + .18*math.sin(t*3)
         c.elbows[1].rotation_euler.x = -.22
@@ -201,9 +214,7 @@ def build(shot, frames, variant=None):
     gate=ticket_world.gold_gate() if shot.get('gate') else []
     if shot.get('message'):ticket_world.message_card(shot)
     laid_phone=ticket_world.final_phone() if shot.get('final_phone') else None
-    if shot.get('bench'):
-        box((0,0,1.10),(1.5,.65,.12),mat('694b38'),bevel=.045)
-        for x in (-.55,.55):box((x,0,.5),(.13,.5,1.0),mat('3c3341'),bevel=.025)
+    if shot.get('bench'):ticket_world.bench(shot.get('bench_at',(0,0,0)),shot.get('bench_angle',0))
     if shot.get('party_window'):
         for x in (-2.6,2.6):box((x,1.1,2.0),(.20,.22,4.0),mat('493748'),bevel=.035)
         for z in (.17,3.85):box((0,1.1,z),(5.4,.22,.18),mat('493748'),bevel=.03)
@@ -247,6 +258,8 @@ def build(shot, frames, variant=None):
                 if o.type in ('MESH', 'CURVE'): o.data.materials.clear(); o.data.materials.append(g)
     fade = []
     # Copy materials onto the hands only: continuous transparency, never global skin changes or flicker.
+    key_transfer=ticket_world.key_prop() if shot.get('key_transfer') else None
+    if key_transfer:key_transfer.name='key handover'
     for c, a in people:
         if not a.get('fade_hands'): continue
         for el in c.elbows:
@@ -368,6 +381,15 @@ def build(shot, frames, variant=None):
                 if step!=last_contacts.get(i):
                     last_contacts[i]=step
                     prints.append(footprints.contact(c,step%2,f,a['footprint']))
+        if key_transfer:
+            def grip(role,idx):
+                c=next(c for c,a in people if a.get('handoff')==role)
+                return (c.root.matrix_basis @ c.body.matrix_basis @ c.shoulders[idx].matrix_basis @ c.elbows[idx].matrix_basis) @ Vector((0,-.09,-.49))
+            source=grip('give',0);dest=grip('receive',1)
+            transfer=ease((u-.43)/.10)
+            key_transfer.location=source.lerp(dest,transfer)
+            key_transfer.rotation_euler.y=.15-.30*transfer
+            kf(key_transfer,f,'location','rotation_euler')
         if shot.get('track'):
             target=next(c for c,a in people if a['who']==shot['track'])
             pos=target.root.location
@@ -423,7 +445,7 @@ def build(shot, frames, variant=None):
                 o.hide_render = u > .9; kf(o, f, 'hide_render')
             elif kind == 'plank':
                 o.hide_render = u < .45 + n * .05; kf(o, f, 'hide_render')
-    return {'town': T, 'people': people, 'fade': fade, 'drops': drops, 'camera': cam, 'footprints': prints}
+    return {'town': T, 'people': people, 'fade': fade, 'drops': drops, 'camera': cam, 'footprints': prints, 'key_transfer':key_transfer}
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]

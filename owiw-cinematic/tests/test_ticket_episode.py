@@ -1,4 +1,4 @@
-import json,sys,unittest
+import json,sys,unittest,hashlib
 from pathlib import Path
 HERE=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(HERE))
@@ -20,3 +20,9 @@ class TicketEpisodeTests(unittest.TestCase):
     def test_default_episode_is_golden_ticket_story(self):
         self.assertIn('golden ticket',canonical())
         self.assertIn('town_chooses_2027_part1.json',str(FILES[0]))
+
+    def test_unchanged_dialogue_from_approved_commit(self):
+        expected=['768baa874d2a5647db5847dec98f7a1b0f5d1b859d8cccdf34501dda5f31066c', '0e94fd7366af0cc164a0eff2e30859f9bbaaf5e4a8245162fdcf7e2e5addd85e']
+        for shots,digest in zip((P1,P2),expected):
+            actual=hashlib.sha256(json.dumps([s["say"] for s in shots],ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+            self.assertEqual(actual,digest)

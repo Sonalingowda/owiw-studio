@@ -11,7 +11,7 @@ VOICE, PITCH = 'am_puck', 1.10          # the approved narrator. Do not change.
 MOOD = dict(hook=(1.12, 1.0, .05), calm=(1.06, .95, .05), mystery=(1.02, .9, .15), quiet=(1.0, .8, .15),
             whisper=(.95, .65, .2), danger=(1.2, 1.1, .03), cliff=(1.18, 1.12, .05), soft=(1.02, .9, .12),
             reveal=(1.06, 1.05, .25), betray=(1.22, 1.12, .03), shock=(1.25, 1.15, .02), joy=(1.15, 1.05, .05))
-KEY = {'weird', 'forever', 'erases', 'bell', 'wrong', 'disappearing', 'crack', 'alive', 'hero', 'last', 'wish', 'mistake'}
+KEY = {'weird', 'forever', 'erases', 'bell', 'wrong', 'disappearing', 'crack', 'alive', 'hero', 'last', 'wish', 'mistake', 'ticket', 'golden', 'midnight', 'black', 'ex-boyfriend', 'fortune', 'billion-dollar', 'heir', 'future'}
 
 def narrate(story, work):
     import onnxruntime as ort
@@ -105,6 +105,16 @@ def bigword(img, w, y):
     while d.textlength(w, font=caption_font(size)) > W * .86: size -= 4
     d.text((W / 2, y), w, font=caption_font(size), anchor='mm', fill=(236, 245, 40), stroke_width=max(3, size // 9), stroke_fill=(10, 10, 10))
 
+def caption_phrase(text,t,lead,length):
+    if length<=0 or t<lead or t>=lead+length:return ''
+    phrases=chunks(text)
+    weights=[sum(len(w)+2 for w in phrase.split()) for phrase in phrases]
+    total=sum(weights);elapsed=(t-lead)/length*total
+    for phrase,weight in zip(phrases,weights):
+        if elapsed<weight:return phrase
+        elapsed-=weight
+    return ''
+
 def compose_frame(s, i, k, count, lead, length, frames, fps=FPS):
     img = Image.open(f'{frames}/s{i:02d}_{k+1:04d}.png').convert('RGB'); W, H = img.size
     if s.get('split'):
@@ -115,10 +125,9 @@ def compose_frame(s, i, k, count, lead, length, frames, fps=FPS):
     u = k / count
     black=bool(s.get('blackout') and u>s['blackout'])
     if black:img=Image.new('RGB',(W,H))
-    t = (k / fps - lead) / length if length>0 else -1; acc = 0; ws = s['say'].split(); total = sum(len(w) + 2 for w in ws)
-    for w in ws:
-        if acc / total <= t < (acc + len(w) + 2) / total: bigword(img, w.strip('.,!?:'), int(H * .60))
-        acc += len(w) + 2
+    # Estimated phrase alignment within the measured speech span. No claim of forced alignment.
+    phrase=caption_phrase(s['say'],k/fps,lead,length)
+    if phrase:words(img,phrase,int(H*.735),.060)
     u = k / count
     if black:
         card=s.get('card','').split('\n'); words(img, card[0], int(H * .44), .052, False)
@@ -171,6 +180,13 @@ def main():
     else:
         cmd = [sys.executable, f'{HERE}/show.py']
     print('OWIW_EVENT '+json.dumps({'stage':'animation','completed':0,'total':sum(round(d*FPS)*(2 if s.get('split') else 1) for s,d in zip(story['shots'],durs))}),flush=True)
+    if not stills and os.environ.get('OWIW_KEEP_FRAMES','1')=='0':
+        from segmented_export import render_segmented
+        size=(int(os.environ.get('OWIW_W','540')),int(os.environ.get('OWIW_H','960')))
+        export_size=(int(os.environ.get('OWIW_EXPORT_W',str(size[0]))),int(os.environ.get('OWIW_EXPORT_H',str(size[1]))))
+        if size!=export_size:raise ValueError('Storage-bounded production requires native render and export dimensions')
+        render_segmented(story,durs,spans,cmd,path,f'{work}/timing.json',frames,f'{work}/audio.wav',f'{root}/{name}.mp4',FPS,size)
+        return
     subprocess.run(cmd + [path, f'{work}/timing.json', frames] + stills, check=True)
     if stills: print('previews in', frames); return
     from export_video import stream_export

@@ -22,15 +22,32 @@ def role(c,a):
         cyl((0,0,-.65),.035,1.5,mat('8b633f'),g)
         box((0,0,-1.37),(.50,.25,.25),mat('ac7833'),g,.035)
     if a.get('key'):
-        g=empty('golden key',(0,-.12,-.48),c.elbows[1])
-        gold=mat('e7b54b',.22,emit=.35)
-        strand([(.12*math.cos(i*math.tau/32),0,.12*math.sin(i*math.tau/32)+.18) for i in range(33)],.04,gold,g)
-        box((0,0,-.09),(.075,.055,.42),gold,g,.015)
-        box((.095,0,-.25),(.20,.06,.07),gold,g,.012)
+        key_prop(c.elbows[1],(0,-.12,-.48))
     if a.get('phone'):
         g=empty('phone prop',(0,-.14,-.49),c.elbows[1])
         box((0,0,0),(.23,.045,.40),mat('171b29',.2),g,.032)
         box((0,-.027,0),(.20,.013,.35),mat('d9eaff',emit=1.0),g,.016)
+
+def key_prop(parent=None,loc=(0,0,0)):
+    g=empty('golden key',loc,parent)
+    gold=mat('e7b54b',.22,emit=.35)
+    # Continuous circular bow, visible shaft and teeth; the bow is the grip point.
+    strand([(.12*math.cos(i*math.tau/32),0,.12*math.sin(i*math.tau/32)) for i in range(33)],.04,gold,g)
+    box((0,0,-.24),(.075,.055,.40),gold,g,.015)
+    for z in (-.34,-.41):box((.09,0,z),(.18,.06,.065),gold,g,.012)
+    return g
+
+def bench(at,angle):
+    g=empty('street bench',at);g.rotation_euler.z=angle
+    wood=hero.surface('bench hardwood','765139',.48,24,.012)
+    iron=mat('29252c',.42)
+    for y in (-.22,-.07,.08,.23):
+        box((0,y,1.04),(1.65,.135,.13),wood,g,.025)
+    for x in (-.63,.63):
+        box((x,0,.53),(.13,.52,1.0),iron,g,.025)
+        box((x,.25,1.31),(.10,.12,.70),iron,g,.02)
+    for z in (1.35,1.53):box((0,.31,z),(1.65,.12,.14),wood,g,.02)
+    return g
 
 def ticket(c,a):
     g=empty('physical golden ticket',(0,-.17,-.54),c.elbows[1])
@@ -91,6 +108,32 @@ def estate():
             box((x,9.85,z),(.055,.08,2.2),gold,bevel=.006)
     box((0,9.48,1.75),(2.1,.12,3.50),mat('343d4d',.38),bevel=.06)
     box((0,9.35,7.25),(13.7,4.9,.38),stone,bevel=.06)
+    cream=mat('f7ead4',.55);dark=mat('384451',.34)
+    box((0,9.85,3.55),(13.4,.32,.22),cream,bevel=.04)
+    box((0,9.33,.42),(13.55,.40,.40),cream,bevel=.035)
+    for x in (-4.7,-1.7,1.7,4.7):
+        for z in (2.05,5.3):
+            box((x,9.80,z-1.13),(2.07,.35,.17),cream,bevel=.03)
+            box((x,9.80,z+1.13),(2.07,.35,.17),cream,bevel=.03)
+            for dx in (-.99,.99):box((x+dx,9.81,z),(.12,.24,2.16),cream,bevel=.012)
+            box((x,9.79,z), (1.85,.09,.055),gold,bevel=.006)
+    # Central portico, layered cornice and pyramidal slate roof.
+    for x in (-2.23,2.23):
+        cyl((x,8.3,.32),.26,3.85,cream)
+        for z in (.34,4.18):box((x,8.3,z),(.72,.72,.22),cream,bevel=.03)
+    box((0,8.65,4.43),(5.7,2.45,.48),cream,bevel=.06)
+    box((0,9.1,7.63),(6.0,4.0,.40),cream,bevel=.045)
+    g=empty('central roof pavilion',(0,11.7,0))
+    bright.prism(6.3,4.6,7.83,1.65,stone,g)
+    for side in (-1,1):box((side*1.64,0,8.66),(3.66,4.9,.19),dark,g,.045,(0,side*.48,0))
+    for side in (-1,1):
+        for x in (2.8,3.35,3.9,4.45,5.0,5.55,6.1):
+            box((side*x,9.35,7.62),(.12,.12,.54),cream,bevel=.016)
+        box((side*4.48,9.35,7.94),(3.9,.18,.16),cream,bevel=.025)
+    for x in (-1.36,1.36):
+        box((x,9.34,2.34),(.27,.12,.44),mat('c6a36c',.33),bevel=.02)
+        box((x,9.25,2.35),(.17,.05,.30),mat('ffe6b8',emit=1.4),bevel=.018)
+
     for j in range(5):
         box((0,8.6-j*.26,.13+j*.015),(5.2+j*.4,2.05,.24-j*.018),stone,bevel=.025)
     box((0,2,-.035),(5.5,16,.10),mat('c5b6a1',.72),bevel=.008)
@@ -99,6 +142,12 @@ def estate():
             box((side*4.4,y,.28),(2.5,2.25,.55),mat('37583d',.8),bevel=.1)
             cyl((side*4.4,y,0),.11,2.2,mat('6f4d31'))
             ball((side*4.4,y,2.6),.85,mat('3f7450'))
+    for side in (-1,1):
+        for y in (2.7,5.9):
+            box((side*3.2,y,.16),(.80,1.05,.32),cream,bevel=.045)
+            for j in range(3):
+                ball((side*3.2,y-.29+j*.29,.47),.22,mat('41633e',.85))
+                ball((side*3.2,y-.29+j*.29,.61),.10,mat('dfb46e',.65))
     for i,c in enumerate(('183f74','b84c3a','272a30','d9d7cc')):
         p=bright.proto('estate sports car '+str(i),bright.car(c))
         bright.place(p,((-1)**i*(3.7+(.8 if i>1 else 0)), -2+(i//2)*3.0,.03),math.pi/2)

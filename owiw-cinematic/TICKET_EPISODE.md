@@ -21,3 +21,11 @@ The script defaults to native 1080×1920, 30 fps, 128 Cycles samples, approved b
 - ⬜ Full motion, captions, loudness and final visual QA: pending. Preview stills reveal rough party seating and low-poly city detail; kiss is a posed embrace, jacket reveal and key transfer are approximate, final fireworks and phone action need motion QA. Some low-sample previews are visibly noisy. Final camera and three-ticket insert adjustments are scene-build tested only.
 
 4/7 tasks complete (57% of this episode-specific checklist, not render percentage).
+
+## Follow-up visual and storage polish
+- The spoken lines in both parts were compared directly with commit `88462014e95cf36cea6c5eec9f1a74333e5d39fb`. All 29 line values are unchanged; a fixed hash regression test locks this result.
+- Reblocked the mansion and car views; added classical portico, roof, balconies, trim and planted beds. A real 1080×1920, 48-sample frame confirmed the wider mansion view. This remains a stylized block world, not photorealism.
+- Rebuilt the street bench as a slatted seat and aligned Niko to it (still needs full shot motion QA). In the key handover, the prop tracks the giver's actual elbow/hand and transfers to the receiving hand during contact; Blender pose assertions measured hand distance under 0.04 world units at the midpoint and exact attached endpoints. Both rigs remain knee-free.
+- Captions now use short phrases in the lower third, with keyword highlights; timing remains estimated within each actual speech span.
+- When `OWIW_KEEP_FRAMES=0` (default launcher), production encodes and validates each shot into an H.264 segment before deleting only that shot's source frames. Joins checked segments with the original normalized narration mix, verifies the native final MP4, then removes the segment cache. No upscaling or frame substitution. Synthetic export fixtures verified frame count, audio duration, cleanup and missing-frame refusal. The 5 GiB guard stays enabled. Real full-episode segmented export remains pending because the approved voice run and long render are blocked.
+- Latest host suite: 39 passing tests. The full episode checklist remains 4/7 (57%): no completed full episode or verified narration is claimed.
