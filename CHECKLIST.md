@@ -90,3 +90,5 @@ New default: **The Town That Chooses Who Enters 2027**. Exact spoken dialogue st
 
 ### Golden-ticket visual and storage follow-up
 39 host tests pass. Original dialogue matches the locked commit. Wider native mansion view, verified hand-to-hand key transfer, slatted street bench, lower-third estimated caption phrases, and bounded per-shot encoding with verified cleanup implemented. Full narrated MP4 and final motion QA remain pending. See `owiw-cinematic/TICKET_EPISODE.md`.
+
+- ✅ Production launcher now explicitly selects Cycles and denoising and clears inherited fast-CPU settings. `test_ticket_launcher.py` passed with deliberately conflicting environment values; this verifies launcher configuration, not a full render.

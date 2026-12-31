@@ -29,3 +29,5 @@ The script defaults to native 1080×1920, 30 fps, 128 Cycles samples, approved b
 - Captions now use short phrases in the lower third, with keyword highlights; timing remains estimated within each actual speech span.
 - When `OWIW_KEEP_FRAMES=0` (default launcher), production encodes and validates each shot into an H.264 segment before deleting only that shot's source frames. Joins checked segments with the original normalized narration mix, verifies the native final MP4, then removes the segment cache. No upscaling or frame substitution. Synthetic export fixtures verified frame count, audio duration, cleanup and missing-frame refusal. The 5 GiB guard stays enabled. Real full-episode segmented export remains pending because the approved voice run and long render are blocked.
 - Latest host suite: 39 passing tests. The full episode checklist remains 4/7 (57%): no completed full episode or verified narration is claimed.
+
+- ✅ Production launcher now explicitly selects Cycles and denoising and clears inherited fast-CPU settings. `test_ticket_launcher.py` passed with deliberately conflicting environment values; this verifies launcher configuration, not a full render.

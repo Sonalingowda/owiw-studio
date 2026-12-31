@@ -3,6 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 export OWIW_W="${OWIW_W:-1080}" OWIW_H="${OWIW_H:-1920}" OWIW_FPS="${OWIW_FPS:-30}" OWIW_SAMPLES="${OWIW_SAMPLES:-128}"
+# Do not inherit the fast/no-denoise settings from an earlier review run.
+export OWIW_ENGINE=CYCLES OWIW_DENOISE=1
+unset OWIW_FAST_CPU
 export OWIW_NIKO_AVATAR=block-v2 OWIW_CINEMATIC_GLOW=1
 export OWIW_KEEP_FRAMES=0 OWIW_MIN_FREE_GB=5
 export OWIW_EXPORT_W="$OWIW_W" OWIW_EXPORT_H="$OWIW_H"

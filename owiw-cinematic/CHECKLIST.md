@@ -90,3 +90,5 @@ See [TICKET_EPISODE.md](TICKET_EPISODE.md) for the 7-task checklist, tests, rend
 - ✅ Verified short lower-third caption grouping/timing logic; speech alignment remains estimated.
 - ✅ Rendered revised mansion geometry at native 1080×1920 (48 samples). Visual preview only.
 - ⚠️ Approved voice runtime and full episode export remain blocked; no substitute audio.
+
+- ✅ Production launcher now explicitly selects Cycles and denoising and clears inherited fast-CPU settings. `test_ticket_launcher.py` passed with deliberately conflicting environment values; this verifies launcher configuration, not a full render.
