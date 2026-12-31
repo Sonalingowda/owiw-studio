@@ -127,7 +127,8 @@ def compose_frame(s, i, k, count, lead, length, frames, fps=FPS):
     if black:img=Image.new('RGB',(W,H))
     # Estimated phrase alignment within the measured speech span. No claim of forced alignment.
     phrase=caption_phrase(s['say'],k/fps,lead,length)
-    if phrase:words(img,phrase,int(H*.735),.060)
+    # Keep the physical ticket labels unobstructed during the reveal inserts.
+    if phrase:words(img,phrase,int(H*(.83 if s.get("ticket_insert") else .735)),.060)
     u = k / count
     if black:
         card=s.get('card','').split('\n'); words(img, card[0], int(H * .44), .052, False)
