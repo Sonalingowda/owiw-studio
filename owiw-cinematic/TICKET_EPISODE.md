@@ -31,3 +31,5 @@ The script defaults to native 1080×1920, 30 fps, 128 Cycles samples, approved b
 - Latest host suite: 39 passing tests. The full episode checklist remains 4/7 (57%): no completed full episode or verified narration is claimed.
 
 - ✅ Production launcher now explicitly selects Cycles and denoising and clears inherited fast-CPU settings. `test_ticket_launcher.py` passed with deliberately conflicting environment values; this verifies launcher configuration, not a full render.
+
+- ✅ Opening-only narrated review: recovered one exact existing speech-cache line matching locked script, am_puck, pitch 1.10 and model fingerprint; 9.52375s speech. Rendered 117 distinct native 270×480 frames at 12 fps; 9.75s H.264/AAC MP4 decoded without errors, measured −14.68 LUFS and −1.02 dBTP. Caption timing is estimated, low-sample grain remains. No new speech service calls, no full episode claim. The other 27 nonempty narration lines remain unavailable here. Full host suite after launcher fix: 40 tests passed. Full-episode checklist remains 4/7, not a render percentage. No generated media committed.
