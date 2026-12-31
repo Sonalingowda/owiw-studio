@@ -1,8 +1,0 @@
-work/
-models/
-reports/
-.deps/
-.venv/
-__pycache__/
-*.pyc
-*.part

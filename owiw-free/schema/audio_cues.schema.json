@@ -1,1 +1,0 @@
-{"$schema":"https://json-schema.org/draft/2020-12/schema","type":"array","items":{"type":"object","required":["file","at","license"],"properties":{"file":{"type":"string"},"at":{"type":"number","minimum":0},"gain_db":{"type":"number","minimum":-60,"maximum":0},"license":{"type":"string","minLength":1}}}}

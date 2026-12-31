@@ -1,2 +1,0 @@
-# OWIW animation prototype
-Open the .blend in Blender 4.3. The timeline contains a handshake, separate reaction shots, and a running path (frames 145–240). Dex traverses about 15 scene units. It is a low-resolution Workbench movement study, not the finished film or final character look. This prototype uses original procedural meshes and keyframed hierarchical limb pivots. It is not yet wired into automatic episode generation. Next: full departure/arrival staging, foot planting, crowd clearance, material/lighting, then narration alignment. 
