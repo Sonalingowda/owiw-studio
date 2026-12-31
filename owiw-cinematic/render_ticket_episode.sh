@@ -14,6 +14,10 @@ if [[ -z "${OWIW_BLENDER:-}" && -x /Applications/Blender.app/Contents/MacOS/Blen
 fi
 PYTHON="${OWIW_PYTHON:-python3}"
 for n in 1 2; do
-  "$PYTHON" build.py "stories/town_chooses_2027_part${n}.json"
+  if [[ -n "${OWIW_NARRATION_ROOT:-}" ]]; then
+    "$PYTHON" build.py "stories/town_chooses_2027_part${n}.json" --narration-dir "$OWIW_NARRATION_ROOT/town_chooses_2027_part${n}"
+  else
+    "$PYTHON" build.py "stories/town_chooses_2027_part${n}.json"
+  fi
 done
 echo "Both verified MP4s: ${OWIW_WORK_ROOT:-$PWD/work}/town_chooses_2027_part{1,2}.mp4"

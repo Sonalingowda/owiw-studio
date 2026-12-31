@@ -40,5 +40,30 @@ class TicketLauncherTest(unittest.TestCase):
                 self.assertNotIn('OWIW_FAST_CPU', flags)
 
 
+    def test_existing_narration_root_is_forwarded(self):
+        with tempfile.TemporaryDirectory() as td:
+            stub = Path(td) / 'python-stub'
+            stub.write_text('#!' + sys.executable + '\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n')
+            stub.chmod(0o700)
+            env = {k: v for k, v in os.environ.items() if not k.startswith('OWIW_')}
+            env.update(OWIW_PYTHON=str(stub), OWIW_NARRATION_ROOT=td)
+            result = subprocess.run(['bash', str(HERE / 'render_ticket_episode.sh')],
+                                    env=env, check=True, capture_output=True, text=True)
+            runs = [json.loads(line) for line in result.stdout.splitlines() if line.startswith('[')]
+            for n, args in enumerate(runs, 1):
+                name = f'town_chooses_2027_part{n}'
+                self.assertEqual(args, ['build.py', f'stories/{name}.json', '--narration-dir', str(Path(td)/name)])
+            self.assertEqual(len(runs), 2)
+
+    def test_audio_launcher_refuses_missing_local_models(self):
+        with tempfile.TemporaryDirectory() as td:
+            env = {k: v for k, v in os.environ.items() if not k.startswith('OWIW_')}
+            env.update(OWIW_MODEL_DIR=td, OWIW_PYTHON='/does-not-exist')
+            result = subprocess.run(['bash', str(HERE / 'generate_ticket_audio.sh')],
+                                    env=env, capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('No download attempted', result.stderr)
+
+
 if __name__ == '__main__':
     unittest.main()

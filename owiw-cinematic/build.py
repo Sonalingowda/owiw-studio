@@ -1,4 +1,4 @@
-"""python build.py stories/erases_part1.json [--stills] [--audio-only]
+"""python build.py stories/erases_part1.json [--stills] [--audio-only] [--narration-dir PATH]
 Narration -> frames (resumable) -> captions, sound design, grade -> work/<name>.mp4"""
 import sys, os, json, glob, math, subprocess, shutil, hashlib
 import numpy as np, soundfile as sf
@@ -148,7 +148,10 @@ def assemble(story, durs, spans, frames, final):
             n+=1
 
 def main():
-    path = sys.argv[1]; story = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
+    path = sys.argv[1]
+    with open(path, encoding='utf-8') as f:
+        story = json.load(f)
+    name = os.path.splitext(os.path.basename(path))[0]
     root = os.path.abspath(os.environ.get('OWIW_WORK_ROOT', os.path.join(HERE, 'work'))); work = os.path.join(root, name); os.makedirs(work, exist_ok=True)
     # Visual-only board is explicitly untimed and has no narration; never export it as a movie.
     require_free_space(work)
@@ -160,11 +163,26 @@ def main():
         cmd = [blender, '-b', '--python-exit-code', '1', '--python', f'{HERE}/show.py', '--'] if blender else [sys.executable, f'{HERE}/show.py']
         subprocess.run(cmd + [path, timing, f'{work}/visual-stills', '--stills'], check=True)
         print('VISUAL QA ONLY: no narration timing or final export'); return
-    durs, spans, voice = narrate(story, work); json.dump(durs, open(f'{work}/timing.json', 'w'))
-    sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR)
-    normalize_audio(__import__('pathlib').Path(work)/'audio.wav')
-    with open(f'{work}/narration.json', 'w') as f:
-        json.dump({'voice': VOICE, 'pitch_ratio': PITCH, 'fps': FPS, 'sample_rate': SR, 'durations': durs, 'speech_spans': spans, 'captions': 'estimated'}, f)
+    from narration_bundle import read_bundle, write_metadata
+    from pathlib import Path
+    if '--narration-dir' in sys.argv:
+        source = Path(sys.argv[sys.argv.index('--narration-dir') + 1]).resolve()
+        meta = read_bundle(source, story, voice=VOICE, pitch=PITCH, fps=FPS, rate=SR)
+        durs, spans = meta['durations'], meta['speech_spans']
+        if source != Path(work).resolve():
+            for filename in ('audio.wav', 'narration.json'):
+                target = Path(work) / filename
+                temp = target.with_suffix(target.suffix + '.importing')
+                shutil.copyfile(source / filename, temp)
+                os.replace(temp, target)
+        print('Validated existing narration bundle; no synthesis called.', flush=True)
+    else:
+        durs, spans, voice = narrate(story, work)
+        sf.write(f'{work}/audio.wav', sound(story, durs, voice), SR)
+        normalize_audio(Path(work)/'audio.wav')
+        write_metadata(work, story, durs, spans, voice=VOICE, pitch=PITCH, fps=FPS, rate=SR)
+    with open(f'{work}/timing.json', 'w') as f:
+        json.dump(durs, f)
     print('length %.1fs' % sum(durs), flush=True)
     print('OWIW_EVENT '+json.dumps({'stage':'narration','completed':len(durs),'total':len(durs)}),flush=True)
     if '--audio-only' in sys.argv: return
