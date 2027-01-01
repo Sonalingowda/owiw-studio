@@ -3,7 +3,7 @@ Narration -> frames (resumable) -> captions, sound design, grade -> work/<name>.
 import sys, os, json, glob, math, subprocess, shutil, hashlib
 import numpy as np, soundfile as sf
 from PIL import Image, ImageDraw
-from make import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256
+from assets import model, ffmpeg, caption_font, chunks, HERE, MODEL_SHA256
 from kokoro_onnx import Kokoro
 from pipeline_utils import signature
 FPS = int(os.environ.get("OWIW_FPS", "30")); SR = 24000
