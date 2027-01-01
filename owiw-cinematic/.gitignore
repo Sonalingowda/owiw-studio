@@ -6,3 +6,6 @@ reports/
 __pycache__/
 *.pyc
 *.part
+
+# Scripts are local only (not pushed). Compiled stories and renders are generated.
+inbox/
