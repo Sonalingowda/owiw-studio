@@ -14,7 +14,9 @@ def model(name):
     expected = MODEL_SHA256[name]
     def verify(path):
         with open(path, 'rb') as f:
-            return hashlib.file_digest(f, 'sha256').hexdigest() == expected
+            h = hashlib.sha256()
+            for chunk in iter(lambda: f.read(1 << 20), b''): h.update(chunk)
+            return h.hexdigest() == expected
     if not os.path.exists(p):
         os.makedirs(os.path.dirname(p), exist_ok=True); print('downloading', name, flush=True)
         urllib.request.urlretrieve(BASE + name, p + '.part')
