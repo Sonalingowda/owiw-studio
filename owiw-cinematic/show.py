@@ -366,7 +366,8 @@ def main():
             if '--stills' in args: want = [max(1, int(frames * shot.get('still', .7)))]
             if '--preview-frames' in args:
                 limit=int(args[args.index('--preview-frames')+1])
-                if not 1 <= limit <= frames: raise ValueError('invalid preview frame limit')
+                limit=min(limit,frames)
+                if limit < 1: raise ValueError('invalid preview frame limit')
                 want=[f for f in want if f <= limit]
             if '--stills' not in args and '--preview-frames' not in args:
                 print('OWIW_FRAME_COUNT '+str(frames-len(want)),flush=True)
