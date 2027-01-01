@@ -6,6 +6,29 @@ from pathlib import Path
 import soundfile as sf
 from pipeline_utils import valid_png
 
+def loudnorm_filter(audio_path):
+    """Measure and return a two-pass EBU R128 loudnorm filter for the mix."""
+    cmd = ['ffmpeg', '-hide_banner', '-nostats', '-i', str(audio_path),
+           '-af', 'loudnorm=I=-14:TP=-1:LRA=11:print_format=json',
+           '-f', 'null', '-']
+    result = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                            check=True, text=True)
+    text = result.stderr
+    end = text.rfind('}')
+    start = text.rfind('{', 0, end + 1)
+    if start < 0 or end < start:
+        raise RuntimeError('ffmpeg loudnorm measurement missing JSON')
+    measured = json.loads(text[start:end + 1])
+    fields = ('input_i', 'input_tp', 'input_lra', 'input_thresh', 'target_offset')
+    if any(name not in measured for name in fields):
+        raise RuntimeError('ffmpeg loudnorm measurement incomplete')
+    return ('loudnorm=I=-14:TP=-1:LRA=11:linear=true:'
+            f"measured_I={measured['input_i']}:"
+            f"measured_TP={measured['input_tp']}:"
+            f"measured_LRA={measured['input_lra']}:"
+            f"measured_thresh={measured['input_thresh']}:"
+            f"offset={measured['target_offset']}:print_format=summary")
+
 def shot_plan(durs, fps, shot=None, first=1, last=None):
     if not isinstance(fps,int) or not 1<=fps<=60: raise ValueError('fps must be 1..60')
     if not durs or any(not math.isfinite(d) or d<=0 for d in durs): raise ValueError('invalid duration list')
@@ -71,10 +94,11 @@ def stream_export(story,durs,spans,frames,audio,out,fps,*,output_size,source_siz
         prefix='hqdn3d=1.5:1.5:3:3,' if preview else ''
         grade=f'{prefix}scale={w}:{h}:flags=lanczos,eq=contrast=1.04:saturation=1.10'
         # No temporary edited PNG tree: only one composed frame per iteration.
+        audio_filter = loudnorm_filter(audio_path)
         cmd=['ffmpeg','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{fw}x{fh}',
              '-r',str(fps),'-i','pipe:0','-i',str(audio_path),'-map','0:v','-map','1:a',
              '-vf',grade,'-r',str(fps),'-c:v','libx264','-preset','fast','-crf','19','-pix_fmt','yuv420p',
-             '-af','alimiter=limit=0.84:level=false:latency=1','-ar','48000','-c:a','aac','-b:a','192k',
+             '-af',audio_filter,'-ar','48000','-c:a','aac','-b:a','192k',
              '-t',f'{expected/fps:.9f}','-movflags','+faststart',str(temporary)]
         with open(log,'wb') as err:
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
