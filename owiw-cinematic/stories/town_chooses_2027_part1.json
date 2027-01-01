@@ -1,0 +1,865 @@
+{
+  "title": "Town Chooses 2027 Part1",
+  "part": 1,
+  "format": "owiw-script-v1",
+  "shots": [
+    {
+      "id": "shot-001",
+      "seconds": 1.54,
+      "say": "Our world is weird.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "walk",
+      "camera": "wide",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "walk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-002",
+      "seconds": 5.77,
+      "say": "Imagine living in a town where every New Year's Eve, you receive a golden ticket.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "look",
+      "camera": "wide",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-003",
+      "seconds": 6.92,
+      "say": "You can write the name of one person you want to take into the next year. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "hold",
+      "camera": "close-medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "hold",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-004",
+      "seconds": 3.08,
+      "say": "Obviously, I wrote my girlfriend's name. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "hold",
+      "camera": "close-medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "hold",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-005",
+      "seconds": 3.08,
+      "say": "We'd been together for five years. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "hold",
+      "camera": "close-medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "hold",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-006",
+      "seconds": 5.0,
+      "say": "But when I looked at her ticket, it said her ex. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "look",
+      "camera": "close",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-007",
+      "seconds": 3.08,
+      "say": "Aww, he's been through so much this year.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "talk",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "res",
+          "act": "talk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "res": "neutral"
+      }
+    },
+    {
+      "id": "shot-008",
+      "seconds": 1.92,
+      "say": "I hope you understand, Niko.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "talk",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "res",
+          "act": "talk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "res": "neutral"
+      }
+    },
+    {
+      "id": "shot-009",
+      "seconds": 1.54,
+      "say": "I understood. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "nod",
+      "camera": "close-medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "nod",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-010",
+      "seconds": 2.69,
+      "say": "At least, that's what I told her.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "shrug",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "shrug",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-011",
+      "seconds": 2.69,
+      "say": "She went to the party with him.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "walk",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "girl",
+          "act": "walk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        },
+        {
+          "who": "res",
+          "act": "walk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "girl": "neutral",
+        "res": "neutral"
+      }
+    },
+    {
+      "id": "shot-012",
+      "seconds": 4.62,
+      "say": "I sat alone outside, watching them kiss through the window. [camera] pov",
+      "mood": "day",
+      "set": "home",
+      "location": "house",
+      "action": "look",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-013",
+      "seconds": 2.69,
+      "say": "Then I noticed an old street sweeper.",
+      "mood": "day",
+      "set": "street",
+      "location": "residential street",
+      "action": "walk",
+      "camera": "wide",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "act": "walk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "grandpa": "neutral"
+      }
+    },
+    {
+      "id": "shot-014",
+      "seconds": 3.46,
+      "say": "Everyone had ignored him, and his ticket was blank.",
+      "mood": "day",
+      "set": "street",
+      "location": "residential street",
+      "action": "look",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "grandpa": "neutral"
+      }
+    },
+    {
+      "id": "shot-015",
+      "seconds": 5.0,
+      "say": "So we crossed out our choices and wrote each other's names. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "residential street",
+      "action": "write",
+      "camera": "close-medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "write",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        },
+        {
+          "who": "grandpa",
+          "act": "write",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral",
+        "grandpa": "neutral"
+      }
+    },
+    {
+      "id": "shot-016",
+      "seconds": 3.46,
+      "say": "At midnight, our tickets started glowing gold. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "look",
+      "camera": "close",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-017",
+      "seconds": 2.69,
+      "say": "But my girlfriend's turned black. [camera] pov",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "look",
+      "camera": "close",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-018",
+      "seconds": 3.85,
+      "say": "Then an enormous golden door opened in front of us.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "point",
+      "camera": "wide",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "act": "point",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "grandpa": "neutral"
+      }
+    },
+    {
+      "id": "shot-019",
+      "seconds": 4.62,
+      "say": "The old man looked at me and said something I never expected.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "talk",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "act": "talk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "grandpa": "neutral"
+      }
+    },
+    {
+      "id": "shot-020",
+      "seconds": 4.23,
+      "say": "Niko, everything on the other side is going to be yours.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "talk",
+      "camera": "medium",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "grandpa",
+          "act": "talk",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "grandpa": "neutral"
+      }
+    },
+    {
+      "id": "shot-021",
+      "seconds": 1.92,
+      "say": "Come back for Part 2.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "look",
+      "camera": "wide",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    },
+    {
+      "id": "shot-022",
+      "seconds": 4.62,
+      "say": "Because what I saw on the other side changed my entire life.",
+      "mood": "day",
+      "set": "street",
+      "location": "town square",
+      "action": "look",
+      "camera": "wide",
+      "cam": {
+        "from": [
+          0,
+          -8,
+          3
+        ],
+        "look": [
+          0,
+          4,
+          2
+        ],
+        "lens": 45
+      },
+      "actors": [
+        {
+          "who": "niko",
+          "act": "look",
+          "at": [
+            0,
+            0,
+            0
+          ],
+          "face": 0.0
+        }
+      ],
+      "cast": {
+        "niko": "neutral"
+      }
+    }
+  ]
+}
