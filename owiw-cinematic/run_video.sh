@@ -15,6 +15,9 @@ elif [ -x "$HOME/Desktop/owiw-studio/.venv/bin/python" ]; then
 else
   PYTHON="$(command -v python3)"
 fi
+if [ -z "${OWIW_BLENDER:-}" ] && [ -x "/Applications/Blender.app/Contents/MacOS/Blender" ]; then
+  export OWIW_BLENDER="/Applications/Blender.app/Contents/MacOS/Blender"
+fi
 mkdir -p work/stories
 "$PYTHON" -c "from script.parser import write_story; import sys; write_story(sys.argv[1], 'work/stories')" "$src"
 if [ "$mode" = "final" ]; then
