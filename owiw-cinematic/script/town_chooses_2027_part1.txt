@@ -1,0 +1,74 @@
+Our world is weird.
+[walk] niko | town square | wide
+
+Imagine living in a town where every New Year's Eve, you receive a golden ticket.
+[look] niko | town square | wide
+
+You can write the name of one person you want to take into the next year.
+[hold] niko | town square | close-medium
+[camera] pov
+
+Obviously, I wrote my girlfriend's name.
+[hold] niko | town square | close-medium
+[camera] pov
+
+We'd been together for five years.
+[hold] niko | town square | close-medium
+[camera] pov
+
+But when I looked at her ticket, it said her ex.
+[look] niko | town square | close
+[camera] pov
+
+Aww, he's been through so much this year.
+[talk] res | town square | medium
+
+I hope you understand, Niko.
+[talk] res | town square | medium
+
+I understood.
+[nod] niko | town square | close-medium
+[camera] pov
+
+At least, that's what I told her.
+[shrug] niko | town square | medium
+
+She went to the party with him.
+[walk] girl, res | town square | medium
+
+I sat alone outside, watching them kiss through the window.
+[look] niko | house | medium
+[camera] pov
+
+Then I noticed an old street sweeper.
+[walk] grandpa | residential street | wide
+
+Everyone had ignored him, and his ticket was blank.
+[look] grandpa | residential street | medium
+
+So we crossed out our choices and wrote each other's names.
+[write] niko, grandpa | residential street | close-medium
+[camera] pov
+
+At midnight, our tickets started glowing gold.
+[look] niko | town square | close
+[camera] pov
+
+But my girlfriend's turned black.
+[look] niko | town square | close
+[camera] pov
+
+Then an enormous golden door opened in front of us.
+[point] grandpa | town square | wide
+
+The old man looked at me and said something I never expected.
+[talk] grandpa | town square | medium
+
+Niko, everything on the other side is going to be yours.
+[talk] grandpa | town square | medium
+
+Come back for Part 2.
+[look] niko | town square | wide
+
+Because what I saw on the other side changed my entire life.
+[look] niko | town square | wide

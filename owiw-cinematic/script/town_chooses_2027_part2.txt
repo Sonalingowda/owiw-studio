@@ -1,0 +1,76 @@
+Turns out, you could only enter the new year with someone who chose you back.
+[walk] niko | town square | wide
+
+My girlfriend had chosen her ex.
+[look] niko | bakery | medium
+[camera] pov
+
+Her ex had chosen another girl.
+[look] niko | bakery | medium
+[camera] pov
+
+And that girl? She'd chosen someone else.
+[shrug] niko | bakery | medium
+
+Meanwhile, the old man and I stepped through the golden door.
+[walk] niko, grandpa | town square | wide
+
+I thought we'd entered another town.
+[look] niko | residential street | wide
+[camera] pov
+
+But there were skyscrapers, private gardens, sports cars and a mansion bigger than our entire neighborhood.
+[look] niko | residential street | wide
+[camera] pov
+
+Then the old man took off his dusty jacket.
+[cheer] grandpa | residential street | medium
+
+Underneath, he was wearing a perfectly tailored suit.
+[cheer] grandpa | residential street | medium
+
+I've owned this city for years.
+[talk] grandpa | residential street | medium
+
+Every New Year's Eve, I dress as a street sweeper to see how people treat me when they think I have nothing.
+[talk] grandpa | residential street | medium
+
+You were the first person who chose me.
+[talk] grandpa | residential street | close-medium
+
+He handed me a golden key.
+[hold] grandpa, niko | residential street | close-medium
+[camera] pov
+
+He'd named me the heir to his entire billion-dollar fortune.
+[hold] grandpa, niko | residential street | close-medium
+[camera] pov
+
+Nobody back home knew.
+[look] niko | house | medium
+
+The next morning, my girlfriend texted me.
+[phone] niko | house | close
+[camera] pov
+
+Babe, I'm so sorry. Can you come pick me up?
+[phone] niko | house | close
+[camera] pov
+
+I looked at the fleet of cars outside my new home.
+[look] niko | residential street | wide
+[camera] pov
+
+And replied.
+[phone] niko | residential street | close
+[camera] pov
+
+I hope you understand.
+[phone] niko | residential street | close
+[camera] pov
+
+She chose her past.
+[lean] niko | residential street | wide
+
+He inherited his future.
+[lean] niko | residential street | wide
