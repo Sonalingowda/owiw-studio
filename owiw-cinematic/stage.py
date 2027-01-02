@@ -30,16 +30,37 @@ def render_settings(w, h, samples):
     sc.render.resolution_x, sc.render.resolution_y = w, h
     sc.render.image_settings.file_format = 'PNG'
     sc.render.use_persistent_data = True
-    engine = os.environ.get('OWIW_ENGINE', 'CYCLES')   # BLENDER_EEVEE is much faster on a Mac
-    sc.render.engine = engine
+    requested = os.environ.get('OWIW_ENGINE', 'CYCLES')
+    # Blender 4.2+ renamed the EEVEE enum. Keep the old pipeline spelling as
+    # a compatibility alias, but always render with the identifier accepted by
+    # the installed Blender rather than silently falling back to another engine.
+    aliases = {'BLENDER_EEVEE': 'BLENDER_EEVEE_NEXT'}
+    engine = aliases.get(requested, requested)
+    try:
+        sc.render.engine = engine
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError(
+            f"Unsupported OWIW_ENGINE={requested!r} for Blender {bpy.app.version_string}; "
+            "use CYCLES or BLENDER_EEVEE_NEXT (BLENDER_EEVEE is accepted as an alias)"
+        ) from exc
+    print(f"OWIW_RENDER_ENGINE requested={requested} active={sc.render.engine}", flush=True)
     if engine == 'CYCLES':
         sc.cycles.samples = samples; sc.cycles.use_denoising = os.environ.get("OWIW_DENOISE", "1") != "0"
         sc.cycles.max_bounces = 4; sc.cycles.use_adaptive_sampling = True
         if os.environ.get('OWIW_GPU'):
             p = bpy.context.preferences.addons['cycles'].preferences
-            p.compute_device_type = 'METAL'; p.get_devices()
-            for d in p.devices: d.use = True
-            sc.cycles.device = 'GPU'
+            try:
+                p.compute_device_type = 'METAL'
+                p.get_devices()
+                metal = [d for d in p.devices if getattr(d, 'type', '') == 'METAL']
+                if not metal:
+                    raise RuntimeError('no Metal device reported by Cycles')
+                for d in p.devices: d.use = d in metal
+                sc.cycles.device = 'GPU'
+                print('OWIW_GPU Metal enabled: ' + ', '.join(d.name for d in metal), flush=True)
+            except Exception as exc:
+                sc.cycles.device = 'CPU'
+                print(f'OWIW_GPU Metal unavailable; falling back to CPU: {exc}', flush=True)
     if engine == 'CYCLES' and os.environ.get('OWIW_FAST_CPU'):
         sc.cycles.use_denoising = False
         sc.cycles.max_bounces = 1
