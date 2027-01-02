@@ -15,7 +15,22 @@ rs = np.random.RandomState(7)
 def env(d, a=0.005, r=None): t = t_(d); r = r or d; return np.minimum(1, t / a) * np.exp(-t / (r / 4))
 def tone(f, d, a=0.004, harm=(1, 0.3, 0.1)): t = t_(d); return sum(h * np.sin(2 * np.pi * f * (i + 1) * t) for i, h in enumerate(harm)) * env(d, a)
 def noise(d): return rs.randn(int(d * SR))
-def smooth(x, n): return np.convolve(x, np.ones(n) / n, 'same')
+def smooth(x, n):
+    """Zero-padded moving average in linear time.
+
+    The original np.convolve implementation became unusable for full OWIW
+    episodes because a 78-second bed multiplied by a 0.12-second window is
+    millions of samples by thousands of taps. Preserve the centered,
+    zero-padded result without the quadratic work.
+    """
+    n = max(1, int(n))
+    if n == 1 or len(x) == 0:
+        return x
+    left = n // 2
+    right = n - 1 - left
+    padded = np.pad(x, (left, right))
+    c = np.concatenate(([0.0], np.cumsum(padded, dtype=np.float64)))
+    return ((c[n:] - c[:-n]) / n).astype(x.dtype, copy=False)
 SFX = {
     'whoosh': lambda: smooth(noise(0.34), 60) * np.sin(np.pi * t_(0.34) / 0.34) ** 2 * 5.0,                       # big camera moves, entrances
     'pop': lambda: np.sin(2 * np.pi * (520 * t_(0.09) + 2600 * t_(0.09) ** 2)) * env(0.09, 0.002),                # things appearing, face snaps
