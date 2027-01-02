@@ -8,6 +8,12 @@ from pipeline_utils import valid_png
 
 def loudnorm_filter(audio_path):
     """Measure and return a two-pass EBU R128 loudnorm filter for the mix."""
+    try:
+        samples, _ = sf.read(audio_path, always_2d=False)
+        if len(samples) and float(abs(samples).max()) < 1e-12:
+            return 'anull'
+    except (OSError, RuntimeError, ValueError):
+        pass
     cmd = ['ffmpeg', '-hide_banner', '-nostats', '-i', str(audio_path),
            '-af', 'loudnorm=I=-14:TP=-1:LRA=11:print_format=json',
            '-f', 'null', '-']
@@ -22,6 +28,14 @@ def loudnorm_filter(audio_path):
     fields = ('input_i', 'input_tp', 'input_lra', 'input_thresh', 'target_offset')
     if any(name not in measured for name in fields):
         raise RuntimeError('ffmpeg loudnorm measurement incomplete')
+    # A silent test/preview track has no finite integrated loudness. Passing
+    # -inf back into loudnorm makes FFmpeg reject the filter configuration;
+    # retain the target loudness in a safe one-pass fallback instead.
+    try:
+        if any(not math.isfinite(float(measured[name])) for name in fields):
+            return 'loudnorm=I=-14:TP=-1:LRA=11:print_format=summary'
+    except (TypeError, ValueError):
+        return 'loudnorm=I=-14:TP=-1:LRA=11:print_format=summary'
     return ('loudnorm=I=-14:TP=-1:LRA=11:linear=true:'
             f"measured_I={measured['input_i']}:"
             f"measured_TP={measured['input_tp']}:"
