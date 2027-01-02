@@ -68,3 +68,10 @@ Completion: 9/10 (90%) — do not combine with the historical percentage above.
 - 10 Python tests pass. Live smoke: two 2-second test-only scene programs, genuinely rendered by Blender at 2fps and 144×256, approved Kokoro voice and real FFmpeg assembly. Both direct API and independent UI HTTP gateway passed end-to-end including 206 range. These fixtures are not the final episode.
 - Recovery state and checkpoint retention/clean retry covered by state-only tests; full interrupted render/restart exercise and Safari playback still pending.
 - Final shot reblocked: Niko and the bronze statue both visible from head to feet; supporting residents moved behind them. Actual 270×480, 32-sample still reviewed. Grain and final animated review remain pending.
+
+### Town Story Engine integration milestone
+- ✅ Vendored the selected upstream project at SHA `709befbdfc002d8065014fffa1e86fe174f5b930` and verified its Blender 4.5.16 demo on the M1 Mac.
+- ✅ Added `town_story_adapter.py` and `studio_ui.py` for deterministic local script-to-plan conversion, Kokoro narration, one-worker rendering, status and retry.
+- ✅ Rendered and decoded complete 540×960/24fps technical proxies for both approved `town_chooses_2027` parts: 78.75s / 1,890 frames / −14.5 LUFS and 78.90s / 1,892 frames / −14.6 LUFS.
+- ⚠️ Proxy character mappings and environments are not approved finals: no reference image file or Mara asset was available in the checkout; golden tower/ticket/door production assets remain to be built.
+- ⚠️ Native 1080×1920 renders and `episode-exports` upload remain intentionally blocked until visual identity approval.

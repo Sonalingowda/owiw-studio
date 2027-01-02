@@ -62,4 +62,23 @@ Locations: `town square`, `residential street`, `school`, `supermarket`, `forest
 
 Run `python3 script/check.py my_story.txt` first. Then `python3 make.py my_story.txt --preview` for 270x480 previews or `python3 make.py my_story.txt --final` for 1080x1920/30fps. Use `--force` to ignore a shot checkpoint. Cache keys include the shot JSON, render environment and source modules used by the renderer; editing one shot leaves other shot keys unchanged. Per-shot timing is written to `work/<slug>/shots/<shot_id>/timing.json` and the summary report to `reports/<slug>_report.md`.
 
+## Town Story Engine production checkpoint
+
+The selected upstream project is vendored at `vendor/town-story-engine/` at
+commit `709befbdfc002d8065014fffa1e86fe174f5b930`. `town_story_adapter.py`
+converts the two `town_chooses_2027` compiled stories into reusable Town Story
+plans while preserving local Kokoro audio. `studio_ui.py --port 8767` is the
+working loopback Script → Kokoro → Town Story → MP4 workflow; it uses one
+Blender worker and supports retrying failed jobs.
+
+Measured technical proxies, not finals:
+
+- Part 1: 78.75 s, 540×960/24 fps, 1,890 frames, −14.5 LUFS, FFmpeg verified.
+- Part 2: 78.90 s, 540×960/24 fps, 1,892 frames, −14.6 LUFS, FFmpeg verified.
+
+Character and environment approval remains open. The reference image was not
+available as a workspace file and no approved Mara asset exists here; the
+bundled-avatar mappings and school/suburban environment are explicitly
+provisional. Do not upload these proxies as final episode exports.
+
 The new compiler preserves the locked `am_puck`/1.10 narrator settings in the report contract, but this checkout cannot publish a measured narrated MP4 until Blender, Kokoro ONNX, and the host audio dependencies are installed. No preview/final timing or LUFS number is claimed here.
