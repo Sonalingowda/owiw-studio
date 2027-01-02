@@ -98,6 +98,10 @@ class Manager:
 
 class Handler(BaseHTTPRequestHandler):
     manager: Manager
+    @property
+    def manager(self):
+        return self.server.manager
+
     def _json(self, obj, code=200):
         raw = json.dumps(obj).encode(); self.send_response(code); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(raw))); self.end_headers(); self.wfile.write(raw)
     def do_GET(self):

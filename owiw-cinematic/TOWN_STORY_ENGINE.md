@@ -46,8 +46,11 @@ python bounce/tools/story_render.py bounce/clips/owiw_part1_draft \
 `studio_ui.py` provides a loopback-only local Script → Kokoro → plan →
 Town Story Engine → MP4 workflow at `http://127.0.0.1:8767`. It validates the
 OWIW script format, uses one worker, reports job state, supports retrying failed
-jobs, and serves the generated MP4. It is a real local renderer, not a cloud
-placeholder:
+jobs, and serves the generated MP4. The page and POST queue path were smoke
+tested. A full UI job was not claimed complete because the current local
+Kokoro/ONNX runtime stalled during fresh narration synthesis; the two episode
+proxies used the already-produced approved Kokoro audio successfully. It is a
+local renderer, not a cloud placeholder:
 
 ```sh
 python studio_ui.py --port 8767
